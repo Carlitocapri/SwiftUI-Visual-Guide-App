@@ -1,0 +1,64 @@
+//
+//  ComparePair.swift
+//  SwiftUI Visual Guide
+//
+
+import SwiftUI
+
+/// Two live tiles: the plain view and the same view with a modifier applied.
+struct ComparePair: View {
+    let before: AnyView
+    let after: AnyView
+    var height: CGFloat = 148
+
+    var body: some View {
+        HStack(spacing: 10) {
+            tile(title: "Before", content: before, highlighted: false)
+            tile(title: "After", content: after, highlighted: true)
+        }
+    }
+
+    private func tile(title: String, content: AnyView, highlighted: Bool) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                CanvasBackground()
+                content
+                    .padding(8)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipShape(.rect(cornerRadius: 18))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(
+                        highlighted ? Theme.accent.opacity(0.4) : Color.primary.opacity(0.06),
+                        lineWidth: highlighted ? 1.5 : 1
+                    )
+            }
+
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(highlighted ? Theme.accent : Color.secondary)
+        }
+    }
+}
+
+/// The small live preview shown beside a modifier's name in the list.
+struct MiniEffectTile: View {
+    let content: AnyView
+
+    var body: some View {
+        ZStack {
+            CanvasBackground()
+            content
+                .padding(3)
+                .allowsHitTesting(false)
+        }
+        .frame(width: 62, height: 62)
+        .clipShape(.rect(cornerRadius: 14))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+        }
+    }
+}
