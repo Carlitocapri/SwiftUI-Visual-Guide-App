@@ -165,6 +165,12 @@ final class ProgressStore: ObservableObject {
         todayCount >= dailyGoal
     }
 
+    /// Whether a given day met the goal, for the streak calendar.
+    func metGoal(on date: Date) -> Bool {
+        let day = Calendar.current.startOfDay(for: date)
+        return (dayCounts[day] ?? 0) >= dailyGoal
+    }
+
     /// Whether the app has already played today's celebration, so it runs once.
     var hasCelebratedGoalToday: Bool {
         let stamp = UserDefaults.standard.double(forKey: goalCelebrationKey)

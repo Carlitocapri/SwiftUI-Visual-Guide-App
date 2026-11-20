@@ -48,6 +48,36 @@ struct ProgressStatsView: View {
                         .padding(.horizontal, 2)
                 }
 
+                NavigationLink {
+                    StreakView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "flame.fill")
+                            .foregroundStyle(.orange)
+                            .frame(width: 38, height: 38)
+                            .background(Color.orange.opacity(0.14), in: .circle)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Streak calendar")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+
+                            Text("\(progress.currentStreak) day\(progress.currentStreak == 1 ? "" : "s") in a row so far")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .hudSurface(radius: 20, tint: .orange)
+                }
+                .buttonStyle(.plain)
+
                 byChapterSection
                 lastSevenDaysSection
             }

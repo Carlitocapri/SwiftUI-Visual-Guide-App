@@ -8,7 +8,14 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var progress: ProgressStore
 
+    @AppStorage("reminder.choice") private var reminderRaw = ReminderChoice.off.rawValue
+    @State private var showingReminderDenied = false
+
     private var total: Int { Curriculum.lessonCount }
+
+    private var reminderChoice: ReminderChoice {
+        ReminderChoice(rawValue: reminderRaw) ?? .off
+    }
 
     private var completedCount: Int { progress.completed.count }
 
@@ -47,6 +54,15 @@ struct HomeView: View {
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .toolbar(.hidden, for: .navigationBar)
+            .onChange(of: progress.dailyGoal) { _, goal in
+                guard reminderChoice != .off else { return }
+                Task { await PracticeReminders.apply(reminderChoice, goal: goal) }
+            }
+            .alert("Notifications are off", isPresented: $showingReminderDenied) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Allow notifications for this app in Settings to get a daily practice reminder.")
+            }
         }
     }
 
@@ -130,10 +146,54 @@ struct HomeView: View {
 
             Spacer(minLength: 0)
 
+            reminderMenu
+
             dailyGoalPicker
         }
         .padding(14)
         .hudSurface(radius: 20, tint: Theme.accent)
+    }
+
+    private var reminderMenu: some View {
+        Menu {
+            ForEach(ReminderChoice.allCases) { choice in
+                Button {
+                    setReminder(choice)
+                } label: {
+                    if choice == reminderChoice {
+                        Label(choice.title, systemImage: "checkmark")
+                    } else {
+                        Text(choice.title)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: reminderChoice == .off ? "bell" : "bell.badge.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(reminderChoice == .off ? Color.secondary : Theme.accent)
+                .frame(width: 34, height: 34)
+                .background(
+                    reminderChoice == .off ? Color.primary.opacity(0.06) : Theme.accent.opacity(0.12),
+                    in: .circle
+                )
+        }
+        .accessibilityLabel("Practice reminder")
+    }
+
+    private func setReminder(_ choice: ReminderChoice) {
+        reminderRaw = choice.rawValue
+        let goal = progress.dailyGoal
+
+        Task {
+            let scheduled = await PracticeReminders.apply(choice, goal: goal)
+
+            if choice != .off, !scheduled {
+                await MainActor.run {
+                    reminderRaw = ReminderChoice.off.rawValue
+                    showingReminderDenied = true
+                }
+            }
+        }
     }
 
     private var dailyGoalSubtitle: String {
