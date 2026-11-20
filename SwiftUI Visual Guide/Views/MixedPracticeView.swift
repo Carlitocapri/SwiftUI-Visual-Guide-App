@@ -82,6 +82,7 @@ struct MixedPracticeView: View {
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 2)
 
                 VStack(spacing: 12) {
@@ -105,6 +106,7 @@ struct MixedPracticeView: View {
             .padding(.horizontal, 20)
             .padding(.top, 6)
             .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .animation(.snappy, value: selection)
     }
@@ -197,6 +199,7 @@ struct MixedPracticeView: View {
                     .font(.system(size: 13, design: .monospaced))
                     .lineSpacing(2)
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if revealCorrect {

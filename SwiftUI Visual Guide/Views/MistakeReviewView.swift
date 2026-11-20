@@ -230,6 +230,7 @@ struct MistakeReviewView: View {
                 .font(.system(size: 13, design: .monospaced))
                 .lineSpacing(2)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)

@@ -70,6 +70,7 @@ struct ChallengeView: View {
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 2)
 
                 VStack(spacing: 12) {
@@ -100,6 +101,7 @@ struct ChallengeView: View {
             .padding(.horizontal, 20)
             .padding(.top, 6)
             .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .animation(.snappy, value: selection)
     }
@@ -115,7 +117,8 @@ struct ChallengeView: View {
                 ForEach(questions.indices, id: \.self) { slot in
                     Capsule()
                         .fill(slot <= index ? Theme.accent : Color.primary.opacity(0.08))
-                        .frame(width: 46, height: 5)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 5)
                 }
             }
         }
@@ -181,6 +184,7 @@ struct ChallengeView: View {
                     .font(.system(size: 13, design: .monospaced))
                     .lineSpacing(2)
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if revealCorrect {

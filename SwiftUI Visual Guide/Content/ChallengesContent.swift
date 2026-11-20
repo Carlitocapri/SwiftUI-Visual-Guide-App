@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Four practice questions per chapter: a live preview, a question,
+/// Nine practice questions per chapter: a live preview, a question,
 /// four snippets, and a one-line explanation on every answer.
 enum Challenges {
     static func questions(for chapterID: String) -> [ChallengeQuestion] {
@@ -187,6 +187,170 @@ enum Challenges {
                     note: "The order is reversed, so the circle would cover the text."
                 )
             ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which snippet draws only the heart?",
+            preview: {
+                AnyView(
+                    Label("Favourite", systemImage: "heart.fill")
+                        .labelStyle(.iconOnly)
+                        .font(.system(size: 56))
+                        .foregroundStyle(.pink)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Label(\"Favourite\", systemImage: \"heart.fill\")\n    .labelStyle(.iconOnly)",
+                    isCorrect: true,
+                    note: "`.iconOnly` tells the label to draw the symbol and drop its title."
+                ),
+                ChallengeAnswer(
+                    code: "Label(\"Favourite\", systemImage: \"heart.fill\")",
+                    isCorrect: false,
+                    note: "Without a label style you get the symbol and the word together."
+                ),
+                ChallengeAnswer(
+                    code: "Image(\"heart.fill\")",
+                    isCorrect: false,
+                    note: "`Image` without `systemName:` looks in your asset catalog, not at the symbols."
+                ),
+                ChallengeAnswer(
+                    code: "Text(\"Favourite\")",
+                    isCorrect: false,
+                    note: "That draws the word. It has no symbol at all."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier cuts this paragraph to two lines?",
+            preview: {
+                AnyView(
+                    Text("SwiftUI lays out views in stacks, grids and overlays, then animates between them.")
+                        .font(.subheadline)
+                        .frame(width: 220)
+                        .lineLimit(2)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".lineLimit(2)",
+                    isCorrect: true,
+                    note: "`lineLimit` caps how many lines a paragraph may take and truncates the rest."
+                ),
+                ChallengeAnswer(
+                    code: ".multilineTextAlignment(.center)",
+                    isCorrect: false,
+                    note: "That changes where lines line up, not how many lines there are."
+                ),
+                ChallengeAnswer(
+                    code: ".fixedSize()",
+                    isCorrect: false,
+                    note: "`fixedSize` does the opposite: it lets the text take the height it wants."
+                ),
+                ChallengeAnswer(
+                    code: ".truncationMode(.middle)",
+                    isCorrect: false,
+                    note: "Truncation decides where the ellipsis goes, once a limit is in place."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which view draws this progress bar?",
+            preview: {
+                AnyView(
+                    ProgressView(value: 0.6)
+                        .tint(.indigo)
+                        .frame(width: 220)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "ProgressView(value: 0.6)",
+                    isCorrect: true,
+                    note: "Given a value, `ProgressView` draws a determinate bar filled to that fraction."
+                ),
+                ChallengeAnswer(
+                    code: "ProgressView()",
+                    isCorrect: false,
+                    note: "With no value it draws an indeterminate spinner instead of a bar."
+                ),
+                ChallengeAnswer(
+                    code: "Slider(value: .constant(0.6))",
+                    isCorrect: false,
+                    note: "A slider is a control you drag, not a read-only bar."
+                ),
+                ChallengeAnswer(
+                    code: "Gauge(value: 0.6) { }",
+                    isCorrect: false,
+                    note: "`Gauge` draws a dial or a ring, not this straight bar."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which view draws the hairline between the labels?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 0) {
+                        Text("Up").padding(12)
+                        Divider()
+                        Text("Down").padding(12)
+                    }
+                    .frame(width: 180)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Divider()",
+                    isCorrect: true,
+                    note: "`Divider` draws a hairline that runs across the axis of the stack it sits in."
+                ),
+                ChallengeAnswer(
+                    code: "Spacer()",
+                    isCorrect: false,
+                    note: "A spacer is empty space: it separates without drawing anything."
+                ),
+                ChallengeAnswer(
+                    code: "RoundedRectangle(cornerRadius: 1)",
+                    isCorrect: false,
+                    note: "A shape needs a fill and a size before it shows a line."
+                ),
+                ChallengeAnswer(
+                    code: "Color.gray",
+                    isCorrect: false,
+                    note: "A colour fills whatever space it is given, which here would be a tall block."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier gives this text its serif letterforms?",
+            preview: {
+                AnyView(
+                    Text("SwiftUI")
+                        .font(.system(size: 40, weight: .semibold, design: .serif))
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".fontDesign(.serif)",
+                    isCorrect: true,
+                    note: "`fontDesign` swaps the letterforms — serif, rounded or monospaced — at the same size."
+                ),
+                ChallengeAnswer(
+                    code: ".italic()",
+                    isCorrect: false,
+                    note: "Italic slants the letters; they keep their shape."
+                ),
+                ChallengeAnswer(
+                    code: ".tracking(2)",
+                    isCorrect: false,
+                    note: "Tracking spreads the letters apart without changing their design."
+                ),
+                ChallengeAnswer(
+                    code: ".fontWeight(.serif)",
+                    isCorrect: false,
+                    note: "Weight is light to black. Serif is a design, not a weight."
+                )
+            ]
         )
     ]
 
@@ -342,6 +506,196 @@ enum Challenges {
                     note: "`mask` cuts the view to the badge's shape; it does not place a badge on it."
                 )
             ]
+        ),
+        ChallengeQuestion(
+            prompt: "What spreads the two labels to the edges?",
+            preview: {
+                AnyView(
+                    HStack {
+                        Text("Left")
+                        Spacer()
+                        Text("Right")
+                    }
+                    .padding()
+                    .frame(width: 240)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Spacer()",
+                    isCorrect: true,
+                    note: "A `Spacer` eats the free width, which pushes its neighbours to the two edges."
+                ),
+                ChallengeAnswer(
+                    code: ".padding(.horizontal, 80)",
+                    isCorrect: false,
+                    note: "Padding is a fixed amount of space; it cannot stretch to fill the row."
+                ),
+                ChallengeAnswer(
+                    code: ".offset(x: 60)",
+                    isCorrect: false,
+                    note: "An offset slides a view from where it sits and changes nothing for the others."
+                ),
+                ChallengeAnswer(
+                    code: ".frame(width: 240)",
+                    isCorrect: false,
+                    note: "A frame sizes the view; it does not distribute space inside a stack."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which stack lines the two texts up on the left?",
+            preview: {
+                AnyView(
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("SwiftUI")
+                            .font(.headline)
+                        Text("Stacks")
+                            .font(.caption)
+                    }
+                    .frame(width: 160, alignment: .leading)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "VStack(alignment: .leading)",
+                    isCorrect: true,
+                    note: "`alignment` decides how the children line up across the stack, here on the left."
+                ),
+                ChallengeAnswer(
+                    code: "VStack(alignment: .trailing)",
+                    isCorrect: false,
+                    note: "Trailing would line them up on the right edge instead."
+                ),
+                ChallengeAnswer(
+                    code: "HStack(alignment: .leading)",
+                    isCorrect: false,
+                    note: "An `HStack` lays them out side by side, not one above the other."
+                ),
+                ChallengeAnswer(
+                    code: "ZStack(alignment: .leading)",
+                    isCorrect: false,
+                    note: "A `ZStack` layers them on top of each other."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which container keeps these two rows in matching columns?",
+            preview: {
+                AnyView(
+                    Grid(horizontalSpacing: 12, verticalSpacing: 8) {
+                        GridRow {
+                            Text("A")
+                            Text("B")
+                        }
+                        GridRow {
+                            Text("C")
+                            Text("D")
+                        }
+                    }
+                    .font(.headline)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Grid {\n    GridRow { Text(\"A\"); Text(\"B\") }\n    GridRow { Text(\"C\"); Text(\"D\") }\n}",
+                    isCorrect: true,
+                    note: "A `Grid` lines its rows up into columns that share the same widths."
+                ),
+                ChallengeAnswer(
+                    code: "LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) { … }",
+                    isCorrect: false,
+                    note: "A lazy grid wraps cells itself; you do not give it rows to align."
+                ),
+                ChallengeAnswer(
+                    code: "VStack {\n    Text(\"A\"); Text(\"B\")\n    Text(\"C\"); Text(\"D\")\n}",
+                    isCorrect: false,
+                    note: "A `VStack` stacks everything in one column."
+                ),
+                ChallengeAnswer(
+                    code: "HStack {\n    Text(\"A\"); Text(\"B\")\n    Text(\"C\"); Text(\"D\")\n}",
+                    isCorrect: false,
+                    note: "An `HStack` makes one row, not two aligned ones."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which snippet scrolls these cards sideways?",
+            preview: {
+                AnyView(
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 10) {
+                            ForEach(0..<6, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(.teal.opacity(0.85))
+                                    .frame(width: 70, height: 90)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                    }
+                    .frame(height: 100)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "ScrollView(.horizontal) {\n    LazyHStack { cards }\n}",
+                    isCorrect: true,
+                    note: "A horizontal `ScrollView` with a `LazyHStack` builds only the cards you can see."
+                ),
+                ChallengeAnswer(
+                    code: "ScrollView(.vertical) {\n    LazyVStack { cards }\n}",
+                    isCorrect: false,
+                    note: "A vertical scroll and stack would run the cards down the screen."
+                ),
+                ChallengeAnswer(
+                    code: "LazyVGrid(columns: [GridItem(.flexible())]) { cards }",
+                    isCorrect: false,
+                    note: "A grid wraps cells into rows; it does not scroll sideways."
+                ),
+                ChallengeAnswer(
+                    code: "HStack { cards }",
+                    isCorrect: false,
+                    note: "Without a `ScrollView` the row overflows with no way to reach the rest."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which wrapper hands the view its proposed size?",
+            preview: {
+                AnyView(
+                    GeometryReader { proxy in
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(.indigo)
+                            .frame(
+                                width: proxy.size.width * 0.5,
+                                height: proxy.size.width * 0.5
+                            )
+                    }
+                    .frame(height: 140)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "GeometryReader { proxy in … }",
+                    isCorrect: true,
+                    note: "`GeometryReader` passes the space it was offered into its closure as `proxy.size`."
+                ),
+                ChallengeAnswer(
+                    code: "Spacer()",
+                    isCorrect: false,
+                    note: "A spacer takes free space; it hands nothing to its children."
+                ),
+                ChallengeAnswer(
+                    code: ".frame(maxWidth: .infinity)",
+                    isCorrect: false,
+                    note: "A frame sets a size. It does not measure the space for you."
+                ),
+                ChallengeAnswer(
+                    code: ".overlay { … }",
+                    isCorrect: false,
+                    note: "An overlay is sized to the view it decorates and reports no size."
+                )
+            ]
         )
     ]
 
@@ -483,6 +837,177 @@ enum Challenges {
                     code: ".blendMode(.destinationOver)",
                     isCorrect: false,
                     note: "A blend mode mixes colours, but on a solid circle you still see no second shape."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier turns this square into a circle?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 0)
+                        .fill(.indigo)
+                        .frame(width: 120, height: 120)
+                        .clipShape(.circle)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".clipShape(.circle)",
+                    isCorrect: true,
+                    note: "`clipShape` cuts the view to any shape, and `.circle` is the one drawn here."
+                ),
+                ChallengeAnswer(
+                    code: ".overlay(Circle())",
+                    isCorrect: false,
+                    note: "An overlay draws a second, clear circle on top and leaves the square underneath."
+                ),
+                ChallengeAnswer(
+                    code: ".background(Circle())",
+                    isCorrect: false,
+                    note: "That puts a circle behind the square, where you cannot see it."
+                ),
+                ChallengeAnswer(
+                    code: ".mask { Circle() }",
+                    isCorrect: false,
+                    note: "A mask does cut to a shape, but the question is about the one-line clip above."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which line drains the colour from these circles?",
+            preview: {
+                AnyView(
+                    HStack(spacing: 12) {
+                        Circle().fill(.pink).frame(width: 54, height: 54)
+                        Circle().fill(.teal).frame(width: 54, height: 54)
+                    }
+                    .grayscale(0.9)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".grayscale(0.9)",
+                    isCorrect: true,
+                    note: "`grayscale` takes colour out towards grey, from 0 to 1."
+                ),
+                ChallengeAnswer(
+                    code: ".opacity(0.9)",
+                    isCorrect: false,
+                    note: "Opacity makes the circles see-through; the colours stay."
+                ),
+                ChallengeAnswer(
+                    code: ".brightness(0.9)",
+                    isCorrect: false,
+                    note: "Brightness lightens everything rather than removing colour."
+                ),
+                ChallengeAnswer(
+                    code: ".contrast(2)",
+                    isCorrect: false,
+                    note: "Contrast pushes light and dark apart and leaves the hues alone."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier rotates the colours of these circles?",
+            preview: {
+                AnyView(
+                    HStack(spacing: 12) {
+                        Circle().fill(.indigo).frame(width: 54, height: 54)
+                        Circle().fill(.pink).frame(width: 54, height: 54)
+                    }
+                    .hueRotation(.degrees(120))
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".hueRotation(.degrees(120))",
+                    isCorrect: true,
+                    note: "`hueRotation` turns every colour around the wheel by the angle you give it."
+                ),
+                ChallengeAnswer(
+                    code: ".rotationEffect(.degrees(120))",
+                    isCorrect: false,
+                    note: "That spins the shapes themselves. The colours do not move."
+                ),
+                ChallengeAnswer(
+                    code: ".colorMultiply(.green)",
+                    isCorrect: false,
+                    note: "Multiplying with green tints everything green instead of shifting each hue."
+                ),
+                ChallengeAnswer(
+                    code: ".blendMode(.hue)",
+                    isCorrect: false,
+                    note: "Blending mixes with what is behind the view, not with the colour wheel."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier softens this shape?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(.purple)
+                        .frame(width: 170, height: 100)
+                        .blur(radius: 10)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".blur(radius: 10)",
+                    isCorrect: true,
+                    note: "`blur` smears the whole view, edges and fill together."
+                ),
+                ChallengeAnswer(
+                    code: ".opacity(0.4)",
+                    isCorrect: false,
+                    note: "Opacity fades the shape; its edges stay perfectly sharp."
+                ),
+                ChallengeAnswer(
+                    code: ".shadow(radius: 10)",
+                    isCorrect: false,
+                    note: "A shadow blurs a copy behind the shape, so the shape itself stays crisp."
+                ),
+                ChallengeAnswer(
+                    code: ".grayscale(1)",
+                    isCorrect: false,
+                    note: "Grayscale removes colour; it does not soften anything."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which line frosts the glass behind this label?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(.indigo.opacity(0.25))
+                        .frame(width: 200, height: 110)
+                        .background(.thinMaterial, in: .rect(cornerRadius: 18))
+                        .overlay {
+                            Text("Frosted")
+                                .font(.headline)
+                        }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".background(.thinMaterial, in: .rect(cornerRadius: 18))",
+                    isCorrect: true,
+                    note: "A material background blurs what is behind it, which is what makes glass."
+                ),
+                ChallengeAnswer(
+                    code: ".background(.indigo)",
+                    isCorrect: false,
+                    note: "A plain colour hides what is behind instead of blurring it."
+                ),
+                ChallengeAnswer(
+                    code: ".blur(radius: 10)",
+                    isCorrect: false,
+                    note: "`blur` blurs the card itself, not the surface behind it."
+                ),
+                ChallengeAnswer(
+                    code: ".opacity(0.5)",
+                    isCorrect: false,
+                    note: "Opacity lets the background show through sharply, with no frost."
                 )
             ]
         )
@@ -630,6 +1155,172 @@ enum Challenges {
                     note: "An inline picker lists the options as rows in the surrounding form."
                 )
             ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which control is this?",
+            preview: {
+                AnyView(
+                    Slider(value: .constant(0.6))
+                        .tint(.indigo)
+                        .frame(width: 220)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Slider(value: $level)",
+                    isCorrect: true,
+                    note: "A `Slider` binds a number and lets you drag it between two bounds."
+                ),
+                ChallengeAnswer(
+                    code: "Stepper(\"\\(level)\", value: $level)",
+                    isCorrect: false,
+                    note: "A stepper changes its value with plus and minus buttons, not by dragging."
+                ),
+                ChallengeAnswer(
+                    code: "Toggle(\"Level\", isOn: $on)",
+                    isCorrect: false,
+                    note: "A toggle is a switch between two states; this control has a whole range."
+                ),
+                ChallengeAnswer(
+                    code: "ProgressView(value: level)",
+                    isCorrect: false,
+                    note: "That bar looks similar, but it cannot be dragged."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which control steps the guest count up and down?",
+            preview: {
+                AnyView(
+                    Stepper("Guests: 4", value: .constant(4), in: 0...10)
+                        .frame(width: 220)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Stepper(\"Guests: \\(count)\", value: $count, in: 0...10)",
+                    isCorrect: true,
+                    note: "`Stepper` moves a number one step at a time inside the range you give it."
+                ),
+                ChallengeAnswer(
+                    code: "Slider(value: $count, in: 0...10)",
+                    isCorrect: false,
+                    note: "A slider changes the number by dragging, with no plus or minus buttons."
+                ),
+                ChallengeAnswer(
+                    code: "TextField(\"Guests\", text: $count)",
+                    isCorrect: false,
+                    note: "A text field edits a string and expects a keyboard."
+                ),
+                ChallengeAnswer(
+                    code: "Picker(\"Guests\", selection: $count) { }",
+                    isCorrect: false,
+                    note: "A picker chooses among listed options rather than counting up."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which view edits several lines of text?",
+            preview: {
+                AnyView(
+                    TextEditor(text: .constant("Notes go here"))
+                        .frame(width: 220, height: 90)
+                        .scrollContentBackground(.hidden)
+                        .background(
+                            Color(uiColor: .secondarySystemBackground),
+                            in: .rect(cornerRadius: 12)
+                        )
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "TextEditor(text: $notes)",
+                    isCorrect: true,
+                    note: "`TextEditor` edits a string over several lines and fills the space it is given."
+                ),
+                ChallengeAnswer(
+                    code: "TextField(\"Notes\", text: $notes)",
+                    isCorrect: false,
+                    note: "A text field is built for one line, so it never grows into a paragraph box."
+                ),
+                ChallengeAnswer(
+                    code: "Text($notes)",
+                    isCorrect: false,
+                    note: "That only draws the string. Nothing can be typed into it."
+                ),
+                ChallengeAnswer(
+                    code: "Label($notes, systemImage: \"note\")",
+                    isCorrect: false,
+                    note: "A label displays an icon with text; it is not an editor."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which control picks a date?",
+            preview: {
+                AnyView(
+                    DatePicker("Day", selection: .constant(Date()), displayedComponents: .date)
+                        .frame(width: 220)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "DatePicker(\"Day\", selection: $date, displayedComponents: .date)",
+                    isCorrect: true,
+                    note: "`DatePicker` binds a `Date` and shows a calendar for the parts you ask for."
+                ),
+                ChallengeAnswer(
+                    code: "Picker(\"Day\", selection: $date) { }",
+                    isCorrect: false,
+                    note: "A plain picker lists options you supply; it has no calendar of its own."
+                ),
+                ChallengeAnswer(
+                    code: "TextField(\"Day\", text: $date)",
+                    isCorrect: false,
+                    note: "A text field binds a string, and a date is not one."
+                ),
+                ChallengeAnswer(
+                    code: "Stepper(\"Day\", value: $date)",
+                    isCorrect: false,
+                    note: "A stepper nudges a number; it cannot choose a day."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which view hides these actions behind a button?",
+            preview: {
+                AnyView(
+                    Menu {
+                        Button("Rename") {}
+                        Button("Duplicate") {}
+                    } label: {
+                        Label("Options", systemImage: "ellipsis.circle")
+                            .font(.headline)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Menu {\n    Button(\"Rename\") { }\n} label: {\n    Label(\"Options\", systemImage: \"ellipsis.circle\")\n}",
+                    isCorrect: true,
+                    note: "`Menu` keeps its actions behind a label and reveals them when tapped."
+                ),
+                ChallengeAnswer(
+                    code: "HStack {\n    Button(\"Rename\") { }\n    Button(\"Duplicate\") { }\n}",
+                    isCorrect: false,
+                    note: "Two buttons side by side are always visible; nothing is hidden."
+                ),
+                ChallengeAnswer(
+                    code: "Button(\"Options\") { }",
+                    isCorrect: false,
+                    note: "A single button runs its action at once; it has no list attached."
+                ),
+                ChallengeAnswer(
+                    code: "Picker(\"Options\", selection: $choice) { }",
+                    isCorrect: false,
+                    note: "A picker chooses a value, not a menu of actions."
+                )
+            ]
         )
     ]
 
@@ -763,6 +1454,176 @@ enum Challenges {
                     code: "Task {\n    shown.toggle()\n}",
                     isCorrect: false,
                     note: "A task changes the value off the animation's timing, so the transition still does not play."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier bounces this symbol when the value changes?",
+            preview: {
+                AnyView(
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 56))
+                        .foregroundStyle(.yellow)
+                        .symbolEffect(.bounce, value: 1)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".symbolEffect(.bounce, value: taps)",
+                    isCorrect: true,
+                    note: "`symbolEffect` animates an SF Symbol itself, and `value` says when to play it."
+                ),
+                ChallengeAnswer(
+                    code: ".scaleEffect(1.2)",
+                    isCorrect: false,
+                    note: "Scale changes the size and holds it there; nothing plays on a change."
+                ),
+                ChallengeAnswer(
+                    code: ".animation(.spring(), value: taps)",
+                    isCorrect: false,
+                    note: "That animates layout changes. The symbol's own motion needs `symbolEffect`."
+                ),
+                ChallengeAnswer(
+                    code: ".contentTransition(.symbolEffect(.bounce))",
+                    isCorrect: false,
+                    note: "`contentTransition` animates a view's contents changing, not a symbol reacting to a value."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which line animates the number rolling to its new value?",
+            preview: {
+                AnyView(
+                    Text("42")
+                        .font(.system(size: 48, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".contentTransition(.numericText())",
+                    isCorrect: true,
+                    note: "`numericText` slides the digits when the number changes in place."
+                ),
+                ChallengeAnswer(
+                    code: ".transition(.numericText())",
+                    isCorrect: false,
+                    note: "`transition` plays when a view is inserted or removed, not when its value changes."
+                ),
+                ChallengeAnswer(
+                    code: ".animation(.numericText(), value: count)",
+                    isCorrect: false,
+                    note: "`.numericText()` is a content transition, not an animation curve."
+                ),
+                ChallengeAnswer(
+                    code: ".contentTransition(.opacity)",
+                    isCorrect: false,
+                    note: "That fades the text; the digits do not roll."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which transition slides this card in from above?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.teal)
+                        .frame(width: 180, height: 90)
+                        .transition(.move(edge: .top))
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".transition(.move(edge: .top))",
+                    isCorrect: true,
+                    note: "`.move(edge:)` slides the view in from the edge you name as it appears."
+                ),
+                ChallengeAnswer(
+                    code: ".transition(.opacity)",
+                    isCorrect: false,
+                    note: "Opacity fades the card in place; it never travels."
+                ),
+                ChallengeAnswer(
+                    code: ".transition(.scale)",
+                    isCorrect: false,
+                    note: "Scale grows the card from its centre."
+                ),
+                ChallengeAnswer(
+                    code: ".offset(y: -40)",
+                    isCorrect: false,
+                    note: "An offset moves the view for good. It is not a transition."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which animation keeps going forever?",
+            preview: {
+                AnyView(
+                    Circle()
+                        .fill(.pink)
+                        .frame(width: 70, height: 70)
+                        .animation(
+                            .linear(duration: 1).repeatForever(autoreverses: true),
+                            value: 1
+                        )
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".animation(.linear(duration: 1).repeatForever(autoreverses: true), value: x)",
+                    isCorrect: true,
+                    note: "`repeatForever` turns a one-second curve into a loop that never stops."
+                ),
+                ChallengeAnswer(
+                    code: ".animation(.linear(duration: 1), value: x)",
+                    isCorrect: false,
+                    note: "Without `repeatForever` it runs once and settles."
+                ),
+                ChallengeAnswer(
+                    code: ".animation(.easeInOut, value: x)",
+                    isCorrect: false,
+                    note: "A different curve, still a single run."
+                ),
+                ChallengeAnswer(
+                    code: ".transition(.linear)",
+                    isCorrect: false,
+                    note: "There is no linear transition; transitions describe entering and leaving."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which snippet loops this label through two phases?",
+            preview: {
+                AnyView(
+                    Text("Pulse")
+                        .font(.headline)
+                        .phaseAnimator([false, true]) { content, phase in
+                            content.scaleEffect(phase ? 1.15 : 1)
+                        } animation: { _ in
+                            .easeInOut(duration: 0.8)
+                        }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".phaseAnimator([false, true]) { content, phase in\n    content.scaleEffect(phase ? 1.15 : 1)\n}",
+                    isCorrect: true,
+                    note: "`phaseAnimator` steps a view through a list of phases on a loop, with no timers."
+                ),
+                ChallengeAnswer(
+                    code: ".animation(.easeInOut(duration: 0.8), value: pulse)",
+                    isCorrect: false,
+                    note: "That animates one change of a value; it does not loop on its own."
+                ),
+                ChallengeAnswer(
+                    code: ".transition(.scale)",
+                    isCorrect: false,
+                    note: "A transition only plays when the view is added or removed."
+                ),
+                ChallengeAnswer(
+                    code: ".repeatForever(.scale)",
+                    isCorrect: false,
+                    note: "There is no such modifier. `repeatForever` belongs to an animation curve."
                 )
             ]
         )
@@ -927,6 +1788,189 @@ enum Challenges {
                     code: ".transition(.identity)",
                     isCorrect: false,
                     note: "`.identity` is a transition that does nothing — it is not a way to set an id."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which declaration lets this counter own its model?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 10) {
+                        Text("3")
+                            .font(.system(size: 44, weight: .bold, design: .rounded))
+                        HStack(spacing: 16) {
+                            Image(systemName: "minus.circle.fill")
+                            Image(systemName: "plus.circle.fill")
+                        }
+                        .font(.title2)
+                        .foregroundStyle(.indigo)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "@StateObject private var model = Model()",
+                    isCorrect: true,
+                    note: "`@StateObject` creates the object once and keeps it alive as long as the view exists."
+                ),
+                ChallengeAnswer(
+                    code: "@ObservedObject private var model = Model()",
+                    isCorrect: false,
+                    note: "An observed object is owned elsewhere; creating one here rebuilds it on every redraw."
+                ),
+                ChallengeAnswer(
+                    code: "@State private var model = Model()",
+                    isCorrect: false,
+                    note: "`@State` is for values. A reference type needs `@StateObject`."
+                ),
+                ChallengeAnswer(
+                    code: "let model = Model()",
+                    isCorrect: false,
+                    note: "A constant model is never watched, so the view never updates."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which declaration reads a store passed down from above?",
+            preview: {
+                AnyView(
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(["One", "Two", "Three"], id: \.self) { item in
+                            Text(item)
+                                .font(.subheadline)
+                        }
+                    }
+                    .frame(width: 150, alignment: .leading)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "@EnvironmentObject var store: Store",
+                    isCorrect: true,
+                    note: "An environment object is injected once above and read by any view below it."
+                ),
+                ChallengeAnswer(
+                    code: "@StateObject var store = Store()",
+                    isCorrect: false,
+                    note: "That creates a new store instead of reading the shared one."
+                ),
+                ChallengeAnswer(
+                    code: "@Binding var store: Store",
+                    isCorrect: false,
+                    note: "A binding links to a value, not to an observable object from the environment."
+                ),
+                ChallengeAnswer(
+                    code: "let store: Store",
+                    isCorrect: false,
+                    note: "A plain property has to be passed in by hand and is never observed."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which declaration makes this toggle redraw when the model changes?",
+            preview: {
+                AnyView(
+                    HStack {
+                        Text("Dark mode")
+                            .font(.subheadline)
+                        Spacer(minLength: 12)
+                        Toggle("", isOn: .constant(true))
+                            .labelsHidden()
+                    }
+                    .frame(width: 220)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "@Observable final class Model {\n    var isOn = false\n}",
+                    isCorrect: true,
+                    note: "The `@Observable` macro tracks each property a view reads and redraws it on change."
+                ),
+                ChallengeAnswer(
+                    code: "@Published class Model { }",
+                    isCorrect: false,
+                    note: "`@Published` belongs to a property inside an observable object, not to the class."
+                ),
+                ChallengeAnswer(
+                    code: "@State class Model { }",
+                    isCorrect: false,
+                    note: "`@State` wraps a value. A class needs the observation macro."
+                ),
+                ChallengeAnswer(
+                    code: "struct Model: ObservableObject { }",
+                    isCorrect: false,
+                    note: "`ObservableObject` is a protocol for classes; a struct cannot conform."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier runs code each time this view appears?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 6) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 40))
+                            .foregroundStyle(.green)
+                        Text("Loaded")
+                            .font(.headline)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".onAppear { load() }",
+                    isCorrect: true,
+                    note: "`onAppear` runs its closure every time the view comes on screen."
+                ),
+                ChallengeAnswer(
+                    code: ".onChange(of: loaded) { }",
+                    isCorrect: false,
+                    note: "`onChange` needs a value that changes; it does not fire on appearing."
+                ),
+                ChallengeAnswer(
+                    code: ".onTapGesture { load() }",
+                    isCorrect: false,
+                    note: "That waits for a tap, which may never come."
+                ),
+                ChallengeAnswer(
+                    code: ".onDelete { load() }",
+                    isCorrect: false,
+                    note: "`onDelete` belongs to list rows and their swipe action."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Which modifier starts async work and cancels it when the view goes away?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 10) {
+                        ProgressView()
+                        Text("Loading")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".task { await load() }",
+                    isCorrect: true,
+                    note: "`.task` runs its async work when the view appears and cancels it on disappear."
+                ),
+                ChallengeAnswer(
+                    code: ".onAppear { load() }",
+                    isCorrect: false,
+                    note: "It starts the work but never cancels it, so it can outlive the view."
+                ),
+                ChallengeAnswer(
+                    code: ".onChange(of: loaded) { _, _ in load() }",
+                    isCorrect: false,
+                    note: "That fires on a change, not when the view appears."
+                ),
+                ChallengeAnswer(
+                    code: ".onSubmit { load() }",
+                    isCorrect: false,
+                    note: "`onSubmit` fires when the return key is pressed."
                 )
             ]
         )
