@@ -14,12 +14,12 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build
+      - name: Build app and tests
         run: |
           xcodebuild \
             -project "SwiftUI Visual Guide.xcodeproj" \
-            -target "SwiftUI Visual Guide" \
-            -sdk iphonesimulator \
+            -scheme "SwiftUI Visual Guide" \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build-for-testing
