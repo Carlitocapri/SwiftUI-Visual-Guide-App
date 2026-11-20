@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="Playground screen">
+  <rect width="390" height="844" fill="#F2F2F7"/>
+  <text x="24" y="42" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1C1C1E">9:41</text>
+  <text x="24" y="88" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#000000">Playground</text>
+  <text x="24" y="112" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6C6C70">Stack parts, tweak them, read the code.</text>
+
+  <rect x="24" y="128" width="86" height="30" rx="15" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="67" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#664DFC">Recipes</text>
+  <rect x="118" y="128" width="78" height="30" rx="15" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="157" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#664DFC">Setups</text>
+  <rect x="204" y="128" width="66" height="30" rx="15" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="237" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#664DFC">Code</text>
+
+  <rect x="20" y="172" width="350" height="212" rx="24" fill="#F7F7FE" stroke="#664DFC" stroke-opacity="0.10"/>
+  <g stroke="#664DFC" stroke-opacity="0.08">
+    <path d="M42 172v212M86 172v212M130 172v212M174 172v212M218 172v212M262 172v212M306 172v212M350 172v212"/>
+    <path d="M20 204h350M20 248h350M20 292h350M20 336h350"/>
+  </g>
+  <path d="M36 190v-10h10" stroke="#3DDCFF" stroke-width="1.5" fill="none" opacity="0.6"/>
+  <path d="M354 190v-10h-10" stroke="#3DDCFF" stroke-width="1.5" fill="none" opacity="0.6"/>
+  <rect x="96" y="238" width="72" height="72" rx="18" fill="#664DFC"/>
+  <circle cx="216" cy="274" r="36" fill="#F0407A"/>
+  <text x="276" y="284" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#1C1C1E">Hello</text>
+
+  <text x="24" y="418" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000000">Add a part</text>
+  <rect x="24" y="430" width="70" height="32" rx="16" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="59" y="451" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#664DFC">+ Text</text>
+  <rect x="102" y="430" width="76" height="32" rx="16" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="140" y="451" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#664DFC">+ Image</text>
+  <rect x="186" y="430" width="80" height="32" rx="16" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="226" y="451" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#664DFC">+ Shape</text>
+  <rect x="274" y="430" width="76" height="32" rx="16" fill="#664DFC" fill-opacity="0.10"/>
+  <text x="312" y="451" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#664DFC">+ Circle</text>
+
+  <text x="24" y="494" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000000">Your stack</text>
+
+  <rect x="20" y="508" width="350" height="150" rx="20" fill="#FFFFFF" stroke="#664DFC" stroke-opacity="0.16"/>
+  <rect x="36" y="530" width="26" height="26" rx="8" fill="#664DFC"/>
+  <text x="74" y="548" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1C1C1E">RoundedRectangle</text>
+  <circle cx="49" cy="579" r="13" fill="#F0407A"/>
+  <text x="74" y="584" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1C1C1E">Circle</text>
+  <text x="36" y="638" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1C1C1E">Aa</text>
+  <text x="74" y="638" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1C1C1E">Text “Hello”</text>
+
+  <rect x="20" y="676" width="350" height="112" rx="20" fill="#1A1C26"/>
+  <text x="36" y="702" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#FFFFFF" fill-opacity="0.7">SwiftUI Code</text>
+  <text x="36" y="726" font-family="Courier, monospace" font-size="11" fill="#8BE9FD">HStack(spacing: 16) {</text>
+  <text x="48" y="744" font-family="Courier, monospace" font-size="11" fill="#FF79C6">RoundedRectangle(cornerRadius: 18)</text>
+  <text x="60" y="760" font-family="Courier, monospace" font-size="11" fill="#F1FA8C">.fill(.indigo)</text>
+  <text x="48" y="776" font-family="Courier, monospace" font-size="11" fill="#FF79C6">Circle().fill(.pink)</text>
+  <text x="36" y="792" font-family="Courier, monospace" font-size="11" fill="#8BE9FD">}</text>
+
+  <rect x="24" y="800" width="342" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.9"/>
+  <text x="81" y="827" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#8E8E93">Learn</text>
+  <text x="162" y="827" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#8E8E93">Modifiers</text>
+  <text x="246" y="827" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#664DFC">Playground</text>
+  <text x="327" y="827" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#8E8E93">Cheat sheet</text>
+</svg>
