@@ -67,6 +67,10 @@ struct PlaygroundPartInspector: View {
                 colourControls(part)
             }
 
+            if part.kind.isShape {
+                outlineControls(part)
+            }
+
             if part.kind != .spacer {
                 backgroundControls(part)
             }
@@ -77,6 +81,7 @@ struct PlaygroundPartInspector: View {
                 slider(title: "Scale", value: doubleBinding(\.scale), range: 0.3...2, step: 0.05)
                 slider(title: "Nudge X", value: doubleBinding(\.offsetX), range: -80...80)
                 slider(title: "Nudge Y", value: doubleBinding(\.offsetY), range: -80...80)
+                glassControls(part)
             }
 
             slider(title: "Opacity", value: doubleBinding(\.opacity), range: 0.1...1, step: 0.05)
@@ -152,8 +157,49 @@ struct PlaygroundPartInspector: View {
         }
     }
 
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func outlineControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            label("Outline")
+
+            swatches(selection: part.strokeTint, allowsNone: true) { tint in
+                store.update(id: part.id) { shape in
+                    shape.strokeTint = tint
+
+                    if tint != nil, shape.strokeWidth < 1 {
+                        shape.strokeWidth = 2
+                    }
+                }
+            }
+
+            if part.strokeTint != nil {
+                slider(title: "Outline width", value: doubleBinding(\.strokeWidth), range: 1...12)
+            }
+        }
+    }
+
+    private func glassControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            label("Liquid Glass")
+
+            Button {
+                store.update(id: part.id) { $0.glass.toggle() }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: part.glass ? "circle.hexagongrid.fill" : "circle.hexagongrid")
+                    Text(part.glass ? "On" : "Off")
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(part.glass ? Color.white : Theme.accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 7)
+                .background(part.glass ? Theme.accent : Theme.accent.opacity(0.12), in: .capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(part.glass ? "Turn Liquid Glass off" : "Turn Liquid Glass on")
+        }
+    }
+
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {        Button(action: action) {
             Text(title)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(selected ? .white : Theme.accent)
@@ -196,6 +242,10 @@ struct PlaygroundPartInspector: View {
                         }
                     }
                 }
+            }
+
+            if part.kind == .roundedRectangle {
+                slider(title: "Corner radius", value: doubleBinding(\.cornerRadius), range: 0...60)
             }
 
             Slider(

@@ -257,23 +257,17 @@ struct PlaygroundView: View {
     // MARK: - Sliders
 
     private var slidersCard: some View {
-        VStack(spacing: 16) {
-            PlaygroundSliderRow(
-                title: "Corner radius",
-                value: store.cornerRadiusBinding,
-                range: 0...60
-            )
-
+        Group {
             if store.document.root.kind != .zStack {
                 PlaygroundSliderRow(
                     title: "Spacing",
                     value: store.spacingBinding(for: store.document.root.id),
                     range: 0...40
                 )
+                .padding(16)
+                .hudSurface(radius: 20, tint: Theme.accent)
             }
         }
-        .padding(16)
-        .hudSurface(radius: 20, tint: Theme.accent)
     }
 
     // MARK: - Code

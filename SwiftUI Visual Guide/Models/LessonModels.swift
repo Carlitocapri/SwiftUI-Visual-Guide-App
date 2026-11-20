@@ -108,7 +108,8 @@ enum Curriculum {
         ModifiersChapter.chapter,
         ControlsChapter.chapter,
         MotionChapter.chapter,
-        DataChapter.chapter
+        DataChapter.chapter,
+        AdvancedChapter.chapter
     ]
 
     static var allLessons: [Lesson] {

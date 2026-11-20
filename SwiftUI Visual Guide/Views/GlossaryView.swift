@@ -24,6 +24,8 @@ enum Glossary {
     static let catState = "State & data"
     static let catAnimation = "Animation"
     static let catSystem = "Accessibility & system"
+    static let catModern = "iOS 26 & newer"
+    static let catAdvanced = "Advanced SwiftUI"
 
     static let categories = [
         catViews,
@@ -35,7 +37,9 @@ enum Glossary {
         catInteraction,
         catState,
         catAnimation,
-        catSystem
+        catSystem,
+        catModern,
+        catAdvanced
     ]
 
     private static func e(_ name: String, _ signature: String, _ note: String, _ category: String) -> GlossaryEntry {
@@ -206,7 +210,53 @@ enum Glossary {
         e(".dynamicTypeSize", ".dynamicTypeSize(.xSmall)", "Sets or limits the type-size range for a subtree, so text cannot outgrow its layout.", catSystem),
         e(".controlSize", ".controlSize(.large)", "The size of the controls inside: small, regular, large or extra large.", catSystem),
         e(".preferredColorScheme", ".preferredColorScheme(.dark)", "Asks the whole app for light or dark, ignoring the system setting.", catSystem),
-        e(".statusBarHidden", ".statusBarHidden(true)", "Hides the status bar, for a full-screen canvas or game.", catSystem)
+        e(".statusBarHidden", ".statusBarHidden(true)", "Hides the status bar, for a full-screen canvas or game.", catSystem),
+
+        // MARK: iOS 26 & newer
+        e(".glassEffect", ".glassEffect(.regular, in: .capsule)", "Wraps a view in Liquid Glass, the iOS 26 material that lenses whatever sits behind it.", catModern),
+        e("GlassEffectContainer", "GlassEffectContainer(spacing: 20) { }", "Groups glass views so they can merge and flow into one another as they move.", catModern),
+        e(".buttonStyle(.glass)", "Button(\"Save\") { }.buttonStyle(.glass)", "The standard glass button on iOS 26: no fill of its own, just the material.", catModern),
+        e(".buttonStyle(.glassProminent)", "Button(\"Save\") { }.buttonStyle(.glassProminent)", "The tinted glass button for the one action that matters most on a screen.", catModern),
+        e(".tabBarMinimizeBehavior", ".tabBarMinimizeBehavior(.onScrollDown)", "Lets the tab bar slide away as you scroll down, and return on the way up.", catModern),
+        e("WebView", "WebView(url: URL(string: \"https://apple.com\")!)", "SwiftUI's own web view, new in iOS 26, with loading and navigation built in.", catModern),
+        e("@Animatable", "@Animatable struct Arc: Shape { var progress: Double }", "The macro writes a custom shape's animatable data, so it interpolates when its values change.", catModern),
+        e("@Entry", "@Entry var accent: Color = .indigo", "Declares a custom environment value in one line, with its type and its default.", catModern),
+        e(".symbolEffect", "Image(systemName: \"star.fill\")\n    .symbolEffect(.bounce, value: taps)", "Animates the symbol itself — bounce, pulse, rotate, breathe — when a value changes.", catModern),
+        e(".contentTransition(.numericText())", "Text(\"\\(count)\")\n    .contentTransition(.numericText())", "Rolls the digits to their new value instead of swapping the text.", catModern),
+        e("KeyframeAnimator", "KeyframeAnimator(initialValue: false) { }", "Describes a multi-step animation as key frames, each with its own timing.", catModern),
+        e(".scrollTargetBehavior", ".scrollTargetBehavior(.viewAligned)", "Makes a scroll view stop with its children lined up rather than wherever the finger left it.", catModern),
+        e(".scrollPosition", ".scrollPosition(id: $visibleID)", "Binds the scroll position to a value, so you can read it and drive it.", catModern),
+        e(".containerRelativeFrame", ".containerRelativeFrame(.horizontal, count: 3, spacing: 8)", "Sizes a view as a fraction of the scroll or window it sits in, with no GeometryReader.", catModern),
+        e("ContentUnavailableView", "ContentUnavailableView(\"No results\", systemImage: \"magnifyingglass\")", "The system's empty state: a symbol, a title and a short explanation, already styled.", catModern),
+        e(".onChange(of:initial:)", ".onChange(of: query, initial: true) { _, new in }", "Runs with the starting value as well as on every later change.", catModern),
+        e(".sensoryFeedback", ".sensoryFeedback(.impact, trigger: taps)", "Plays a haptic when a value changes, without reaching for UIKit.", catModern),
+        e(".scrollTransition", ".scrollTransition { content, phase in }", "Gives views a transition that follows the scroll as they enter and leave.", catModern),
+        e("MeshGradient", "MeshGradient(width: 3, height: 3, points: …, colors: …)", "A fluid, multi-point gradient introduced in iOS 18 — colour that bends around control points.", catModern),
+        e("@Observable", "@Observable final class Model { }", "Marks a class so every view that reads its properties redraws when they change.", catModern),
+        e(".presentationDetents", ".presentationDetents([.medium, .large])", "Gives a sheet two resting heights, so it opens half way and can be pulled up.", catModern),
+        e(".scrollBounceBehavior", ".scrollBounceBehavior(.basedOnSize)", "Turns the bounce off when the content already fits, and keeps it when it does not.", catModern),
+        e(".scrollEdgeEffectStyle", ".scrollEdgeEffectStyle(.soft, for: .top)", "Picks how the content fades under a bar at the top or bottom edge.", catModern),
+
+        // MARK: Advanced SwiftUI
+        e("Layout", "struct Flow: Layout { }", "A custom container: it receives the proposed size and the subviews, and decides where each one sits.", catAdvanced),
+        e("sizeThatFits", "func sizeThatFits(proposal:subviews:cache:) -> CGSize", "The Layout method that answers how big the container wants to be for its children.", catAdvanced),
+        e("placeSubviews", "func placeSubviews(in:proposal:subviews:cache:)", "The Layout method that hands every child a position inside the bounds it was given.", catAdvanced),
+        e("PreferenceKey", "struct HeightKey: PreferenceKey { }", "A value that flows up the view tree, the reverse of the environment.", catAdvanced),
+        e(".onPreferenceChange", ".onPreferenceChange(HeightKey.self) { height = $0 }", "Runs when a preference collected from the children changes — how a parent measures its content.", catAdvanced),
+        e("AlignmentGuide", ".alignmentGuide(.leading) { $0[.trailing] }", "Moves where a view sits against a stack's alignment line, without changing its frame.", catAdvanced),
+        e("Canvas", "Canvas { context, size in }", "Draws paths with a GraphicsContext instead of building a view for every shape.", catAdvanced),
+        e("TimelineView", "TimelineView(.animation) { context in }", "Rebuilds its content on a schedule, so a drawing or a clock can animate itself.", catAdvanced),
+        e("matchedGeometryEffect", ".matchedGeometryEffect(id: \"card\", in: namespace)", "Morphs one view into another that shares its id inside the same namespace.", catAdvanced),
+        e("@Namespace", "@Namespace private var namespace", "The shared identity space that matched geometry needs to pair two views.", catAdvanced),
+        e("ShareLink", "ShareLink(item: url)", "The system share sheet, built in — hand it a URL, a string or any Transferable value.", catAdvanced),
+        e("ColorPicker", "ColorPicker(\"Accent\", selection: $color)", "A native colour well that opens the system picker and binds the chosen colour.", catAdvanced),
+        e("Gauge", "Gauge(value: 0.6, in: 0...1) { }", "A dial for a value inside a range; `.gaugeStyle` picks a circular, bar or accessory look.", catAdvanced),
+        e("Table", "Table(rows) { TableColumn(\"Name\") { $0.name } }", "A multi-column list with sortable headers, for tablet and Mac-sized layouts.", catAdvanced),
+        e("OutlineGroup", "OutlineGroup(items, children: \\.children) { item in }", "Draws a tree as a collapsible list, expanding each level from its children key path.", catAdvanced),
+        e("DisclosureGroup", "DisclosureGroup(\"Details\") { }", "A section you open and close in place, with a chevron and a summary row.", catAdvanced),
+        e("Charts", "Chart(data) { BarMark(x: .value(\"Day\", day), y: .value(\"Count\", count)) }", "Swift Charts: declare marks and get a full, interactive chart, from the Charts framework.", catAdvanced),
+        e("SwiftData", "@Model final class Item { }", "Apple's persistence layer: annotate a class and query it with `@Query` in a view.", catAdvanced),
+        e("RealityView", "RealityView { content in }", "Hosts RealityKit 3D content inside SwiftUI, updated from your own state.", catAdvanced)
     ]
 }
 

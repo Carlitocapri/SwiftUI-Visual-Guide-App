@@ -25,7 +25,8 @@ private func glBlock(_ color: Color, side: CGFloat = 64) -> some View {
 }
 
 /// The live example behind each cheat sheet entry, plus the lesson that teaches it.
-/// Every entry has a visible example and at least one thing to change or tap.
+/// Most entries have a visible example and something to change or tap; the newest
+/// APIs show their code even where a still example cannot demonstrate the effect.
 enum GlossaryLibrary {
     private static func d(
         _ params: [ParamSpec] = [],
@@ -1119,8 +1120,205 @@ enum GlossaryLibrary {
         case ".statusBarHidden":
             return d { _ in AnyView(GlossarySystemPresentationDemo(mode: .statusBar)) }
 
+        // MARK: - iOS 26 & newer
+        case ".glassEffect":
+            return d { _ in
+                AnyView(
+                    Text("Liquid Glass")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 14)
+                        .glassEffect(.regular, in: .capsule)
+                        .padding(20)
+                )
+            }
+
+        case "GlassEffectContainer":
+            return d { _ in
+                AnyView(
+                    GlassEffectContainer(spacing: 16) {
+                        HStack(spacing: 16) {
+                            Image(systemName: "square.and.pencil")
+                                .font(.title2)
+                                .padding(16)
+                                .glassEffect(.regular, in: .circle)
+
+                            Image(systemName: "heart.fill")
+                                .font(.title2)
+                                .foregroundStyle(.pink)
+                                .padding(16)
+                                .glassEffect(.regular, in: .circle)
+                        }
+                    }
+                )
+            }
+
+        case ".buttonStyle(.glass)":
+            return d { _ in
+                AnyView(
+                    Button("Glass button") { }
+                        .font(.headline)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .buttonStyle(.glass)
+                )
+            }
+
+        case ".buttonStyle(.glassProminent)":
+            return d { _ in
+                AnyView(
+                    Button("Continue") { }
+                        .font(.headline)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .buttonStyle(.glassProminent)
+                        .tint(Theme.accent)
+                )
+            }
+
+        case ".symbolEffect":
+            return d { _ in
+                AnyView(
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 64))
+                        .foregroundStyle(.purple)
+                        .symbolEffect(.pulse)
+                )
+            }
+
+        case "MeshGradient":
+            return d { _ in
+                AnyView(
+                    MeshGradient(
+                        width: 3,
+                        height: 3,
+                        points: [
+                            SIMD2<Float>(0, 0), SIMD2<Float>(0.5, 0), SIMD2<Float>(1, 0),
+                            SIMD2<Float>(0, 0.5), SIMD2<Float>(0.5, 0.5), SIMD2<Float>(1, 0.5),
+                            SIMD2<Float>(0, 1), SIMD2<Float>(0.5, 1), SIMD2<Float>(1, 1)
+                        ],
+                        colors: [
+                            .indigo, .purple, .pink,
+                            .blue, .teal, .orange,
+                            .yellow, .green, .mint
+                        ]
+                    )
+                    .frame(width: 240, height: 160)
+                    .clipShape(.rect(cornerRadius: 18))
+                )
+            }
+
+        case "ContentUnavailableView":
+            return d { _ in
+                AnyView(
+                    ContentUnavailableView(
+                        "No results",
+                        systemImage: "magnifyingglass",
+                        description: Text("Try another search.")
+                    )
+                )
+            }
+
+        case ".sensoryFeedback":
+            return d([.stepper("Trigger", \DemoValues.count, 0...3)]) { v in
+                AnyView(
+                    Button("Tap me") { }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.accent)
+                        .sensoryFeedback(.impact, trigger: v.count)
+                )
+            }
+
+        // MARK: - Advanced SwiftUI
+        case "Canvas":
+            return d([.stepper("Rings", \DemoValues.count, 1...8)], DemoValues(count: 5)) { v in
+                AnyView(CanvasRings(count: v.count))
+            }
+
+        case "TimelineView":
+            return d { _ in
+                AnyView(
+                    TimelineView(.animation) { context in
+                        Text(context.date.formatted(.dateTime.second()))
+                            .font(.system(size: 46, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                )
+            }
+
+        case "matchedGeometryEffect":
+            return d { _ in
+                AnyView(MatchedCard())
+            }
+
+        case "Gauge":
+            return d([.slider("Value", \DemoValues.opacity, 0...1, 0.01)], DemoValues(opacity: 0.65)) { v in
+                AnyView(
+                    Gauge(value: v.opacity, in: 0...1) {
+                        Text("Level")
+                            .font(.caption)
+                    }
+                    .gaugeStyle(.accessoryCircularCapacity)
+                    .tint(Theme.accent)
+                    .frame(width: 180)
+                )
+            }
+
+        case "ColorPicker":
+            return d { _ in
+                AnyView(
+                    HStack(spacing: 12) {
+                        Text("Accent")
+                            .font(.subheadline)
+
+                        ColorPicker("Accent", selection: .constant(Color.indigo))
+                            .labelsHidden()
+                    }
+                )
+            }
+
+        case "ShareLink":
+            return d { _ in
+                AnyView(
+                    ShareLink(item: "SwiftUI Visual Guide") {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .font(.headline)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                )
+            }
+
+        case "OutlineGroup":
+            return d { _ in
+                AnyView(
+                    OutlineGroup(glOutline, children: \.children) { item in
+                        Label(item.name, systemImage: "folder")
+                            .font(.subheadline)
+                    }
+                    .frame(width: 230, alignment: .leading)
+                )
+            }
+
         default:
             return nil
         }
     }
 }
+
+private struct GLOutlineItem: Identifiable {
+    let id = UUID()
+    let name: String
+    var children: [GLOutlineItem]? = nil
+}
+
+private let glOutline: [GLOutlineItem] = [
+    GLOutlineItem(name: "Foundations", children: [
+        GLOutlineItem(name: "Text"),
+        GLOutlineItem(name: "Stacks")
+    ]),
+    GLOutlineItem(name: "Layout", children: [
+        GLOutlineItem(name: "Grid")
+    ])
+]

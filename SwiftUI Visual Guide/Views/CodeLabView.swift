@@ -142,9 +142,9 @@ struct CodeLabView: View {
             VStack(alignment: .leading, spacing: 10) {
                 referenceRow("Stacks", "VStack(spacing: 12) { }   HStack { }   ZStack { }   Group { }")
                 referenceRow("Views", "Text(\"Hi\")   Image(systemName: \"star.fill\")   Color.pink")
-                referenceRow("Shapes", "Circle()   Rectangle()   RoundedRectangle(cornerRadius: 12)   Capsule()   Ellipse()   Spacer()")
+                referenceRow("Shapes", "Circle()   Rectangle()   RoundedRectangle(cornerRadius: 12)   Capsule()   Ellipse()   Spacer()   .strokeBorder(.teal, lineWidth: 3)")
                 referenceRow("Repeats", "ForEach(0..<3) { Circle() }   ForEach(0..<4) { index in Text(\"Hi\") }")
-                referenceRow("Modifiers", ".font(.title3)   .fontWeight(.semibold)   .fontDesign(.serif)   .bold()   .italic()   .fill(.pink)   .frame(width: 70, height: 70)   .padding(12)   .opacity(0.6)   .background(.teal)   .offset(x: 10, y: -4)   .scaleEffect(1.2)   .rotationEffect(.degrees(20))   .animation(.pulse)")
+                referenceRow("Modifiers", ".font(.title3)   .fontWeight(.semibold)   .fontDesign(.serif)   .bold()   .italic()   .fill(.pink)   .frame(width: 70, height: 70)   .padding(12)   .opacity(0.6)   .background(.teal)   .offset(x: 10, y: -4)   .scaleEffect(1.2)   .rotationEffect(.degrees(20))   .glassEffect(.regular)   .animation(.pulse)")
                 referenceRow("Note", "Rounding comes from the playground's corner radius slider, so a cornerRadius in the code is accepted but ignored.")
                 referenceRow("Colours", ".indigo   .pink   .teal   .orange   .purple   .blue")
             }

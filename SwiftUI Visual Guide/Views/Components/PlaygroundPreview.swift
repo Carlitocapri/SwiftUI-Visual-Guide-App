@@ -62,6 +62,20 @@ private func playgroundEffect<Content: View>(
     }
 }
 
+/// Wraps a part in Liquid Glass when the reader turns it on.
+struct GlassSurface: ViewModifier {
+    let enabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content.glassEffect(.regular, in: .rect(cornerRadius: 16))
+        } else {
+            content
+        }
+    }
+}
+
 /// The live rendering of the whole stack tree.
 struct PlaygroundPreview: View {
     let document: PlaygroundDocument
@@ -108,6 +122,7 @@ struct PlaygroundStackView: View {
             (part.background?.color ?? Color.clear).opacity(part.background == nil ? 0 : 0.18),
             in: .rect(cornerRadius: 12)
         )
+        .modifier(GlassSurface(enabled: part.glass))
         .scaleEffect(part.scale)
         .rotationEffect(.degrees(part.rotation))
         .offset(x: CGFloat(part.offsetX), y: CGFloat(part.offsetY))
@@ -154,29 +169,19 @@ struct PlaygroundLeafView: View {
                     .foregroundStyle(part.tint.color)
 
             case .circle:
-                Circle()
-                    .fill(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                shapeView(Circle(), part: part)
 
             case .ellipse:
-                Ellipse()
-                    .fill(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                shapeView(Ellipse(), part: part)
 
             case .rectangle:
-                Rectangle()
-                    .fill(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                shapeView(Rectangle(), part: part)
 
             case .capsule:
-                Capsule()
-                    .fill(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                shapeView(Capsule(), part: part)
 
             case .roundedRectangle:
-                RoundedRectangle(cornerRadius: CGFloat(cornerRadius))
-                    .fill(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                shapeView(RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius)), part: part)
 
             case .spacer:
                 Spacer()
@@ -222,9 +227,22 @@ struct PlaygroundLeafView: View {
             (part.background?.color ?? Color.clear).opacity(part.background == nil ? 0 : 0.18),
             in: .rect(cornerRadius: 12)
         )
+        .modifier(GlassSurface(enabled: part.glass))
         .scaleEffect(part.scale)
         .rotationEffect(.degrees(part.rotation))
         .offset(x: CGFloat(part.offsetX), y: CGFloat(part.offsetY))
         .opacity(part.opacity)
+    }
+
+    /// Fill or outline, whichever the reader chose for this shape.
+    private func shapeView<S: InsettableShape>(_ shape: S, part: PlaygroundPart) -> some View {
+        Group {
+            if let strokeTint = part.strokeTint {
+                shape.strokeBorder(strokeTint.color, lineWidth: CGFloat(part.strokeWidth))
+            } else {
+                shape.fill(part.tint.color)
+            }
+        }
+        .frame(width: part.shapeSize.width, height: part.shapeSize.height)
     }
 }

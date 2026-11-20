@@ -16,6 +16,7 @@ enum Challenges {
         case "controls": return controls
         case "motion": return motion
         case "data": return data
+        case "advanced": return advanced
         default: return []
         }
     }
@@ -1971,6 +1972,84 @@ enum Challenges {
                     code: ".onSubmit { load() }",
                     isCorrect: false,
                     note: "`onSubmit` fires when the return key is pressed."
+                )
+            ]
+        )
+    ]
+
+    // MARK: - Beyond the basics
+
+    private static let advanced: [ChallengeQuestion] = [
+        ChallengeQuestion(
+            prompt: "Which type decides where the children go?",
+            preview: {
+                AnyView(
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(["One", "Two", "Three"], id: \.self) { tag in
+                            Text(tag)
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Theme.accent.opacity(0.12), in: .capsule)
+                        }
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "struct FlowLayout: Layout { }",
+                    isCorrect: true,
+                    note: "A `Layout` receives the subviews and returns each child's position inside the bounds."
+                ),
+                ChallengeAnswer(
+                    code: "struct FlowLayout: View { }",
+                    isCorrect: false,
+                    note: "A plain view draws itself; it cannot place other views for you."
+                ),
+                ChallengeAnswer(
+                    code: "struct FlowLayout: Shape { }",
+                    isCorrect: false,
+                    note: "A shape knows how to draw a path, not how to arrange its children."
+                ),
+                ChallengeAnswer(
+                    code: "struct FlowLayout: ViewModifier { }",
+                    isCorrect: false,
+                    note: "A modifier wraps a single view; it does not lay out a list of subviews."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "What does this declaration give the two views?",
+            preview: {
+                AnyView(
+                    Text("Tap me")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .background(Theme.accent, in: .capsule)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "@Namespace private var namespace",
+                    isCorrect: true,
+                    note: "A namespace is the shared space two views need for `matchedGeometryEffect` to morph between them."
+                ),
+                ChallengeAnswer(
+                    code: "@State private var namespace = false",
+                    isCorrect: false,
+                    note: "`@State` holds a value; it cannot identify a matched geometry pair."
+                ),
+                ChallengeAnswer(
+                    code: "@Environment(\\.namespace) private var namespace",
+                    isCorrect: false,
+                    note: "There is no namespace environment value to read."
+                ),
+                ChallengeAnswer(
+                    code: "let namespace = UUID()",
+                    isCorrect: false,
+                    note: "A constant id changes nothing when the view moves; the geometry pair needs a namespace."
                 )
             ]
         )

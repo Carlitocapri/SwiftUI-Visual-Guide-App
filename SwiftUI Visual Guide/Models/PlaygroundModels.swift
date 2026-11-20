@@ -326,6 +326,13 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
     var scale: Double = 1
     var offsetX: Double = 0
     var offsetY: Double = 0
+    /// Liquid Glass around the part, new in iOS 26.
+    var glass: Bool = false
+    /// The rounding a rounded rectangle draws with.
+    var cornerRadius: Double = 18
+    /// When set, the shape is drawn as an outline in this tint instead of filled.
+    var strokeTint: PlaygroundTint? = nil
+    var strokeWidth: Double = 2
 
     var isStack: Bool { kind.isStack }
 
@@ -392,7 +399,11 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         rotation: Double = 0,
         scale: Double = 1,
         offsetX: Double = 0,
-        offsetY: Double = 0
+        offsetY: Double = 0,
+        glass: Bool = false,
+        cornerRadius: Double = 18,
+        strokeTint: PlaygroundTint? = nil,
+        strokeWidth: Double = 2
     ) {
         self.kind = kind
         self.text = text
@@ -416,6 +427,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         self.scale = scale
         self.offsetX = offsetX
         self.offsetY = offsetY
+        self.glass = glass
+        self.cornerRadius = cornerRadius
+        self.strokeTint = strokeTint
+        self.strokeWidth = strokeWidth
     }
 
     /// A deep copy with new identities, used when code repeats a view.
@@ -433,6 +448,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         case strokes, lineWidth
         case padding, rotation, scale
         case offsetX, offsetY
+        case glass
+        case cornerRadius, strokeTint, strokeWidth
     }
 
     /// Tolerant decoding so documents saved before parts could be styled still load.
@@ -461,6 +478,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         scale = try container.decodeIfPresent(Double.self, forKey: .scale) ?? 1
         offsetX = try container.decodeIfPresent(Double.self, forKey: .offsetX) ?? 0
         offsetY = try container.decodeIfPresent(Double.self, forKey: .offsetY) ?? 0
+        glass = try container.decodeIfPresent(Bool.self, forKey: .glass) ?? false
+        cornerRadius = try container.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 18
+        strokeTint = try container.decodeIfPresent(PlaygroundTint.self, forKey: .strokeTint)
+        strokeWidth = try container.decodeIfPresent(Double.self, forKey: .strokeWidth) ?? 2
     }
 
     func encode(to encoder: Encoder) throws {
@@ -488,6 +509,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         try container.encode(scale, forKey: .scale)
         try container.encode(offsetX, forKey: .offsetX)
         try container.encode(offsetY, forKey: .offsetY)
+        try container.encode(glass, forKey: .glass)
+        try container.encode(cornerRadius, forKey: .cornerRadius)
+        try container.encodeIfPresent(strokeTint, forKey: .strokeTint)
+        try container.encode(strokeWidth, forKey: .strokeWidth)
     }
 }
 
@@ -585,9 +610,14 @@ struct PlaygroundDocument: Codable, Equatable {
             case .ellipse:
                 lines.append("\(pad)Ellipse()")
             default:
-                lines.append("\(pad)RoundedRectangle(cornerRadius: \(Fmt.num(cornerRadius)))")
+                lines.append("\(pad)RoundedRectangle(cornerRadius: \(Fmt.num(part.cornerRadius)))")
             }
-            lines.append("\(modifierPadString).fill(.\(part.tint.codeName))")
+
+            if let strokeTint = part.strokeTint {
+                lines.append("\(modifierPadString).strokeBorder(.\(strokeTint.codeName), lineWidth: \(Fmt.num(part.strokeWidth)))")
+            } else {
+                lines.append("\(modifierPadString).fill(.\(part.tint.codeName))")
+            }
             lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
         case .spacer:
             lines.append("\(pad)Spacer()")
@@ -663,6 +693,10 @@ struct PlaygroundDocument: Codable, Equatable {
 
         if part.offsetX != 0 || part.offsetY != 0 {
             lines.append("\(pad).offset(x: \(Fmt.num(part.offsetX)), y: \(Fmt.num(part.offsetY)))")
+        }
+
+        if part.glass {
+            lines.append("\(pad).glassEffect(.regular, in: .rect(cornerRadius: 16))")
         }
 
         guard part.animation != .none else { return }

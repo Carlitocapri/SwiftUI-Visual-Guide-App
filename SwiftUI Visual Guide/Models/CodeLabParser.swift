@@ -218,7 +218,11 @@ private struct CodeScanner {
             return PlaygroundPart(kind: .rectangle, size: 60)
 
         case "RoundedRectangle":
-            return PlaygroundPart(kind: .roundedRectangle, size: 70)
+            return PlaygroundPart(
+                kind: .roundedRectangle,
+                size: 70,
+                cornerRadius: numberValue(named("cornerRadius", in: arguments)) ?? 18
+            )
 
         case "Capsule":
             return PlaygroundPart(kind: .capsule, size: 90)
@@ -243,6 +247,12 @@ private struct CodeScanner {
         switch modifier {
         case "foregroundStyle", "fill":
             if let tint = tint(in: arguments) { part.tint = tint }
+
+        case "strokeBorder", "stroke":
+            if let tint = tint(in: arguments) {
+                part.strokeTint = tint
+                part.strokeWidth = numberValue(named("lineWidth", in: arguments)) ?? 2
+            }
 
         case "font":
             if let style = textStyle(in: arguments) {
@@ -309,6 +319,9 @@ private struct CodeScanner {
         case "offset":
             if let x = numberValue(named("x", in: arguments)) { part.offsetX = x }
             if let y = numberValue(named("y", in: arguments)) { part.offsetY = y }
+
+        case "glassEffect":
+            part.glass = true
 
         case "cornerRadius":
             break

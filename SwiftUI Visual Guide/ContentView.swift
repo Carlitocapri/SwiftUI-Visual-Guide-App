@@ -6,29 +6,42 @@
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage("tour.seen") private var tourSeen = false
+
     var body: some View {
-        TabView {
-            HomeView()
-                .tabItem {
-                    Label("Learn", systemImage: "book.pages")
-                }
+        ZStack {
+            TabView {
+                HomeView()
+                    .tabItem {
+                        Label("Learn", systemImage: "book.pages")
+                    }
 
-            ModifiersView()
-                .tabItem {
-                    Label("Modifiers", systemImage: "wand.and.rays")
-                }
+                ModifiersView()
+                    .tabItem {
+                        Label("Modifiers", systemImage: "wand.and.rays")
+                    }
 
-            PlaygroundView()
-                .tabItem {
-                    Label("Playground", systemImage: "square.stack.3d.up")
-                }
+                PlaygroundView()
+                    .tabItem {
+                        Label("Playground", systemImage: "square.stack.3d.up")
+                    }
 
-            GlossaryView()
-                .tabItem {
-                    Label("Cheat sheet", systemImage: "text.book.closed")
+                GlossaryView()
+                    .tabItem {
+                        Label("Cheat sheet", systemImage: "text.book.closed")
+                    }
+            }
+            .tint(Theme.accent)
+
+            if !tourSeen {
+                WelcomeTour {
+                    withAnimation(.snappy) { tourSeen = true }
                 }
+                .transition(.opacity)
+                .zIndex(1)
+            }
         }
-        .tint(Theme.accent)
+        .animation(.snappy, value: tourSeen)
     }
 }
 
