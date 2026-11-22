@@ -66,7 +66,7 @@ enum FoundationsChapter {
             "Symbols are glyphs, so `.font()` sizes them and `.foregroundStyle()` colours them.",
             "`.symbolRenderingMode(.hierarchical)` inks the layers of a multi-tone symbol at different strengths."
         ],
-        tip: "Try sparkles, heart.fill, bolt.fill, camera.macro or wand.and.stars in the field above.",
+        tip: "Tap Browse to search every SF Symbol this device has — thousands of them — or type a name such as sparkles, heart.fill or camera.macro.",
         params: [
             .text("Symbol name", \DemoValues.text),
             .slider("Hue", \DemoValues.hue, 0...1, 0.01),

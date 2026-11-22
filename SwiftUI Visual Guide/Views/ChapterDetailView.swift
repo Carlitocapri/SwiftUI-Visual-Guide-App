@@ -14,6 +14,7 @@ struct ChapterDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
+                studyCard
 
                 ForEach(chapter.lessons) { lesson in
                     NavigationLink {
@@ -37,6 +38,42 @@ struct ChapterDetailView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(chapter.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var studyCard: some View {
+        NavigationLink {
+            ChapterFlashCardsView(chapter: chapter)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "rectangle.stack.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(chapter.tint)
+                    .frame(width: 44, height: 44)
+                    .background(chapter.tint.opacity(0.12), in: .rect(cornerRadius: 14))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Study as flash cards")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    Text("\(chapter.lessons.count) cards — could you explain each one?")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(12)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens this chapter's lessons as a deck of cards")
     }
 
     private var practiceCard: some View {

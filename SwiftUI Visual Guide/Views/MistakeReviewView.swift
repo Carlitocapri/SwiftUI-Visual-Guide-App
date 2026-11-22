@@ -268,27 +268,38 @@ struct MistakeReviewView: View {
     // MARK: - Bottom action
 
     private var drillButton: some View {
-        NavigationLink {
-            MixedPracticeView(chapterIDs: drillChapterIDs)
-        } label: {
-            HStack(spacing: 8) {
-                Text(
-                    mistakes.count == 1
-                        ? "Practise this one"
-                        : "Practise these \(mistakes.count)"
-                )
+        VStack(spacing: 8) {
+            NavigationLink {
+                MixedPracticeView(replay: ordered.map {
+                    MixedQuestion(question: $0.question, chapter: $0.chapter)
+                })
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.counterclockwise")
+                    Text("Practice these \(ordered.count) again")
+                }
                 .font(.headline)
-
-                Image(systemName: "chevron.right")
-                    .font(.headline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 17)
+                .background(Theme.accent, in: .capsule)
+                .shadow(color: Theme.accent.opacity(0.28), radius: 14, y: 8)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 17)
-            .background(Theme.accent, in: .capsule)
-            .shadow(color: Theme.accent.opacity(0.28), radius: 14, y: 8)
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                MixedPracticeView(chapterIDs: drillChapterIDs)
+            } label: {
+                Text("Or drill the \(drillChapterIDs.count == 1 ? "chapter" : "chapters") instead")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
     }
 }
 

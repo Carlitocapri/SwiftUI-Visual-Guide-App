@@ -263,9 +263,7 @@ struct FlashCardsView: View {
         guard pickedOption == nil, !locked, let card = queue.first else { return }
 
         pickedOption = option
-        UINotificationFeedbackGenerator().notificationOccurred(
-            option == card.entry.note ? .success : .error
-        )
+        Haptics.notify(success: option == card.entry.note)
     }
 
     private func advance(known isKnown: Bool) {

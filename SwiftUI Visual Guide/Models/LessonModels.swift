@@ -109,6 +109,7 @@ enum Curriculum {
         ControlsChapter.chapter,
         MotionChapter.chapter,
         DataChapter.chapter,
+        NavigationChapter.chapter,
         AdvancedChapter.chapter
     ]
 

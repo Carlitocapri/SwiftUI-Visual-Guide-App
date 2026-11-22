@@ -45,6 +45,17 @@ enum MixedRun {    static let questionCount = 10
         return picks.shuffled()
     }
 
+    /// Every question in the bank, shuffled, for the three-minute speed round.
+    static func speedPool() -> [MixedQuestion] {
+        Curriculum.chapters
+            .flatMap { chapter in
+                Challenges.questions(for: chapter.id).map {
+                    MixedQuestion(question: $0, chapter: chapter)
+                }
+            }
+            .shuffled()
+    }
+
     /// A shorter run drawn only from the chapters that came out weakest, with the
     /// questions spread across them rather than taken from one.
     static func drill(chapterIDs: [String], count: Int = 5) -> [MixedQuestion] {

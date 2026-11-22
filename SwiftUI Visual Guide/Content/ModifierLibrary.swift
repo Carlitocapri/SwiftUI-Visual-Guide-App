@@ -35,6 +35,109 @@ private func demoModeCard(forcedDark: Bool) -> some View {
     .colorScheme(forcedDark ? .dark : .light)
 }
 
+// MARK: - Option helpers
+//
+// The library's controls are plain sliders, toggles and choices, so each one
+// needs a small lookup from the chosen index back to the SwiftUI value.
+
+private let tintChoices: [(name: String, colour: Color)] = [
+    ("indigo", .indigo),
+    ("pink", .pink),
+    ("teal", .teal),
+    ("orange", .orange)
+]
+
+private func palette(_ index: Int) -> Color {
+    tintChoices[min(max(index, 0), tintChoices.count - 1)].colour
+}
+
+private func foregroundOption(_ index: Int) -> AnyShapeStyle {
+    switch index {
+    case 1: return AnyShapeStyle(Color.indigo)
+    case 2: return AnyShapeStyle(Color.pink)
+    case 3: return AnyShapeStyle(Color.orange)
+    default: return AnyShapeStyle(HierarchicalShapeStyle.secondary)
+    }
+}
+
+private func fontStyleOption(_ index: Int) -> Font {
+    let styles: [Font] = [.caption, .body, .title2, .title, .largeTitle]
+    return styles[min(max(index, 0), styles.count - 1)]
+}
+
+private func weightOption(_ index: Int) -> Font.Weight {
+    let weights: [Font.Weight] = [.light, .regular, .semibold, .bold, .heavy]
+    return weights[min(max(index, 0), weights.count - 1)]
+}
+
+private func alignmentOption(_ index: Int) -> TextAlignment {
+    let values: [TextAlignment] = [.leading, .center, .trailing]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func truncationOption(_ index: Int) -> Text.TruncationMode {
+    let values: [Text.TruncationMode] = [.tail, .middle, .head]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func caseOption(_ index: Int) -> Text.Case? {
+    let values: [Text.Case?] = [nil, .uppercase, .lowercase]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func designOption(_ index: Int) -> Font.Design {
+    let values: [Font.Design] = [.default, .serif, .rounded, .monospaced]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func blendOption(_ index: Int) -> BlendMode {
+    let values: [BlendMode] = [.multiply, .screen, .overlay, .softLight]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func renderingOption(_ index: Int) -> SymbolRenderingMode {
+    let values: [SymbolRenderingMode] = [.monochrome, .hierarchical, .palette, .multicolor]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func controlSizeOption(_ index: Int) -> ControlSize {
+    let values: [ControlSize] = [.small, .regular, .large, .extraLarge]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func dynamicTypeOption(_ index: Int) -> DynamicTypeSize {
+    let values: [DynamicTypeSize] = [.xSmall, .medium, .xxxLarge]
+    return values[min(max(index, 0), values.count - 1)]
+}
+
+private func symbolVariantOption(_ index: Int) -> SymbolVariants {
+    switch index {
+    case 2: return .circle
+    case 3: return .square
+    default: return .fill
+    }
+}
+
+@ViewBuilder
+private func styledButton(_ index: Int) -> some View {
+    switch index {
+    case 0:
+        Button("Continue") { }
+            .buttonStyle(.bordered)
+            .tint(Theme.accent)
+
+    case 2:
+        Button("Continue") { }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+
+    default:
+        Button("Continue") { }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.accent)
+    }
+}
+
 enum ModifierLibrary {
     static let categories = [
         "Colour & fill",
@@ -82,26 +185,32 @@ enum ModifierLibrary {
         m("foregroundStyle", ".foregroundStyle", ".foregroundStyle(_ style: some ShapeStyle)", "Colour & fill",
           "Colours text and symbols. `.secondary` makes a view recede without hiding it.",
           "Text(\"SwiftUI\")\n    .foregroundStyle(.secondary)",
+          params: [.choice("Colour", \DemoValues.choice, ["Secondary", "Indigo", "Pink", "Orange"])],
+          initial: DemoValues(),
           before: { _ in AnyView(demoText("SwiftUI")) },
-          after: { _ in AnyView(demoText("SwiftUI").foregroundStyle(.secondary)) }),
+          after: { v in AnyView(demoText("SwiftUI").foregroundStyle(foregroundOption(v.choice))) }),
 
         m("background", ".background", ".background(_ style: S, in shape: S)", "Colour & fill",
           "Paints a layer behind the view, sized to it. Give it a shape to round the corners.",
           "Text(\"SwiftUI\")\n    .padding(12)\n    .background(.indigo.opacity(0.18), in: .rect(cornerRadius: 12))",
+          params: [.slider("Corner radius", \DemoValues.radius, 0...30, 1)],
+          initial: DemoValues(radius: 12),
           before: {
               _ in AnyView(demoText("SwiftUI").padding(12))
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("SwiftUI")
                       .padding(12)
-                      .background(.indigo.opacity(0.18), in: .rect(cornerRadius: 12))
+                      .background(.indigo.opacity(0.18), in: .rect(cornerRadius: v.radius))
               )
           }),
 
         m("background-material", ".background", ".background(.thinMaterial, in: shape)", "Colour & fill",
           "A material blurs whatever is behind it, so a panel stays legible over any backdrop.",
           "Text(\"SwiftUI\")\n    .padding(10)\n    .background(.thinMaterial, in: .rect(cornerRadius: 10))",
+          params: [.slider("Corner radius", \DemoValues.radius, 0...20, 1)],
+          initial: DemoValues(radius: 10),
           before: {
               _ in AnyView(
                   ZStack {
@@ -111,14 +220,14 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   ZStack {
                       RoundedRectangle(cornerRadius: 16).fill(.indigo).frame(width: 168, height: 84)
                       Text("SwiftUI")
                           .font(.headline)
                           .padding(.horizontal, 14)
                           .padding(.vertical, 8)
-                          .background(.thinMaterial, in: .rect(cornerRadius: 10))
+                          .background(.thinMaterial, in: .rect(cornerRadius: v.radius))
                   }
               )
           }),
@@ -126,8 +235,10 @@ enum ModifierLibrary {
         m("tint", ".tint", ".tint(_ tint: Color?)", "Colour & fill",
           "Sets the accent colour of the controls inside a view, without changing the app's tint.",
           "Button(\"Continue\") { }\n    .buttonStyle(.bordered)\n    .tint(.orange)",
+          params: [.choice("Tint", \DemoValues.choice, ["Indigo", "Pink", "Teal", "Orange"])],
+          initial: DemoValues(choice: 3),
           before: { _ in AnyView(Button("Continue") { }.buttonStyle(.bordered)) },
-          after: { _ in AnyView(Button("Continue") { }.buttonStyle(.bordered).tint(.orange)) }),
+          after: { v in AnyView(Button("Continue") { }.buttonStyle(.bordered).tint(palette(v.choice))) }),
 
         m("opacity", ".opacity", ".opacity(_ opacity: Double)", "Colour & fill",
           "Fades the view and everything inside it, from solid to invisible.",
@@ -180,14 +291,21 @@ enum ModifierLibrary {
         m("colorMultiply", ".colorMultiply", ".colorMultiply(_ color: Color)", "Colour & fill",
           "Tints a view by multiplying each pixel with a colour, so white areas take the tint.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.teal)\n    .colorMultiply(.pink)",
+          params: [.choice("Multiply with", \DemoValues.choice, ["Pink", "Orange", "Indigo", "Teal"])],
+          initial: DemoValues(choice: 0),
           before: { _ in AnyView(demoBlock(.teal)) },
-          after: { _ in AnyView(demoBlock(.teal).colorMultiply(.pink)) }),
+          after: { v in AnyView(demoBlock(.teal).colorMultiply(palette(v.choice))) }),
 
         m("colorInvert", ".colorInvert", ".colorInvert()", "Colour & fill",
           "Inverts every colour in the view, the way a photographic negative does.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.orange)\n    .colorInvert()",
+          params: [.toggle("Invert", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoBlock(.orange)) },
-          after: { _ in AnyView(demoBlock(.orange).colorInvert()) })
+          after: { v in
+              let block = demoBlock(.orange)
+              return v.isOn ? AnyView(block.colorInvert()) : AnyView(block)
+          })
     ]
 
     // MARK: - Type & text
@@ -196,38 +314,50 @@ enum ModifierLibrary {
         m("font", ".font", ".font(_ font: Font?)", "Type & text",
           "Sets the typeface and size: a text style such as `.title`, or a system font you size yourself.",
           "Text(\"SwiftUI\")\n    .font(.title)",
+          params: [.choice("Style", \DemoValues.choice, ["Caption", "Body", "Title 2", "Title", "Large title"])],
+          initial: DemoValues(choice: 2),
           before: { _ in AnyView(demoText("SwiftUI", size: 15)) },
-          after: { _ in AnyView(demoText("SwiftUI", size: 15).font(.title)) }),
+          after: { v in AnyView(Text("SwiftUI").font(fontStyleOption(v.choice))) }),
 
         m("fontWeight", ".fontWeight", ".fontWeight(_ weight: Font.Weight?)", "Type & text",
           "Picks the weight of the current font, from `.ultraLight` to `.black`.",
           "Text(\"SwiftUI\")\n    .fontWeight(.heavy)",
+          params: [.choice("Weight", \DemoValues.choice, ["Light", "Regular", "Semibold", "Bold", "Heavy"])],
+          initial: DemoValues(choice: 4),
           before: { _ in AnyView(demoText("SwiftUI", size: 22, weight: .regular)) },
-          after: { _ in AnyView(demoText("SwiftUI", size: 22, weight: .regular).fontWeight(.heavy)) }),
+          after: { v in AnyView(demoText("SwiftUI", size: 22, weight: weightOption(v.choice))) }),
 
         m("bold", ".bold", ".bold()", "Type & text",
           "The shortcut for a bolder version of whatever font is already applied.",
           "Text(\"SwiftUI\")\n    .bold()",
+          params: [.toggle("Bold", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoText("SwiftUI", weight: .regular)) },
-          after: { _ in AnyView(demoText("SwiftUI", weight: .regular).bold()) }),
+          after: { v in AnyView(v.isOn ? demoText("SwiftUI", weight: .regular).bold() : demoText("SwiftUI", weight: .regular)) }),
 
         m("italic", ".italic", ".italic()", "Type & text",
           "Slants the text. It stacks with bold and with any custom font.",
           "Text(\"SwiftUI\")\n    .italic()",
+          params: [.toggle("Italic", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoText("SwiftUI")) },
-          after: { _ in AnyView(demoText("SwiftUI").italic()) }),
+          after: { v in AnyView(v.isOn ? demoText("SwiftUI").italic() : demoText("SwiftUI")) }),
 
         m("underline", ".underline", ".underline(_ isActive: Bool = true)", "Type & text",
           "Draws a line under the text, in the same colour.",
           "Text(\"SwiftUI\")\n    .underline()",
+          params: [.toggle("Underline", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoText("SwiftUI")) },
-          after: { _ in AnyView(demoText("SwiftUI").underline()) }),
+          after: { v in AnyView(v.isOn ? demoText("SwiftUI").underline() : demoText("SwiftUI")) }),
 
         m("strikethrough", ".strikethrough", ".strikethrough(_ isActive: Bool = true)", "Type & text",
           "Draws a line through the text — the everyday way to show something is done.",
           "Text(\"Ship it\")\n    .strikethrough()",
+          params: [.toggle("Strike through", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoText("Ship it")) },
-          after: { _ in AnyView(demoText("Ship it").strikethrough()) }),
+          after: { v in AnyView(v.isOn ? demoText("Ship it").strikethrough() : demoText("Ship it")) }),
 
         m("kerning", ".kerning", ".kerning(_ kerning: CGFloat)", "Type & text",
           "Adds space between pairs of letters, which suits headings and all-caps labels.",
@@ -262,15 +392,17 @@ enum ModifierLibrary {
         m("multilineTextAlignment", ".multilineTextAlignment", ".multilineTextAlignment(_ alignment: TextAlignment)", "Type & text",
           "Decides whether wrapped lines line up on the leading edge, the centre or the trailing edge.",
           "Text(paragraph)\n    .multilineTextAlignment(.center)\n    .frame(width: 160)",
+          params: [.choice("Alignment", \DemoValues.choice, ["Leading", "Centre", "Trailing"])],
+          initial: DemoValues(choice: 1),
           before: {
               _ in AnyView(
                   demoText(demoParagraph, size: 13, weight: .regular, design: .default).frame(width: 150)
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText(demoParagraph, size: 13, weight: .regular, design: .default)
-                      .multilineTextAlignment(.center)
+                      .multilineTextAlignment(alignmentOption(v.choice))
                       .frame(width: 150)
               )
           }),
@@ -278,15 +410,17 @@ enum ModifierLibrary {
         m("lineLimit", ".lineLimit", ".lineLimit(_ limit: Int?)", "Type & text",
           "Caps how many lines a paragraph may take. The overflow is truncated.",
           "Text(paragraph)\n    .lineLimit(2)",
+          params: [.stepper("Lines", \DemoValues.count, 1...3)],
+          initial: DemoValues(count: 2),
           before: {
               _ in AnyView(
                   demoText(demoParagraph, size: 13, weight: .regular, design: .default).frame(width: 130)
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText(demoParagraph, size: 13, weight: .regular, design: .default)
-                      .lineLimit(2)
+                      .lineLimit(v.count)
                       .frame(width: 130)
               )
           }),
@@ -294,6 +428,8 @@ enum ModifierLibrary {
         m("truncationMode", ".truncationMode", ".truncationMode(_ mode: Text.TruncationMode)", "Type & text",
           "Chooses where the ellipsis goes when text does not fit: at the end, the start or the middle.",
           "Text(longName)\n    .lineLimit(1)\n    .truncationMode(.middle)",
+          params: [.choice("Cuts at", \DemoValues.choice, ["End", "Middle", "Start"])],
+          initial: DemoValues(choice: 1),
           before: {
               _ in AnyView(
                   demoText("SwiftUIVisualGuide.swift", size: 14, weight: .regular, design: .monospaced)
@@ -302,10 +438,10 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("SwiftUIVisualGuide.swift", size: 14, weight: .regular, design: .monospaced)
                       .lineLimit(1)
-                      .truncationMode(.middle)
+                      .truncationMode(truncationOption(v.choice))
                       .frame(width: 120)
               )
           }),
@@ -313,16 +449,18 @@ enum ModifierLibrary {
         m("minimumScaleFactor", ".minimumScaleFactor", ".minimumScaleFactor(_ factor: CGFloat)", "Type & text",
           "Lets text shrink instead of truncating, down to a fraction of its size.",
           "Text(\"Responsive headline\")\n    .lineLimit(1)\n    .minimumScaleFactor(0.5)",
+          params: [.slider("Smallest", \DemoValues.scale, 0.1...1, 0.05)],
+          initial: DemoValues(scale: 0.5),
           before: {
               _ in AnyView(
                   demoText("Responsive headline", size: 22).lineLimit(1).frame(width: 120)
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("Responsive headline", size: 22)
                       .lineLimit(1)
-                      .minimumScaleFactor(0.5)
+                      .minimumScaleFactor(v.scale)
                       .frame(width: 120)
               )
           }),
@@ -330,8 +468,10 @@ enum ModifierLibrary {
         m("textCase", ".textCase", ".textCase(_ textCase: Text.Case?)", "Type & text",
           "Forces uppercase or lowercase without touching the stored string.",
           "Text(\"SwiftUI guide\")\n    .textCase(.uppercase)",
+          params: [.choice("Case", \DemoValues.choice, ["As written", "UPPERCASE", "lowercase"])],
+          initial: DemoValues(choice: 1),
           before: { _ in AnyView(demoText("SwiftUI guide", size: 18)) },
-          after: { _ in AnyView(demoText("SwiftUI guide", size: 18).textCase(.uppercase)) })
+          after: { v in AnyView(demoText("SwiftUI guide", size: 18).textCase(caseOption(v.choice))) })
     ]
 
     // MARK: - Size & placement
@@ -354,19 +494,23 @@ enum ModifierLibrary {
         m("frame-max", ".frame(maxWidth:)", ".frame(maxWidth: .infinity)", "Size & placement",
           "Instead of a fixed number, let the view grow to fill the space its parent offers.",
           "Text(\"SwiftUI\")\n    .padding(10)\n    .frame(maxWidth: .infinity)\n    .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 10))",
+          params: [.slider("Space offered", \DemoValues.padding, 90...220, 1)],
+          initial: DemoValues(padding: 140),
           before: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("SwiftUI")
                       .padding(10)
                       .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 10))
+                      .frame(width: v.padding, alignment: .leading)
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("SwiftUI")
                       .padding(10)
-                      .frame(maxWidth: .infinity)
+                      .frame(maxWidth: .infinity, alignment: .leading)
                       .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 10))
+                      .frame(width: v.padding)
               )
           }),
 
@@ -387,17 +531,19 @@ enum ModifierLibrary {
         m("fixedSize", ".fixedSize", ".fixedSize()", "Size & placement",
           "Tells a view to use its ideal size and ignore the space it was offered, even if it overflows.",
           "Text(\"No room at all\")\n    .frame(width: 90)\n    .fixedSize()",
+          params: [.slider("Frame", \DemoValues.padding, 60...140, 1)],
+          initial: DemoValues(padding: 90),
           before: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("No room at all", size: 15)
-                      .frame(width: 90)
+                      .frame(width: v.padding)
                       .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 10))
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoText("No room at all", size: 15)
-                      .frame(width: 90)
+                      .frame(width: v.padding)
                       .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 10))
                       .fixedSize()
               )
@@ -414,6 +560,11 @@ enum ModifierLibrary {
         m("position", ".position", ".position(x:y:)", "Size & placement",
           "Pins the view's centre to a point inside its parent, ignoring the space it would have taken.",
           "RoundedRectangle(cornerRadius: 10)\n    .fill(.indigo)\n    .frame(width: 40, height: 40)\n    .position(x: 45, y: 32)",
+          params: [
+              .slider("X", \DemoValues.offsetX, 20...150, 1),
+              .slider("Y", \DemoValues.offsetY, 15...95, 1)
+          ],
+          initial: DemoValues(offsetX: 45, offsetY: 32),
           before: {
               _ in AnyView(
                   ZStack {
@@ -423,13 +574,13 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   ZStack {
                       RoundedRectangle(cornerRadius: 16).fill(.indigo.opacity(0.12)).frame(width: 170, height: 110)
                       RoundedRectangle(cornerRadius: 10)
                           .fill(.indigo)
                           .frame(width: 40, height: 40)
-                          .position(x: 45, y: 32)
+                          .position(x: v.offsetX, y: v.offsetY)
                   }
               )
           }),
@@ -453,17 +604,25 @@ enum ModifierLibrary {
         m("rotation3DEffect", ".rotation3DEffect", ".rotation3DEffect(_ angle: Angle, axis: (x:y:z:))", "Size & placement",
           "Tilts a view in three dimensions, which reads as a card flipping away from you.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.indigo)\n    .rotation3DEffect(.degrees(55), axis: (x: 0, y: 1, z: 0), perspective: 0.7)",
+          params: [.slider("Degrees", \DemoValues.rotation, 0...80, 1)],
+          initial: DemoValues(rotation: 55),
           before: { _ in AnyView(demoBlock(.indigo, side: 64)) },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   demoBlock(.indigo, side: 64)
-                      .rotation3DEffect(.degrees(55), axis: (x: 0, y: 1, z: 0), perspective: 0.7)
+                      .rotation3DEffect(
+                          .degrees(v.rotation),
+                          axis: (x: 0, y: 1, z: 0),
+                          perspective: 0.7
+                      )
               )
           }),
 
         m("zIndex", ".zIndex", ".zIndex(_ value: Double)", "Size & placement",
           "Decides which of several overlapping views is drawn on top inside a stack.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .zIndex(1)",
+          params: [.toggle("Bring pink forward", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: {
               _ in AnyView(
                   ZStack {
@@ -473,9 +632,9 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   ZStack {
-                      demoBlock(.pink, side: 64).offset(x: -18).zIndex(1)
+                      demoBlock(.pink, side: 64).offset(x: -18).zIndex(v.isOn ? 1 : 0)
                       demoBlock(.indigo, side: 64).offset(x: 18)
                   }
               )
@@ -484,25 +643,27 @@ enum ModifierLibrary {
         m("clipped", ".clipped", ".clipped()", "Size & placement",
           "Cuts off anything that spills outside the view's frame, including shadows and children.",
           "HStack { ... }\n    .frame(width: 110, height: 60)\n    .clipped()",
+          params: [.slider("Frame", \DemoValues.padding, 70...150, 1)],
+          initial: DemoValues(padding: 110),
           before: {
-              _ in AnyView(
+              v in AnyView(
                   HStack(spacing: 6) {
                       demoBlock(.indigo, side: 40)
                       demoBlock(.pink, side: 40)
                       demoBlock(.teal, side: 40)
                   }
-                  .frame(width: 110, height: 60)
+                  .frame(width: v.padding, height: 60)
                   .background(.indigo.opacity(0.12), in: .rect(cornerRadius: 8))
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   HStack(spacing: 6) {
                       demoBlock(.indigo, side: 40)
                       demoBlock(.pink, side: 40)
                       demoBlock(.teal, side: 40)
                   }
-                  .frame(width: 110, height: 60)
+                  .frame(width: v.padding, height: 60)
                   .background(.indigo.opacity(0.12), in: .rect(cornerRadius: 8))
                   .clipped()
               )
@@ -534,35 +695,53 @@ enum ModifierLibrary {
         m("mask", ".mask", ".mask(alignment:_:)", "Clip & mask",
           "Lets another view's shape decide where the content shows through, like a stencil.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .mask {\n        Image(systemName: \"heart.fill\")\n    }",
+          params: [.toggle("Stencil", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoBlock(.pink, side: 78)) },
           after: {
-              _ in AnyView(
-                  demoBlock(.pink, side: 78)
-                      .mask {
+              v in
+              let block = demoBlock(.pink, side: 78)
+
+              if v.isOn {
+                  return AnyView(
+                      block.mask {
                           Image(systemName: "heart.fill").font(.system(size: 80))
                       }
-              )
+                  )
+              }
+
+              return AnyView(block)
           }),
 
         m("overlay", ".overlay", ".overlay(alignment:_:)", "Clip & mask",
           "Draws a layer in front of the view, sized to it. A badge in a corner is the classic use.",
           "Circle()\n    .fill(.indigo)\n    .overlay(alignment: .bottomTrailing) {\n        Image(systemName: \"checkmark.seal.fill\")\n    }",
+          params: [.toggle("Badge", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(demoBlock(.indigo, side: 78)) },
           after: {
-              _ in AnyView(
-                  demoBlock(.indigo, side: 78)
-                      .overlay(alignment: .bottomTrailing) {
+              v in
+              let block = demoBlock(.indigo, side: 78)
+
+              if v.isOn {
+                  return AnyView(
+                      block.overlay(alignment: .bottomTrailing) {
                           Image(systemName: "checkmark.seal.fill")
                               .font(.system(size: 26))
                               .foregroundStyle(.white, .green)
                               .padding(4)
                       }
-              )
+                  )
+              }
+
+              return AnyView(block)
           }),
 
         m("border", ".border", ".border(_ content: some ShapeStyle, width: CGFloat)", "Clip & mask",
           "Draws a rectangular outline just inside the view's bounds. It never rounds the corners.",
           "RoundedRectangle(cornerRadius: 12)\n    .fill(.indigo.opacity(0.15))\n    .border(.indigo, width: 2)",
+          params: [.slider("Width", \DemoValues.lineWidth, 1...8, 0.5)],
+          initial: DemoValues(lineWidth: 2),
           before: {
               _ in AnyView(
                   RoundedRectangle(cornerRadius: 12)
@@ -571,11 +750,11 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   RoundedRectangle(cornerRadius: 12)
                       .fill(.indigo.opacity(0.15))
                       .frame(width: 90, height: 66)
-                      .border(.indigo, width: 2)
+                      .border(.indigo, width: v.lineWidth)
               )
           })
     ]
@@ -615,6 +794,8 @@ enum ModifierLibrary {
         m("blendMode", ".blendMode", ".blendMode(_ mode: BlendMode)", "Effects",
           "Mixes the view's colours with what is already drawn under it. `.multiply` darkens the overlap.",
           "RoundedRectangle(cornerRadius: 14)\n    .fill(.indigo)\n    .blendMode(.multiply)",
+          params: [.choice("Blend", \DemoValues.choice, ["Multiply", "Screen", "Overlay", "Soft light"])],
+          initial: DemoValues(choice: 0),
           before: {
               _ in AnyView(
                   ZStack {
@@ -624,10 +805,10 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   ZStack {
                       demoBlock(.pink, side: 64)
-                      demoBlock(.indigo, side: 64).offset(x: 24).blendMode(.multiply)
+                      demoBlock(.indigo, side: 64).offset(x: 24).blendMode(blendOption(v.choice))
                   }
               )
           }),
@@ -635,6 +816,8 @@ enum ModifierLibrary {
         m("compositingGroup", ".compositingGroup", ".compositingGroup()", "Effects",
           "Flattens a stack first, so one opacity applies to the group rather than to each child.",
           "ZStack { ... }\n    .compositingGroup()",
+          params: [.slider("Opacity", \DemoValues.opacity, 0.2...1, 0.05)],
+          initial: DemoValues(opacity: 0.6),
           before: {
               _ in AnyView(
                   ZStack {
@@ -644,10 +827,10 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   ZStack {
-                      demoBlock(.indigo, side: 62).opacity(0.6)
-                      demoBlock(.pink, side: 62).opacity(0.6).offset(x: 26)
+                      demoBlock(.indigo, side: 62).opacity(v.opacity)
+                      demoBlock(.pink, side: 62).opacity(v.opacity).offset(x: 26)
                   }
                   .compositingGroup()
               )
@@ -656,6 +839,8 @@ enum ModifierLibrary {
         m("redacted", ".redacted", ".redacted(reason:)", "Effects",
           "Replaces the content with placeholder shapes while it loads, keeping the layout intact.",
           "VStack { ... }\n    .redacted(reason: .placeholder)",
+          params: [.toggle("Redacted", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: {
               _ in AnyView(
                   VStack(alignment: .leading, spacing: 6) {
@@ -665,18 +850,20 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   VStack(alignment: .leading, spacing: 6) {
                       Text("SwiftUI Visual Guide").font(.headline)
                       Text("Placeholders hold the space while content loads.").font(.caption)
                   }
-                  .redacted(reason: .placeholder)
+                  .redacted(reason: v.isOn ? .placeholder : [])
               )
           }),
 
         m("symbolRenderingMode", ".symbolRenderingMode", ".symbolRenderingMode(_ mode: SymbolRenderingMode?)", "Effects",
           "Chooses how a multi-layer SF Symbol is inked. `.hierarchical` varies the strength of each layer.",
           "Image(systemName: \"cloud.sun.rain.fill\")\n    .symbolRenderingMode(.hierarchical)",
+          params: [.choice("Mode", \DemoValues.choice, ["Monochrome", "Hierarchical", "Palette", "Multicolor"])],
+          initial: DemoValues(choice: 1),
           before: {
               _ in AnyView(
                   Image(systemName: "cloud.sun.rain.fill")
@@ -685,11 +872,11 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   Image(systemName: "cloud.sun.rain.fill")
                       .font(.system(size: 52))
                       .foregroundStyle(.teal)
-                      .symbolRenderingMode(.hierarchical)
+                      .symbolRenderingMode(renderingOption(v.choice))
               )
           })
     ]
@@ -712,25 +899,31 @@ enum ModifierLibrary {
         m("disabled", ".disabled", ".disabled(_ isDisabled: Bool = true)", "Interaction",
           "Stops the view from responding at all, and dims it so people can see that.",
           "Button(\"Continue\") { }\n    .buttonStyle(.borderedProminent)\n    .disabled(true)",
+          params: [.toggle("Disabled", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: { _ in AnyView(Button("Continue") { }.buttonStyle(.borderedProminent).tint(Theme.accent)) },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   Button("Continue") { }
                       .buttonStyle(.borderedProminent)
                       .tint(Theme.accent)
-                      .disabled(true)
+                      .disabled(v.isOn)
               )
           }),
 
         m("buttonStyle", ".buttonStyle", ".buttonStyle(_ style: some ButtonStyle)", "Interaction",
           "Changes how a button draws itself without changing what it does when tapped.",
           "Button(\"Continue\") { }\n    .buttonStyle(.borderedProminent)",
+          params: [.choice("Style", \DemoValues.choice, ["Bordered", "Prominent", "Plain"])],
+          initial: DemoValues(choice: 1),
           before: { _ in AnyView(Button("Continue") { }.buttonStyle(.plain).foregroundStyle(Theme.accent)) },
-          after: { _ in AnyView(Button("Continue") { }.buttonStyle(.borderedProminent).tint(Theme.accent)) }),
+          after: { v in AnyView(styledButton(v.choice)) }),
 
         m("labelStyle", ".labelStyle", ".labelStyle(_ style: some LabelStyle)", "Interaction",
           "Decides whether a Label draws its icon, its title or both.",
           "Label(\"Favourite\", systemImage: \"heart.fill\")\n    .labelStyle(.iconOnly)",
+          params: [.choice("Shows", \DemoValues.choice, ["Both", "Icon only", "Title only"])],
+          initial: DemoValues(choice: 1),
           before: {
               _ in AnyView(
                   Label("Favourite", systemImage: "heart.fill")
@@ -739,17 +932,27 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
-                  Label("Favourite", systemImage: "heart.fill")
-                      .font(.headline)
-                      .foregroundStyle(Theme.accent)
-                      .labelStyle(.iconOnly)
+              v in AnyView(
+                  Group {
+                      switch v.choice {
+                      case 1:
+                          Label("Favourite", systemImage: "heart.fill").labelStyle(.iconOnly)
+                      case 2:
+                          Label("Favourite", systemImage: "heart.fill").labelStyle(.titleOnly)
+                      default:
+                          Label("Favourite", systemImage: "heart.fill")
+                      }
+                  }
+                  .font(.headline)
+                  .foregroundStyle(Theme.accent)
               )
           }),
 
         m("symbolVariant", ".symbolVariant", ".symbolVariant(_ variant: SymbolVariants)", "Interaction",
           "Switches a symbol to its filled version without changing its name.",
           "Image(systemName: \"heart\")\n    .symbolVariant(.fill)",
+          params: [.choice("Variant", \DemoValues.choice, ["None", "Fill", "Circle", "Square"])],
+          initial: DemoValues(choice: 1),
           before: {
               _ in AnyView(
                   Image(systemName: "heart")
@@ -758,12 +961,16 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
-                  Image(systemName: "heart")
-                      .font(.system(size: 46))
-                      .foregroundStyle(.pink)
-                      .symbolVariant(.fill)
-              )
+              v in
+              let symbol = Image(systemName: "heart")
+                  .font(.system(size: 46))
+                  .foregroundStyle(.pink)
+
+              if v.choice == 0 {
+                  return AnyView(symbol)
+              }
+
+              return AnyView(symbol.symbolVariant(symbolVariantOption(v.choice)))
           }),
 
         m("sheet", ".sheet", ".sheet(isPresented:onDismiss:content:)", "Interaction",
@@ -813,18 +1020,24 @@ enum ModifierLibrary {
         m("fontDesign", ".fontDesign", ".fontDesign(_ design: Font.Design?)", "Type & text",
           "Chooses the shape of the letterforms — default, serif, rounded or monospaced — without changing the size.",
           "Text(\"SwiftUI\")\n    .fontDesign(.serif)",
+          params: [.choice("Design", \DemoValues.choice, ["Default", "Serif", "Rounded", "Mono"])],
+          initial: DemoValues(choice: 1),
           before: { _ in AnyView(demoText("SwiftUI", size: 22, design: .default)) },
-          after: { _ in AnyView(demoText("SwiftUI", size: 22, design: .default).fontDesign(.serif)) }),
+          after: { v in AnyView(demoText("SwiftUI", size: 22, design: designOption(v.choice))) }),
 
         m("dynamicTypeSize", ".dynamicTypeSize", ".dynamicTypeSize(_ size: DynamicTypeSize)", "Type & text",
           "Caps how large dynamic type may grow for a subtree, so a label cannot outgrow its layout.",
           "Text(\"SwiftUI\")\n    .font(.body)\n    .dynamicTypeSize(.xSmall)",
+          params: [.choice("Size", \DemoValues.choice, ["X Small", "Medium", "XXX Large"])],
+          initial: DemoValues(choice: 0),
           before: { _ in AnyView(Text("SwiftUI").font(.body)) },
-          after: { _ in AnyView(Text("SwiftUI").font(.body).dynamicTypeSize(.xSmall)) }),
+          after: { v in AnyView(Text("SwiftUI").font(.body).dynamicTypeSize(dynamicTypeOption(v.choice))) }),
 
         m("aspectRatio", ".aspectRatio", ".aspectRatio(_ ratio: CGFloat?, contentMode: ContentMode)", "Size & placement",
           "Keeps a view at a width-to-height ratio inside whatever space it is offered.",
           "RoundedRectangle(cornerRadius: 12)\n    .fill(.indigo)\n    .aspectRatio(1, contentMode: .fit)",
+          params: [.slider("Ratio", \DemoValues.scale, 0.5...2, 0.1)],
+          initial: DemoValues(scale: 1),
           before: {
               _ in AnyView(
                   RoundedRectangle(cornerRadius: 12)
@@ -833,17 +1046,19 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   RoundedRectangle(cornerRadius: 12)
                       .fill(.indigo)
                       .frame(width: 140, height: 56)
-                      .aspectRatio(1, contentMode: .fit)
+                      .aspectRatio(v.scale, contentMode: .fit)
               )
           }),
 
         m("layoutPriority", ".layoutPriority", ".layoutPriority(_ value: Double)", "Size & placement",
           "When space is short, the view with the higher priority keeps its size and the others truncate instead.",
           "HStack {\n    Text(\"SwiftUI\").layoutPriority(1)\n    Text(caption)\n}",
+          params: [.toggle("Give SwiftUI priority", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: {
               _ in AnyView(
                   HStack(spacing: 6) {
@@ -854,11 +1069,11 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   HStack(spacing: 6) {
                       demoText("SwiftUI", size: 16, weight: .semibold)
                           .lineLimit(1)
-                          .layoutPriority(1)
+                          .layoutPriority(v.isOn ? 1 : 0)
                       demoText("A long caption that squeezes", size: 16, weight: .regular).lineLimit(1)
                   }
                   .frame(width: 150)
@@ -868,6 +1083,8 @@ enum ModifierLibrary {
         m("hidden", ".hidden", ".hidden()", "Effects",
           "Hides the view but keeps the space it reserves, so nothing else moves.",
           "RoundedRectangle(cornerRadius: 12)\n    .hidden()",
+          params: [.toggle("Hide the middle one", \DemoValues.isOn)],
+          initial: DemoValues(isOn: true),
           before: {
               _ in AnyView(
                   HStack(spacing: 8) {
@@ -878,10 +1095,16 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   HStack(spacing: 8) {
                       demoBlock(.indigo, side: 44)
-                      demoBlock(.pink, side: 44).hidden()
+
+                      if v.isOn {
+                          demoBlock(.pink, side: 44).hidden()
+                      } else {
+                          demoBlock(.pink, side: 44)
+                      }
+
                       demoBlock(.teal, side: 44)
                   }
               )
@@ -890,12 +1113,16 @@ enum ModifierLibrary {
         m("colorScheme", ".colorScheme", ".colorScheme(_ colorScheme: ColorScheme)", "Colour & fill",
           "Sets the colour scheme for a subtree, so one card can go dark while the rest of the app stays light.",
           "Card()\n    .colorScheme(.dark)",
+          params: [.choice("Scheme", \DemoValues.choice, ["Light", "Dark"])],
+          initial: DemoValues(choice: 1),
           before: { _ in AnyView(demoModeCard(forcedDark: false)) },
-          after: { _ in AnyView(demoModeCard(forcedDark: true)) }),
+          after: { v in AnyView(demoModeCard(forcedDark: v.choice == 1)) }),
 
         m("controlSize", ".controlSize", ".controlSize(_ size: ControlSize)", "Interaction",
           "Changes how big the controls inside are: small, regular, large or extra large.",
           "Button(\"Continue\") { }\n    .buttonStyle(.bordered)\n    .controlSize(.large)",
+          params: [.choice("Size", \DemoValues.choice, ["Small", "Regular", "Large", "Extra large"])],
+          initial: DemoValues(choice: 2),
           before: {
               _ in AnyView(
                   Button("Continue") { }
@@ -904,11 +1131,11 @@ enum ModifierLibrary {
               )
           },
           after: {
-              _ in AnyView(
+              v in AnyView(
                   Button("Continue") { }
                       .buttonStyle(.bordered)
                       .tint(Theme.accent)
-                      .controlSize(.large)
+                      .controlSize(controlSizeOption(v.choice))
               )
           })
     ]

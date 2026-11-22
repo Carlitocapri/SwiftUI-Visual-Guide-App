@@ -38,6 +38,16 @@ enum GlossaryLibrary {
     }
 
     static func demo(for name: String) -> GlossaryDemo? {
+        guard var demo = makeDemo(for: name) else { return nil }
+
+        if let snippet = GlossaryCode.snippet(for: name) {
+            demo.code = snippet
+        }
+
+        return demo
+    }
+
+    private static func makeDemo(for name: String) -> GlossaryDemo? {
         switch name {
         // MARK: - Views
         case "Text":
@@ -1300,6 +1310,802 @@ enum GlossaryLibrary {
                     .frame(width: 230, alignment: .leading)
                 )
             }
+
+        // MARK: - More views
+        case "Rectangle":
+            return d([.slider("Width", \DemoValues.padding, 80...240, 1)], DemoValues(padding: 180)) { v in
+                AnyView(
+                    Rectangle()
+                        .fill(.indigo)
+                        .frame(width: v.padding, height: 100)
+                )
+            }
+
+        case "Ellipse":
+            return d([.slider("Width", \DemoValues.padding, 80...240, 1)], DemoValues(padding: 190)) { v in
+                AnyView(
+                    Ellipse()
+                        .fill(.teal)
+                        .frame(width: v.padding, height: 110)
+                )
+            }
+
+        case "UnevenRoundedRectangle":
+            return d([.slider("Corner radius", \DemoValues.radius, 0...40, 1)], DemoValues(radius: 24)) { v in
+                AnyView(
+                    UnevenRoundedRectangle(topLeadingRadius: v.radius, bottomTrailingRadius: v.radius / 4)
+                        .fill(.indigo)
+                        .frame(width: 170, height: 100)
+                )
+            }
+
+        case "Group":
+            return d { _ in
+                AnyView(
+                    Group {
+                        Text("One").font(.headline)
+                        Text("Two").font(.headline)
+                        Text("Three").font(.headline)
+                    }
+                    .foregroundStyle(Theme.accent)
+                )
+            }
+
+        case "PasteButton":
+            return d { _ in
+                AnyView(
+                    PasteButton(payloadType: String.self) { _ in }
+                        .buttonBorderShape(.capsule)
+                        .tint(Theme.accent)
+                )
+            }
+
+        // MARK: - Text input
+        case ".autocorrectionDisabled":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("SwiftUI", text: .constant("SwiftUI"))
+                            .textFieldStyle(.roundedBorder)
+                            .autocorrectionDisabled()
+                        Text("Auto-correct is off here.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".textInputAutocapitalization":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("Username", text: .constant("ada.lovelace"))
+                            .textFieldStyle(.roundedBorder)
+                            .textInputAutocapitalization(.never)
+                        Text("Every letter stays lower case.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".keyboardType":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("you@example.com", text: .constant(""))
+                            .textFieldStyle(.roundedBorder)
+                            .keyboardType(.emailAddress)
+                        Text("Tap it: the keyboard shows @ and .")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".submitLabel":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("Search", text: .constant(""))
+                            .textFieldStyle(.roundedBorder)
+                            .submitLabel(.search)
+                        Text("The return key reads Search.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".textContentType":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("Email", text: .constant(""))
+                            .textFieldStyle(.roundedBorder)
+                            .textContentType(.emailAddress)
+                        Text("iOS can offer autofill for this field.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".textSelection":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        Text("Press and hold to copy this line.")
+                            .font(.subheadline)
+                            .textSelection(.enabled)
+                        Text("Text is selectable without a TextEditor.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .background(Theme.accent.opacity(0.08), in: .rect(cornerRadius: 12))
+                )
+            }
+
+        case ".onSubmit":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 8) {
+                        TextField("Type and press return", text: .constant(""))
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit { }
+                        Text("Return runs the closure, with no button.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 220)
+                )
+            }
+
+        case ".fontWidth":
+            return d([.choice("Width", \DemoValues.choice, ["Condensed", "Standard", "Expanded"])]) { v in
+                AnyView(
+                    Text("SwiftUI")
+                        .font(.system(size: 26, weight: .semibold))
+                        .fontWidth(glPick([Font.Width.condensed, .standard, .expanded], v.choice))
+                )
+            }
+
+        case ".baselineOffset":
+            return d([.slider("Offset", \DemoValues.padding, -10...16, 1)], DemoValues(padding: 8)) { v in
+                AnyView(
+                    Text("H\u{2082}O").font(.system(size: 30))
+                        + Text("  baseline ")
+                            .font(.system(size: 26))
+                        + Text("shifted")
+                            .font(.system(size: 26))
+                            .baselineOffset(v.padding)
+                )
+            }
+
+        case ".allowsTightening":
+            return d { _ in
+                AnyView(
+                    Text("A long line that has to fit")
+                        .font(.system(size: 17, weight: .semibold))
+                        .lineLimit(1)
+                        .allowsTightening(true)
+                        .frame(width: 150)
+                )
+            }
+
+        case ".monospaced":
+            return d { _ in
+                AnyView(
+                    Text("1,204.56")
+                        .font(.system(size: 26))
+                        .monospaced()
+                )
+            }
+
+        case ".flipsForRightToLeftLayoutDirection":
+            return d { _ in
+                AnyView(
+                    HStack(spacing: 8) {
+                        Text("Next").font(.headline)
+                        Image(systemName: "chevron.right")
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .flipsForRightToLeftLayoutDirection(true)
+                )
+            }
+
+        case ".lineLimit(reservesSpace:)":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 10) {
+                        Text("Two lines reserved")
+                            .font(.subheadline)
+                            .lineLimit(2, reservesSpace: true)
+                            .frame(width: 180, alignment: .leading)
+                            .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 8))
+                    }
+                )
+            }
+
+        // MARK: - More layout
+        case ".frame(minIdealMax)":
+            return d { _ in
+                AnyView(
+                    Text("Fills the width")
+                        .font(.subheadline)
+                        .padding(.vertical, 10)
+                        .frame(minWidth: 100, idealWidth: 200, maxWidth: .infinity)
+                        .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
+                        .padding(.horizontal, 30)
+                )
+            }
+
+        case ".padding(edges)":
+            return d { _ in
+                AnyView(
+                    Text("Horizontal only")
+                        .font(.subheadline)
+                        .padding(.horizontal, 26)
+                        .background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 10))
+                )
+            }
+
+        case ".contentMargins":
+            return d { _ in
+                AnyView(
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(0..<6, id: \.self) { index in
+                                Text("Row \(index + 1)")
+                                    .font(.subheadline)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 6)
+                                    .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 8))
+                            }
+                        }
+                    }
+                    .contentMargins(.horizontal, 26, for: .scrollContent)
+                    .frame(height: 190)
+                )
+            }
+
+        case ".safeAreaPadding":
+            return d { _ in
+                AnyView(
+                    VStack {
+                        Text("Padded from the safe area")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .safeAreaPadding(.horizontal, 26)
+                    .frame(height: 120)
+                    .background(Theme.accent.opacity(0.10))
+                )
+            }
+
+        case ".scrollIndicators":
+            return d { _ in
+                AnyView(
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(0..<10, id: \.self) { index in
+                                Text("Row \(index + 1)").font(.subheadline)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .scrollIndicators(.hidden)
+                    .frame(height: 180)
+                )
+            }
+
+        case ".scrollClipDisabled":
+            return d { _ in
+                AnyView(
+                    ScrollView {
+                        HStack(spacing: 10) {
+                            ForEach(0..<5, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(.indigo)
+                                    .frame(width: 70, height: 70)
+                                    .shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+                            }
+                        }
+                        .padding(.vertical, 14)
+                    }
+                    .scrollClipDisabled()
+                    .frame(height: 130)
+                )
+            }
+
+        case ".scrollTargetLayout":
+            return d { _ in
+                AnyView(
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 12) {
+                            ForEach(0..<6, id: \.self) { index in
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(glPick(glColours, index))
+                                    .frame(width: 130, height: 110)
+                            }
+                        }
+                        .scrollTargetLayout()
+                        .padding(.horizontal, 20)
+                    }
+                    .scrollTargetBehavior(.viewAligned)
+                    .frame(height: 130)
+                )
+            }
+
+        case ".containerShape":
+            return d { _ in
+                AnyView(
+                    HStack(spacing: 10) {
+                        Image(systemName: "heart.fill")
+                        Text("Clipped to the container")
+                            .font(.subheadline)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(14)
+                    .frame(maxWidth: .infinity)
+                    .background(.pink)
+                    .containerShape(.rect(cornerRadius: 18))
+                    .padding(.horizontal, 20)
+                )
+            }
+
+        // MARK: - More shapes & effects
+        case ".fill":
+            return d([.choice("Colour", \DemoValues.choice, ["Indigo", "Pink", "Teal", "Orange", "Purple"])]) { v in
+                AnyView(
+                    Circle()
+                        .fill(glPick(glColours, v.choice))
+                        .frame(width: 110, height: 110)
+                )
+            }
+
+        case ".stroke":
+            return d([.slider("Width", \DemoValues.lineWidth, 1...14, 1)], DemoValues(lineWidth: 4)) { v in
+                AnyView(
+                    Circle()
+                        .stroke(.indigo, lineWidth: v.lineWidth)
+                        .frame(width: 110, height: 110)
+                )
+            }
+
+        case ".strokeBorder":
+            return d([.slider("Width", \DemoValues.lineWidth, 1...14, 1)], DemoValues(lineWidth: 4)) { v in
+                AnyView(
+                    Circle()
+                        .strokeBorder(.teal, lineWidth: v.lineWidth)
+                        .frame(width: 110, height: 110)
+                )
+            }
+
+        case ".trim":
+            return d([.slider("Progress", \DemoValues.opacity, 0...1, 0.05)], DemoValues(opacity: 0.65)) { v in
+                AnyView(
+                    Circle()
+                        .trim(from: 0, to: v.opacity)
+                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 110, height: 110)
+                )
+            }
+
+        case ".inset":
+            return d([.slider("Inset", \DemoValues.padding, 0...30, 1)], DemoValues(padding: 12)) { v in
+                AnyView(
+                    ZStack {
+                        Circle().fill(.indigo).frame(width: 120, height: 120)
+                        Circle().inset(by: v.padding).fill(.pink)
+                    }
+                )
+            }
+
+        case ".shadow(color:radius:x:y:)":
+            return d([.slider("Radius", \DemoValues.shadow, 0...26, 1)], DemoValues(shadow: 12)) { v in
+                AnyView(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Color(uiColor: .systemBackground))
+                        .frame(width: 160, height: 96)
+                        .shadow(color: .black.opacity(0.28), radius: v.shadow, x: 6, y: 10)
+                )
+            }
+
+        case ".mask(alignment:)":
+            return d { _ in
+                AnyView(
+                    LinearGradient(colors: [.indigo, .pink], startPoint: .top, endPoint: .bottom)
+                        .frame(width: 160, height: 120)
+                        .mask(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 20).frame(height: 70)
+                        }
+                )
+            }
+
+        case ".blur(radius:opaque:)":
+            return d([.slider("Radius", \DemoValues.blur, 0...12, 1)], DemoValues(blur: 5)) { v in
+                AnyView(
+                    glBlock(.teal, side: 90)
+                        .blur(radius: v.blur, opaque: true)
+                )
+            }
+
+        case ".symbolVariant":
+            return d { _ in
+                AnyView(
+                    HStack(spacing: 18) {
+                        Image(systemName: "heart").font(.system(size: 34))
+                        Image(systemName: "heart").font(.system(size: 34)).symbolVariant(.fill)
+                    }
+                    .foregroundStyle(.pink)
+                )
+            }
+
+        case ".imageScale":
+            return d { _ in
+                AnyView(
+                    Label("Large icon", systemImage: "star.fill")
+                        .font(.headline)
+                        .imageScale(.large)
+                        .foregroundStyle(Theme.accent)
+                )
+            }
+
+        case ".luminanceToAlpha":
+            return d { _ in
+                AnyView(
+                    ZStack {
+                        LinearGradient(colors: [.white, .black], startPoint: .top, endPoint: .bottom)
+                            .frame(width: 150, height: 130)
+                        Image(systemName: "swift")
+                            .font(.system(size: 74))
+                            .foregroundStyle(.indigo)
+                            .luminanceToAlpha()
+                    }
+                )
+            }
+
+        // MARK: - More colour
+        case "LinearGradient":
+            return d { _ in
+                AnyView(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(LinearGradient(colors: [.indigo, .pink], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 200, height: 120)
+                )
+            }
+
+        case "RadialGradient":
+            return d([.slider("Radius", \DemoValues.padding, 20...140, 1)], DemoValues(padding: 110)) { v in
+                AnyView(
+                    Circle()
+                        .fill(RadialGradient(colors: [.white, .indigo], center: .center, startRadius: 0, endRadius: v.padding))
+                        .frame(width: 150, height: 150)
+                )
+            }
+
+        case "AngularGradient":
+            return d { _ in
+                AnyView(
+                    Circle()
+                        .fill(AngularGradient(colors: [.pink, .teal, .orange, .pink], center: .center))
+                        .frame(width: 140, height: 140)
+                )
+            }
+
+        // MARK: - Styles
+        case ".pickerStyle":
+            return d { _ in
+                AnyView(
+                    Picker("Shape", selection: .constant(DemoShape.circle)) {
+                        Text("Circle").tag(DemoShape.circle)
+                        Text("Square").tag(DemoShape.square)
+                        Text("Capsule").tag(DemoShape.capsule)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 250)
+                )
+            }
+
+        case ".progressViewStyle":
+            return d { _ in
+                AnyView(
+                    ProgressView(value: 0.6)
+                        .progressViewStyle(.linear)
+                        .frame(width: 210)
+                )
+            }
+
+        case ".toggleStyle":
+            return d { _ in
+                AnyView(
+                    VStack(spacing: 12) {
+                        Toggle("Switch", isOn: .constant(true)).toggleStyle(.switch)
+                        Toggle("Button", isOn: .constant(true)).toggleStyle(.button)
+                    }
+                    .padding(12)
+                )
+            }
+
+        case ".datePickerStyle":
+            return d { _ in
+                AnyView(
+                    DatePicker("Day", selection: .constant(Date()), displayedComponents: .date)
+                        .datePickerStyle(.compact)
+                        .frame(width: 260)
+                )
+            }
+
+        case ".gaugeStyle":
+            return d([.slider("Value", \DemoValues.opacity, 0...1, 0.05)], DemoValues(opacity: 0.6)) { v in
+                AnyView(
+                    Gauge(value: v.opacity, in: 0...1) {
+                        Text("Level").font(.caption)
+                    }
+                    .gaugeStyle(.accessoryCircularCapacity)
+                    .tint(Theme.accent)
+                )
+            }
+
+        case ".listStyle":
+            return d { _ in
+                AnyView(
+                    List {
+                        ForEach(0..<3, id: \.self) { index in
+                            Text("Row \(index + 1)")
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 180)
+                )
+            }
+
+        case ".tabViewStyle":
+            return d { _ in
+                AnyView(
+                    TabView {
+                        ForEach(0..<3, id: \.self) { index in
+                            RoundedRectangle(cornerRadius: 18)
+                                .fill(glPick(glColours, index))
+                                .padding(14)
+                        }
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .always))
+                    .frame(height: 170)
+                )
+            }
+
+        // MARK: - More navigation
+        case ".tabItem":
+            return d { _ in
+                AnyView(
+                    TabView {
+                        Text("Home")
+                            .tabItem { Label("Home", systemImage: "house.fill") }
+                        Text("Saved")
+                            .tabItem { Label("Saved", systemImage: "bookmark.fill") }
+                    }
+                    .frame(height: 190)
+                )
+            }
+
+        case ".badge":
+            return d { _ in
+                AnyView(
+                    List {
+                        Label("Inbox", systemImage: "tray.fill")
+                            .badge(3)
+                        Label("Drafts", systemImage: "doc.fill")
+                            .badge("New")
+                    }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 160)
+                )
+            }
+
+        case ".listRowSeparator":
+            return d { _ in
+                AnyView(
+                    List {
+                        Text("No separator")
+                            .listRowSeparator(.hidden)
+                        Text("Separator")
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 150)
+                )
+            }
+
+        case ".listRowSpacing":
+            return d([.slider("Spacing", \DemoValues.spacing, 0...24, 1)], DemoValues(spacing: 12)) { v in
+                AnyView(
+                    List {
+                        ForEach(0..<3, id: \.self) { index in
+                            Text("Row \(index + 1)")
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .listRowSpacing(v.spacing)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 190)
+                )
+            }
+
+        // MARK: - More interaction
+        case ".onGeometryChange":
+            return d { _ in
+                AnyView(
+                    GeometryReport()
+                )
+            }
+
+        // MARK: - More state
+        case "@AppStorage":
+            return d { _ in
+                AnyView(
+                    StoredCounterDemo()
+                )
+            }
+
+        case ".onReceive":
+            return d { _ in
+                AnyView(
+                    TimerDemo()
+                )
+            }
+
+        // MARK: - More animation
+        case ".transition(.asymmetric)":
+            return d { _ in
+                AnyView(
+                    AsymmetricTransitionDemo()
+                )
+            }
+
+        case ".spring(duration:bounce:)":
+            return d { _ in
+                AnyView(
+                    StiffSpringDemo()
+                )
+            }
+
+        // MARK: - More iOS 26
+        case ".symbolEffect(.drawOn)":
+            return d { _ in
+                AnyView(
+                    DrawOnSymbolDemo()
+                )
+            }
+
+        // MARK: - Accessibility, chrome and structure
+        case ".accessibilityAction":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 0)) }
+
+        case ".accessibilityAddTraits":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 1)) }
+
+        case ".accessibilityHeading":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 1)) }
+
+        case ".accessibilityIdentifier":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 1)) }
+
+        case ".accessibilitySortPriority":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 3)) }
+
+        case ".accessibilityValue":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 2)) }
+
+        case ".accessibilityRepresentation":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 2)) }
+
+        case ".accessibilityChildren":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 3)) }
+
+        case ".accessibilityElement":
+            return d { _ in AnyView(AccessibilityGapDemo(variant: 3)) }
+
+        case ".navigationBarBackButtonHidden":
+            return d { _ in AnyView(NavigationChromeDemo(showsBackButtonHidden: true)) }
+
+        case ".navigationBarTitleDisplayMode":
+            return d { _ in AnyView(NavigationChromeDemo(showsBackButtonHidden: false)) }
+
+        case ".presentationDetents":
+            return d { _ in AnyView(PresentationStyleDemo()) }
+
+        case ".presentationCornerRadius":
+            return d { _ in AnyView(PresentationStyleDemo()) }
+
+        case ".presentationBackground":
+            return d { _ in AnyView(PresentationStyleDemo()) }
+
+        case ".scrollTargetBehavior":
+            return d { _ in AnyView(ScrollSnapDemo()) }
+
+        case ".scrollPosition":
+            return d { _ in AnyView(ScrollSnapDemo()) }
+
+        case ".scrollBounceBehavior":
+            return d { _ in AnyView(ScrollBounceDemo()) }
+
+        case ".searchSuggestions":
+            return d { _ in AnyView(SearchSuggestionsDemo()) }
+
+        case ".searchScopes":
+            return d { _ in AnyView(SearchSuggestionsDemo()) }
+
+        case "DisclosureGroup":
+            return d { _ in AnyView(DisclosureGapDemo()) }
+
+        case ".menuStyle":
+            return d { _ in AnyView(MenuStyleDemo()) }
+
+        case ".listSectionSeparator":
+            return d { _ in AnyView(ListSectionSeparatorDemo()) }
+
+        case ".onChange(of:initial:)":
+            return d { _ in AnyView(OnChangeInitialDemo()) }
+
+        case ".draggable":
+            return d { _ in AnyView(DragDropDemo()) }
+
+        case ".dropDestination":
+            return d { _ in AnyView(DragDropDemo()) }
+
+        case ".glassEffectID":
+            return d { _ in AnyView(GlassIDDemo()) }
+
+        // MARK: - Effects that used to be code-only
+        case ".drawingGroup":
+            return d { _ in AnyView(DrawingGroupDemo()) }
+
+        case ".layoutDirectionBehavior":
+            return d { _ in AnyView(LayoutDirectionDemo()) }
+
+        case ".visualEffect":
+            return d { _ in AnyView(VisualEffectDemo()) }
+
+        case ".containerRelativeFrame":
+            return d { _ in AnyView(ContainerRelativeDemo()) }
+
+        case ".defaultScrollAnchor":
+            return d { _ in AnyView(ScrollAnchorDemo()) }
+
+        case ".scrollTransition":
+            return d { _ in AnyView(ScrollTransitionDemo()) }
+
+        case ".onScrollPhaseChange":
+            return d { _ in AnyView(ScrollPhaseDemo()) }
+
+        case ".toolbarBackground":
+            return d { _ in AnyView(ToolbarBackgroundDemo()) }
+
+        case ".popover":
+            return d { _ in AnyView(PopoverDemo()) }
+
+        case "@Namespace":
+            return d { _ in AnyView(MatchedGeometryDemo()) }
+
+        case "Charts":
+            return d { _ in AnyView(ChartsDemo()) }
+
+        case ".frame(maxWidth:)":
+            return d { _ in AnyView(FrameMaxDemo()) }
+
+        case ".textFieldStyle":
+            return d { _ in AnyView(TextFieldStyleDemo()) }
 
         default:
             return nil

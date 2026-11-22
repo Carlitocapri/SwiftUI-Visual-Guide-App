@@ -76,6 +76,22 @@ struct GlassSurface: ViewModifier {
     }
 }
 
+/// The drop shadow and blur sliders on the inspector, applied together.
+struct PartEffects: ViewModifier {
+    let shadowRadius: Double
+    let blurRadius: Double
+
+    func body(content: Content) -> some View {
+        content
+            .shadow(
+                color: .black.opacity(shadowRadius > 0.01 ? 0.22 : 0),
+                radius: CGFloat(shadowRadius),
+                y: CGFloat(shadowRadius / 3)
+            )
+            .blur(radius: CGFloat(blurRadius))
+    }
+}
+
 /// The live rendering of the whole stack tree.
 struct PlaygroundPreview: View {
     let document: PlaygroundDocument
@@ -123,6 +139,7 @@ struct PlaygroundStackView: View {
             in: .rect(cornerRadius: 12)
         )
         .modifier(GlassSurface(enabled: part.glass))
+        .modifier(PartEffects(shadowRadius: part.shadowRadius, blurRadius: part.blurRadius))
         .scaleEffect(part.scale)
         .rotationEffect(.degrees(part.rotation))
         .offset(x: CGFloat(part.offsetX), y: CGFloat(part.offsetY))
@@ -183,6 +200,27 @@ struct PlaygroundLeafView: View {
             case .roundedRectangle:
                 shapeView(RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius)), part: part)
 
+            case .gradient:
+                RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius))
+                    .fill(
+                        LinearGradient(
+                            colors: [part.tint.color, part.gradientEnd.color],
+                            startPoint: part.gradientStart,
+                            endPoint: part.gradientEndPoint
+                        )
+                    )
+                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+
+            case .photo:
+                Image(systemName: part.symbol)
+                    .font(.system(size: part.size * 0.34))
+                    .foregroundStyle(part.tint.color)
+                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                    .background(
+                        part.tint.color.opacity(0.15),
+                        in: .rect(cornerRadius: CGFloat(part.cornerRadius))
+                    )
+
             case .spacer:
                 Spacer()
 
@@ -228,6 +266,7 @@ struct PlaygroundLeafView: View {
             in: .rect(cornerRadius: 12)
         )
         .modifier(GlassSurface(enabled: part.glass))
+        .modifier(PartEffects(shadowRadius: part.shadowRadius, blurRadius: part.blurRadius))
         .scaleEffect(part.scale)
         .rotationEffect(.degrees(part.rotation))
         .offset(x: CGFloat(part.offsetX), y: CGFloat(part.offsetY))

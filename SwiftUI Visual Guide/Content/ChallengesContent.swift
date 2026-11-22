@@ -16,6 +16,7 @@ enum Challenges {
         case "controls": return controls
         case "motion": return motion
         case "data": return data
+        case "navigation": return navigation
         case "advanced": return advanced
         default: return []
         }
@@ -25,7 +26,7 @@ enum Challenges {
 
     private static let foundations: [ChallengeQuestion] = [
         ChallengeQuestion(
-            prompt: "Which code builds this view?",
+            prompt: "Three indigo squares sit in a column with even gaps. Which snippet builds them?",
             preview: {
                 AnyView(
                     VStack(spacing: 12) {
@@ -1053,7 +1054,7 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which control is this?",
+            prompt: "A switch sits beside a sun icon. Which control is it?",
             preview: {
                 AnyView(
                     HStack(spacing: 14) {
@@ -1158,7 +1159,7 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which control is this?",
+            prompt: "A handle moves along a track to set a value. Which control is it?",
             preview: {
                 AnyView(
                     Slider(value: .constant(0.6))
@@ -1329,14 +1330,8 @@ enum Challenges {
 
     private static let motion: [ChallengeQuestion] = [
         ChallengeQuestion(
-            prompt: "Which line animates the width change as `wide` flips?",
-            preview: {
-                AnyView(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(.purple)
-                        .frame(width: 220, height: 110)
-                )
-            },
+            prompt: "The rectangle grows and shrinks. Which line makes that width change animate?",
+            preview: { AnyView(PulseWidthDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".animation(.easeInOut(duration: 0.45),\n    value: wide)",
@@ -1361,14 +1356,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which animation bounces past its target?",
-            preview: {
-                AnyView(
-                    Circle()
-                        .fill(.pink)
-                        .frame(width: 76, height: 76)
-                )
-            },
+            prompt: "The circle overshoots its target and settles back. Which animation does that?",
+            preview: { AnyView(BouncyCircleDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".animation(.spring(response: 0.42,\n    dampingFraction: 0.5), value: moved)",
@@ -1393,14 +1382,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which transition scales the view out and fades it at once?",
-            preview: {
-                AnyView(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(.purple)
-                        .frame(width: 200, height: 106)
-                )
-            },
+            prompt: "The card scales out and fades as it leaves. Which transition does both at once?",
+            preview: { AnyView(ScaleFadeCardDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".transition(.scale.combined(with: .opacity))",
@@ -1425,16 +1408,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which snippet animates the change that inserts the view?",
-            preview: {
-                AnyView(
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(.purple.opacity(0.85))
-                            .frame(width: 180, height: 100)
-                    }
-                )
-            },
+            prompt: "The card appears and disappears with an animation. Which snippet wraps the state change?",
+            preview: { AnyView(ScaleFadeCardDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: "withAnimation(.spring()) {\n    shown.toggle()\n}",
@@ -1459,15 +1434,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which modifier bounces this symbol when the value changes?",
-            preview: {
-                AnyView(
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.yellow)
-                        .symbolEffect(.bounce, value: 1)
-                )
-            },
+            prompt: "The star bounces each time the number changes. Which modifier does that?",
+            preview: { AnyView(BounceSymbolDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".symbolEffect(.bounce, value: taps)",
@@ -1492,14 +1460,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which line animates the number rolling to its new value?",
-            preview: {
-                AnyView(
-                    Text("42")
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
-                        .contentTransition(.numericText())
-                )
-            },
+            prompt: "The number rolls to its next value. Which line does that?",
+            preview: { AnyView(RollingNumberDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".contentTransition(.numericText())",
@@ -1524,15 +1486,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which transition slides this card in from above?",
-            preview: {
-                AnyView(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(.teal)
-                        .frame(width: 180, height: 90)
-                        .transition(.move(edge: .top))
-                )
-            },
+            prompt: "The teal card drops in from above and returns. Which transition does that?",
+            preview: { AnyView(SlideInCardDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".transition(.move(edge: .top))",
@@ -1557,18 +1512,8 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which animation keeps going forever?",
-            preview: {
-                AnyView(
-                    Circle()
-                        .fill(.pink)
-                        .frame(width: 70, height: 70)
-                        .animation(
-                            .linear(duration: 1).repeatForever(autoreverses: true),
-                            value: 1
-                        )
-                )
-            },
+            prompt: "The circle pulses with no end. Which animation keeps it going?",
+            preview: { AnyView(PulseRepeatCircleDemo()) },
             answers: [
                 ChallengeAnswer(
                     code: ".animation(.linear(duration: 1).repeatForever(autoreverses: true), value: x)",
@@ -1593,7 +1538,7 @@ enum Challenges {
             ]
         ),
         ChallengeQuestion(
-            prompt: "Which snippet loops this label through two phases?",
+            prompt: "The label keeps switching between two sizes. Which snippet does that?",
             preview: {
                 AnyView(
                     Text("Pulse")
@@ -2050,6 +1995,613 @@ enum Challenges {
                     code: "let namespace = UUID()",
                     isCorrect: false,
                     note: "A constant id changes nothing when the view moves; the geometry pair needs a namespace."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "This summary stays small however large the system text is set. Which modifier caps it?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 4) {
+                        Text("Weekly summary")
+                            .font(.headline)
+                        Text("12 lessons learned this week")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .dynamicTypeSize(.xSmall)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".dynamicTypeSize(.xSmall)",
+                    isCorrect: true,
+                    note: "It caps how large dynamic type may grow for the views inside, so the layout keeps its shape."
+                ),
+                ChallengeAnswer(
+                    code: ".font(.caption)",
+                    isCorrect: false,
+                    note: "A text style still scales with the reader's setting; it does not put a ceiling on it."
+                ),
+                ChallengeAnswer(
+                    code: ".minimumScaleFactor(0.5)",
+                    isCorrect: false,
+                    note: "That shrinks text to fit a narrow width, not in response to the accessibility setting."
+                ),
+                ChallengeAnswer(
+                    code: ".environment(\\.sizeCategory, .small)",
+                    isCorrect: false,
+                    note: "`sizeCategory` is the UIKit name; SwiftUI 4 and later use `dynamicTypeSize`."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "The picture is given a wide frame but should stay square inside it. Which modifier does that?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(.indigo.opacity(0.2))
+                        .frame(width: 160, height: 64)
+                        .overlay {
+                            Image(systemName: "photo")
+                                .foregroundStyle(.indigo)
+                        }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".aspectRatio(1, contentMode: .fit)",
+                    isCorrect: true,
+                    note: "`aspectRatio` keeps the width-to-height ratio, and `.fit` leaves the spare width empty."
+                ),
+                ChallengeAnswer(
+                    code: ".frame(width: 160, height: 64)",
+                    isCorrect: false,
+                    note: "That is the wide frame itself — it is what makes the picture non-square."
+                ),
+                ChallengeAnswer(
+                    code: ".scaleEffect(1)",
+                    isCorrect: false,
+                    note: "Scaling by one changes nothing at all."
+                ),
+                ChallengeAnswer(
+                    code: ".clipped()",
+                    isCorrect: false,
+                    note: "Clipping cuts off the overflow; it does not reshape the view into a square."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Space is short here. One label keeps its full text while the other truncates. Which snippet does it?",
+            preview: {
+                AnyView(
+                    HStack(spacing: 6) {
+                        Text("SwiftUI")
+                            .font(.system(size: 16, weight: .semibold))
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                        Text("A long caption that squeezes")
+                            .font(.system(size: 16))
+                            .lineLimit(1)
+                    }
+                    .frame(width: 150)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "Text(\"SwiftUI\")\n    .lineLimit(1)\n    .layoutPriority(1)",
+                    isCorrect: true,
+                    note: "`layoutPriority` tells the stack who gets the space when there is not enough for everyone."
+                ),
+                ChallengeAnswer(
+                    code: "Text(\"SwiftUI\")\n    .lineLimit(1)",
+                    isCorrect: false,
+                    note: "Both labels share the shortfall equally, so both get truncated."
+                ),
+                ChallengeAnswer(
+                    code: "Text(\"SwiftUI\")\n    .fixedSize()",
+                    isCorrect: false,
+                    note: "`fixedSize` ignores the offer entirely and can push the other label off the edge."
+                ),
+                ChallengeAnswer(
+                    code: "Text(\"SwiftUI\")\n    .minimumScaleFactor(0.5)",
+                    isCorrect: false,
+                    note: "That shrinks the text within its own box rather than winning space from its neighbour."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "One card on this light screen is drawn in dark colours. Which modifier does that?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.black)
+                        .frame(width: 160, height: 80)
+                        .overlay {
+                            Text("Dark card")
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                        }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".colorScheme(.dark)",
+                    isCorrect: true,
+                    note: "`colorScheme` switches the environment for that subtree, so semantic colours resolve dark."
+                ),
+                ChallengeAnswer(
+                    code: ".foregroundStyle(.white)",
+                    isCorrect: false,
+                    note: "That only colours the text white; the surrounding surfaces stay light."
+                ),
+                ChallengeAnswer(
+                    code: ".preferredColorScheme(.dark)",
+                    isCorrect: false,
+                    note: "`preferredColorScheme` is applied at the window level and flips the whole app."
+                ),
+                ChallengeAnswer(
+                    code: ".background(.black)",
+                    isCorrect: false,
+                    note: "A black background is paint, not a colour scheme — its text would still pick light-mode colours."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "This card holds the text's shape while it loads, with no words showing. Which modifier does that?",
+            preview: {
+                AnyView(
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("SwiftUI Visual Guide")
+                            .font(.headline)
+                        Text("Placeholders hold the space while content loads.")
+                            .font(.caption)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".redacted(reason: .placeholder)",
+                    isCorrect: true,
+                    note: "`redacted` swaps the content for shapes of the same size, so the layout never jumps."
+                ),
+                ChallengeAnswer(
+                    code: ".opacity(0.3)",
+                    isCorrect: false,
+                    note: "Faded text still reads; the words are visible, just faint."
+                ),
+                ChallengeAnswer(
+                    code: ".hidden()",
+                    isCorrect: false,
+                    note: "Hidden removes the drawing entirely, so the card shows nothing at all."
+                ),
+                ChallengeAnswer(
+                    code: ".blur(radius: 6)",
+                    isCorrect: false,
+                    note: "A blur smears the words rather than replacing them with placeholder blocks."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "The two circles overlap at 60% opacity and read as two shapes. Which snippet makes them fade as one?",
+            preview: {
+                AnyView(
+                    ZStack {
+                        Circle()
+                            .fill(.indigo.opacity(0.6))
+                            .frame(width: 80, height: 80)
+                        Circle()
+                            .fill(.pink.opacity(0.6))
+                            .frame(width: 80, height: 80)
+                            .offset(x: 26)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "ZStack { ... }\n    .compositingGroup()",
+                    isCorrect: true,
+                    note: "`compositingGroup` flattens the stack first, so one opacity applies to the pair as a whole."
+                ),
+                ChallengeAnswer(
+                    code: "ZStack { ... }\n    .opacity(0.6)",
+                    isCorrect: false,
+                    note: "Applied to the stack alone it still fades each child separately, so the overlap shows."
+                ),
+                ChallengeAnswer(
+                    code: "ZStack { ... }\n    .blur(radius: 6)",
+                    isCorrect: false,
+                    note: "That softens the edges; it does not join the two shapes into one layer."
+                ),
+                ChallengeAnswer(
+                    code: "ZStack { ... }\n    .clipped()",
+                    isCorrect: false,
+                    note: "Clipping trims the bounds and leaves the double overlap just as it was."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "The pink square should sit in front of the blue one. Which snippet raises it?",
+            preview: {
+                AnyView(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14).fill(.pink).frame(width: 64, height: 64).offset(x: -18)
+                        RoundedRectangle(cornerRadius: 14).fill(.indigo).frame(width: 64, height: 64).offset(x: 18)
+                    }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .zIndex(1)",
+                    isCorrect: true,
+                    note: "`zIndex` decides who is drawn on top among siblings in the same stack."
+                ),
+                ChallengeAnswer(
+                    code: "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .offset(x: -18)",
+                    isCorrect: false,
+                    note: "Moving it sideways does not change which sibling is painted last."
+                ),
+                ChallengeAnswer(
+                    code: "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .scaleEffect(1.4)",
+                    isCorrect: false,
+                    note: "A bigger square still sits behind the one drawn after it."
+                ),
+                ChallengeAnswer(
+                    code: "RoundedRectangle(cornerRadius: 14)\n    .fill(.pink)\n    .shadow(radius: 6)",
+                    isCorrect: false,
+                    note: "A shadow draws behind the view; it does not lift it above its neighbours."
+                )
+            ]
+        )
+    ]
+
+    // MARK: - Navigation & lists
+
+    private static let navigation: [ChallengeQuestion] = [
+        ChallengeQuestion(
+            prompt: "A back button and a title appear above this list. Which wrapper supplies them?",
+            preview: {
+                AnyView(
+                    NavigationStack {
+                        List {
+                            Text("Pears")
+                            Text("Plums")
+                        }
+                        .listStyle(.insetGrouped)
+                        .navigationTitle("Fruit")
+                        .navigationBarTitleDisplayMode(.inline)
+                    }
+                    .frame(height: 150)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "NavigationStack { List { } }",
+                    isCorrect: true,
+                    note: "`NavigationStack` gives the bar, the title and the back button; `List` only draws the rows."
+                ),
+                ChallengeAnswer(
+                    code: "List { }",
+                    isCorrect: false,
+                    note: "A bare list has no navigation bar and no back button."
+                ),
+                ChallengeAnswer(
+                    code: "ScrollView { List { } }",
+                    isCorrect: false,
+                    note: "Scrolling adds no bar. Navigation needs a `NavigationStack`."
+                ),
+                ChallengeAnswer(
+                    code: "VStack { Text(\"Fruit\"); List { } }",
+                    isCorrect: false,
+                    note: "A `Text` above the list is not the system title, and nothing pops back."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Tapping a row opens the screen named by the value. Which pairing does that?",
+            preview: {
+                AnyView(
+                    NavigationStack {
+                        List {
+                            NavigationLink("Open", value: "Detail")
+                        }
+                        .navigationDestination(for: String.self) { name in
+                            Text(name).font(.headline)
+                        }
+                        .navigationBarTitleDisplayMode(.inline)
+                    }
+                    .frame(height: 140)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "NavigationLink(value: name)\n    .navigationDestination(for: String.self) { }",
+                    isCorrect: true,
+                    note: "The link pushes a value and `navigationDestination` maps that value to a screen."
+                ),
+                ChallengeAnswer(
+                    code: "NavigationLink(\"Open\") { Text(name) }",
+                    isCorrect: false,
+                    note: "That is the inline form: it carries no value and needs no destination mapping."
+                ),
+                ChallengeAnswer(
+                    code: "Button(\"Open\") { }\n    .sheet(isPresented: $showing) { }",
+                    isCorrect: false,
+                    note: "A sheet rises over the screen instead of pushing it onto the stack."
+                ),
+                ChallengeAnswer(
+                    code: "Text(name)\n    .navigationDestination(for: String.self) { }",
+                    isCorrect: false,
+                    note: "A destination alone pushes nothing — there is no link to trigger it."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "The screen below rises over the current one and rests half way. Which modifier does that?",
+            preview: {
+                AnyView(
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(Theme.accent.opacity(0.18))
+                        .frame(width: 210, height: 90)
+                        .overlay {
+                            Text("Half-height panel")
+                                .font(.subheadline)
+                        }
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".sheet(isPresented: $showing) { }\n    .presentationDetents([.medium])",
+                    isCorrect: true,
+                    note: "A sheet presents over the screen, and `presentationDetents` sets its resting heights."
+                ),
+                ChallengeAnswer(
+                    code: ".fullScreenCover(isPresented: $showing) { }",
+                    isCorrect: false,
+                    note: "A full-screen cover hides everything; it cannot rest half way."
+                ),
+                ChallengeAnswer(
+                    code: ".navigationDestination(for: Sheet.self) { }",
+                    isCorrect: false,
+                    note: "That pushes a screen into the navigation stack rather than presenting one."
+                ),
+                ChallengeAnswer(
+                    code: ".overlay { Panel() }",
+                    isCorrect: false,
+                    note: "An overlay is drawn inside the current screen; it cannot be swiped away."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "These rows are grouped under a header inside a table. Which container is it?",
+            preview: {
+                AnyView(
+                    List {
+                        Section("Fruit") {
+                            Text("Pears")
+                            Text("Plums")
+                        }
+                        Section("Done") {
+                            Text("Bread")
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .frame(height: 180)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: "List { Section(\"Fruit\") { } }",
+                    isCorrect: true,
+                    note: "`List` draws the rows and `Section` groups them under a header and footer."
+                ),
+                ChallengeAnswer(
+                    code: "ScrollView { VStack { Text(\"Fruit\") } }",
+                    isCorrect: false,
+                    note: "A stack draws plain views with no row separators, headers or selection."
+                ),
+                ChallengeAnswer(
+                    code: "Form { VStack { } }",
+                    isCorrect: false,
+                    note: "A `Form` is a list tuned for input; the grouped table here is a plain `List`."
+                ),
+                ChallengeAnswer(
+                    code: "Grid { GridRow { } }",
+                    isCorrect: false,
+                    note: "A `Grid` lines up columns; it does not scroll or group sections."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Each screen in this stack shows a small, centred title in the bar. Which pair does that?",
+            preview: {
+                AnyView(
+                    NavigationStack {
+                        List {
+                            Label("Inbox", systemImage: "tray")
+                            Label("Sent", systemImage: "paperplane")
+                        }
+                        .navigationTitle("Mail")
+                        .navigationBarTitleDisplayMode(.inline)
+                    }
+                    .frame(height: 140)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".navigationTitle(\"Mail\")\n    .navigationBarTitleDisplayMode(.inline)",
+                    isCorrect: true,
+                    note: "`navigationTitle` names the screen and `.inline` draws it small and centred in the bar."
+                ),
+                ChallengeAnswer(
+                    code: ".navigationTitle(\"Mail\")",
+                    isCorrect: false,
+                    note: "That names the screen but keeps the large title, which scrolls away as you read."
+                ),
+                ChallengeAnswer(
+                    code: "Text(\"Mail\")\n    .font(.headline)",
+                    isCorrect: false,
+                    note: "A text view inside the list is a row, not the system title in the bar."
+                ),
+                ChallengeAnswer(
+                    code: ".navigationBarTitleDisplayMode(.large)",
+                    isCorrect: false,
+                    note: "`.large` makes the title big and left-aligned, not small and centred."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "A Done button sits at the top trailing corner of this screen's bar. Which snippet puts it there?",
+            preview: {
+                AnyView(
+                    NavigationStack {
+                        Text("Edit your profile")
+                            .padding()
+                            .navigationTitle("Profile")
+                            .toolbar {
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    Button("Done") { }
+                                }
+                            }
+                    }
+                    .frame(height: 140)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".toolbar {\n    ToolbarItem(placement: .topBarTrailing) {\n        Button(\"Done\") { }\n    }\n}",
+                    isCorrect: true,
+                    note: "A `ToolbarItem` with `.topBarTrailing` anchors the button to that corner of the bar."
+                ),
+                ChallengeAnswer(
+                    code: ".overlay(alignment: .topTrailing) {\n    Button(\"Done\") { }\n}",
+                    isCorrect: false,
+                    note: "An overlay floats over the content, not in the navigation bar, so it scrolls away with it."
+                ),
+                ChallengeAnswer(
+                    code: "HStack {\n    Spacer()\n    Button(\"Done\") { }\n}",
+                    isCorrect: false,
+                    note: "A stack draws the button in the content; the bar does not know it exists."
+                ),
+                ChallengeAnswer(
+                    code: ".toolbar {\n    Button(\"Done\") { }\n}",
+                    isCorrect: false,
+                    note: "It compiles, but without a placement SwiftUI chooses the spot; it is not pinned trailing."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "A search field sits under the title and filters this list. Which modifier adds it?",
+            preview: {
+                AnyView(
+                    NavigationStack {
+                        List {
+                            Text("Apples")
+                            Text("Pears")
+                        }
+                        .navigationTitle("Fruit")
+                        .searchable(text: .constant("pea"))
+                    }
+                    .frame(height: 160)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".searchable(text: $query)",
+                    isCorrect: true,
+                    note: "`searchable` puts the system search field in the navigation bar and binds its text."
+                ),
+                ChallengeAnswer(
+                    code: "TextField(\"Search\", text: $query)",
+                    isCorrect: false,
+                    note: "A text field in the content scrolls away and never filters the list for you."
+                ),
+                ChallengeAnswer(
+                    code: ".refreshable { await load() }",
+                    isCorrect: false,
+                    note: "`refreshable` adds pull-to-refresh, not a search field."
+                ),
+                ChallengeAnswer(
+                    code: ".toolbar { TextField(\"Search\", text: $query) }",
+                    isCorrect: false,
+                    note: "A bare view in a toolbar is not the search field, and it gets no results behaviour."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "Pressing return in this field should add the item above it. Which modifier handles return?",
+            preview: {
+                AnyView(
+                    VStack(spacing: 10) {
+                        HStack(spacing: 6) {
+                            Text("Milk")
+                                .font(.caption)
+
+                            Image(systemName: "plus.circle.fill")
+                                .foregroundStyle(.teal)
+                        }
+
+                        TextField("Add an item", text: .constant(""))
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    .frame(width: 190)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".onSubmit { add() }",
+                    isCorrect: true,
+                    note: "`onSubmit` fires when the return key is pressed in a text field it is attached to."
+                ),
+                ChallengeAnswer(
+                    code: ".onTapGesture { add() }",
+                    isCorrect: false,
+                    note: "That fires on a tap anywhere on the field, not on return."
+                ),
+                ChallengeAnswer(
+                    code: ".onChange(of: text) { _, _ in add() }",
+                    isCorrect: false,
+                    note: "That fires on every keystroke, so it would add a row per letter."
+                ),
+                ChallengeAnswer(
+                    code: ".task { add() }",
+                    isCorrect: false,
+                    note: "`task` runs once when the view appears, whatever the keyboard does."
+                )
+            ]
+        ),
+        ChallengeQuestion(
+            prompt: "The rows below are grouped with rounded corners and indented from the edges. Which style draws that?",
+            preview: {
+                AnyView(
+                    List {
+                        Text("Pears")
+                        Text("Plums")
+                    }
+                    .listStyle(.insetGrouped)
+                    .frame(height: 120)
+                )
+            },
+            answers: [
+                ChallengeAnswer(
+                    code: ".listStyle(.insetGrouped)",
+                    isCorrect: true,
+                    note: "`.insetGrouped` pulls the rows into a rounded card with a margin at each side."
+                ),
+                ChallengeAnswer(
+                    code: ".listStyle(.plain)",
+                    isCorrect: false,
+                    note: "`.plain` runs the rows edge to edge with no grouping and square corners."
+                ),
+                ChallengeAnswer(
+                    code: ".listStyle(.sidebar)",
+                    isCorrect: false,
+                    note: "`.sidebar` is tuned for the iPad's side column, not for a card of rows."
+                ),
+                ChallengeAnswer(
+                    code: ".padding(12)\n    .background(.thinMaterial)",
+                    isCorrect: false,
+                    note: "Padding and a material wrap the list; they do not restyle the rows themselves."
                 )
             ]
         )

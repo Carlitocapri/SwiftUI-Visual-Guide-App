@@ -23,6 +23,29 @@ struct CodeLabError: Error {
 /// a handful of modifiers — into playground parts, so the reader's code can be
 /// previewed and then added to the playground.
 enum CodeLabParser {
+    /// Containers that only hold other views, so their children render in their place.
+    static let passthroughContainers: Set<String> = [
+        "Group", "ScrollView", "Section", "Form", "List",
+        "NavigationStack", "NavigationView", "ViewThatFits"
+    ]
+
+    /// Modifiers the lab accepts but has nothing to draw for.
+    static let cosmeticModifiers: Set<String> = [
+        "overlay", "mask", "fixedSize", "lineLimit", "multilineTextAlignment",
+        "textCase", "tracking", "kerning", "lineSpacing", "lineSpacingAdjustment",
+        "tint", "aspectRatio", "scaledToFit", "scaledToFill", "resizable",
+        "symbolRenderingMode", "symbolEffect", "symbolVariant", "monospaced",
+        "underline", "strikethrough", "hidden", "help", "contentShape",
+        "disabled", "allowsHitTesting", "ignoresSafeArea", "privacySensitive",
+        "redacted", "labelled", "accentColor", "brightness", "contrast",
+        "saturation", "colorInvert", "hueRotation", "grayscale", "drawingGroup",
+        "blendMode", "compositingGroup", "layoutPriority", "zIndex", "transition",
+        "textContentType", "keyboardType", "submitLabel", "textFieldStyle",
+        "buttonStyle", "labelStyle", "toggleStyle", "listStyle", "pickerStyle",
+        "scrollIndicators", "safeAreaInset", "coordinateSpace", "onTapGesture",
+        "onAppear", "allowsTightening", "minimumScaleFactor", "textSelection"
+    ]
+
     static let example = """
     VStack(spacing: 12) {
         Circle()
@@ -159,7 +182,7 @@ private struct CodeScanner {
             return repeated
         }
 
-        if name == "Group" {
+        if CodeLabParser.passthroughContainers.contains(name) {
             return children
         }
 
@@ -230,6 +253,36 @@ private struct CodeScanner {
         case "Ellipse":
             return PlaygroundPart(kind: .ellipse, size: 70)
 
+        case "LazyVStack":
+            return PlaygroundPart(
+                kind: .vStack,
+                spacing: numberValue(named("spacing", in: arguments)) ?? 12,
+                children: children
+            )
+
+        case "LazyHStack":
+            return PlaygroundPart(
+                kind: .hStack,
+                spacing: numberValue(named("spacing", in: arguments)) ?? 12,
+                children: children
+            )
+
+        case "LazyVGrid", "LazyHGrid", "Grid":
+            return PlaygroundPart(kind: .vStack, spacing: 8, children: children)
+
+        case "Label", "Button", "Toggle", "TextField", "SecureField", "Picker", "Stepper":
+            let title = stringLiteral(splitArguments(arguments).first) ?? name
+            return PlaygroundPart(kind: .text, text: title, textStyle: .body)
+
+        case "LinearGradient", "RadialGradient", "AngularGradient", "EllipticalGradient":
+            let colours = orderedTints(in: arguments)
+            return PlaygroundPart(
+                kind: .gradient,
+                tint: colours.first ?? .indigo,
+                size: 90,
+                gradientEnd: colours.count > 1 ? colours[1] : .purple
+            )
+
         case "Color":
             return PlaygroundPart(kind: .rectangle, size: 60)
 
@@ -245,8 +298,27 @@ private struct CodeScanner {
 
     private mutating func apply(_ modifier: String, arguments: String, to part: inout PlaygroundPart) {
         switch modifier {
-        case "foregroundStyle", "fill":
+        case "foregroundStyle":
             if let tint = tint(in: arguments) { part.tint = tint }
+            if let size = numberValue(named("size", in: arguments)), part.kind == .image {
+                part.size = size
+            }
+
+        case "fill":
+            if arguments.contains("Gradient") {
+                let colours = orderedTints(in: arguments)
+
+                if let first = colours.first {
+                    part.kind = .gradient
+                    part.tint = first
+
+                    if colours.count > 1 {
+                        part.gradientEnd = colours[1]
+                    }
+                }
+            } else if let tint = tint(in: arguments) {
+                part.tint = tint
+            }
 
         case "strokeBorder", "stroke":
             if let tint = tint(in: arguments) {
@@ -323,12 +395,33 @@ private struct CodeScanner {
         case "glassEffect":
             part.glass = true
 
+        case "shadow":
+            if let radius = numberValue(named("radius", in: arguments))
+                ?? numberValue(splitArguments(arguments).first) {
+                part.shadowRadius = min(max(radius, 0), 24)
+            }
+
+        case "blur":
+            if let radius = numberValue(named("radius", in: arguments))
+                ?? numberValue(splitArguments(arguments).first) {
+                part.blurRadius = min(max(radius, 0), 12)
+            }
+
+        case "clipShape":
+            if let radius = numberValue(named("cornerRadius", in: arguments)) {
+                part.cornerRadius = min(max(radius, 0), 60)
+            }
+
         case "cornerRadius":
-            break
+            if let radius = numberValue(splitArguments(arguments).first) {
+                part.cornerRadius = min(max(radius, 0), 60)
+            }
 
         default:
             if let tint = PlaygroundTint(rawValue: modifier) {
                 part.tint = tint
+            } else if CodeLabParser.cosmeticModifiers.contains(modifier) {
+                break
             } else {
                 warnings.append("Line \(line): .\(modifier)() is skipped — the code lab doesn't support it yet.")
             }
@@ -489,8 +582,18 @@ private func named(_ name: String, in raw: String) -> String? {
 
 private func numberValue(_ value: String?) -> Double? {
     guard let value else { return nil }
-    let digits = value.filter { "0123456789.-".contains($0) }
-    return Double(digits)
+
+    let trimmed = value.trimmingCharacters(in: .whitespaces)
+
+    if let number = Double(trimmed), number.isFinite {
+        return number
+    }
+
+    let numbers = trimmed
+        .components(separatedBy: CharacterSet(charactersIn: "0123456789.-").inverted)
+        .filter { !$0.isEmpty }
+
+    return numbers.first.flatMap { Double($0) }
 }
 
 private func stringLiteral(_ value: String?) -> String? {
@@ -501,8 +604,29 @@ private func stringLiteral(_ value: String?) -> String? {
 }
 
 private func tint(in raw: String) -> PlaygroundTint? {
-    let lower = raw.lowercased()
-    return PlaygroundTint.allCases.first { lower.contains($0.rawValue.lowercased()) }
+    orderedTints(in: raw).first
+}
+
+/// Every tint named in the text, in the order the code names them.
+private func orderedTints(in raw: String) -> [PlaygroundTint] {
+    let characters = Array(raw.lowercased())
+    var found: [(position: Int, tint: PlaygroundTint)] = []
+
+    for tint in PlaygroundTint.allCases {
+        let name = Array(tint.rawValue.lowercased())
+        var index = 0
+
+        while index + name.count <= characters.count {
+            if Array(characters[index..<(index + name.count)]) == name {
+                found.append((index, tint))
+                index += name.count
+            } else {
+                index += 1
+            }
+        }
+    }
+
+    return found.sorted { $0.position < $1.position }.map { $0.tint }
 }
 
 private func textStyle(in raw: String) -> PlaygroundTextStyle? {

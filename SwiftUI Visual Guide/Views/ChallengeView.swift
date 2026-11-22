@@ -64,14 +64,21 @@ struct ChallengeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                previewCard(question)
+                previewCanvas(question)
 
-                Text("Pick the snippet that matches")
-                    .font(.system(size: 26, weight: .heavy))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(question.prompt)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Choose the snippet that produces what you see above.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 2)
 
                 VStack(spacing: 12) {
                     ForEach(question.answers.indices, id: \.self) { answerIndex in
@@ -80,8 +87,28 @@ struct ChallengeView: View {
                 }
 
                 if let selection {
-                    noteCard(question.answers[selection].note)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    VStack(spacing: 8) {
+                        if question.answers[selection].isCorrect {
+                            noteCard(
+                                "Why this works",
+                                question.answers[selection].note,
+                                tint: Theme.accent
+                            )
+                        } else {
+                            noteCard(
+                                "Why not this one",
+                                question.answers[selection].note,
+                                tint: .red
+                            )
+
+                            noteCard(
+                                "The right answer",
+                                question.answers[question.correctIndex].note,
+                                tint: Theme.accent
+                            )
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
                 Button(action: advance) {
@@ -126,25 +153,16 @@ struct ChallengeView: View {
         .padding(.top, 4)
     }
 
-    private func previewCard(_ question: ChallengeQuestion) -> some View {
-        VStack(spacing: 14) {
-            ZStack {
-                CanvasBackground()
-                question.preview()
-                    .padding(16)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 190)
-            .clipShape(.rect(cornerRadius: 20))
-
-            Text(question.prompt)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+    private func previewCanvas(_ question: ChallengeQuestion) -> some View {
+        ZStack {
+            CanvasBackground()
+            question.preview()
+                .padding(16)
         }
-        .padding(12)
         .frame(maxWidth: .infinity)
+        .frame(height: 190)
+        .clipShape(.rect(cornerRadius: 20))
+        .padding(12)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
     }
 
@@ -210,20 +228,27 @@ struct ChallengeView: View {
         .accessibilityLabel("Answer \(letter(for: answerIndex))")
     }
 
-    private func noteCard(_ note: String) -> some View {
+    private func noteCard(_ title: String, _ note: String, tint: Color) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill")
                 .font(.subheadline)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(tint)
 
-            Text(LocalizedStringKey(note))
-                .font(.subheadline)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title.uppercased())
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.8)
+                    .foregroundStyle(tint)
+
+                Text(LocalizedStringKey(note))
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accent.opacity(0.08), in: .rect(cornerRadius: 14))
+        .background(tint.opacity(0.08), in: .rect(cornerRadius: 14))
     }
 
     private var nextLabel: some View {
@@ -251,7 +276,7 @@ struct ChallengeView: View {
         guard selection == nil, let question = current else { return }
         let correct = question.answers[answerIndex].isCorrect
 
-        UINotificationFeedbackGenerator().notificationOccurred(correct ? .success : .error)
+        Haptics.notify(success: correct)
 
         withAnimation(.snappy) {
             selection = answerIndex

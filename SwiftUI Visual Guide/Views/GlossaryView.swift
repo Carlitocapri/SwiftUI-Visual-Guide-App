@@ -16,9 +16,11 @@ struct GlossaryEntry: Identifiable {
 enum Glossary {
     static let catViews = "Views"
     static let catText = "Text & typography"
+    static let catInput = "Text input"
     static let catLayout = "Layout"
     static let catShapes = "Shapes & effects"
     static let catColour = "Colour & appearance"
+    static let catStyles = "Styles"
     static let catNavigation = "Lists & navigation"
     static let catInteraction = "Interaction"
     static let catState = "State & data"
@@ -30,9 +32,11 @@ enum Glossary {
     static let categories = [
         catViews,
         catText,
+        catInput,
         catLayout,
         catShapes,
         catColour,
+        catStyles,
         catNavigation,
         catInteraction,
         catState,
@@ -98,6 +102,7 @@ enum Glossary {
         e("Spacer", "Spacer()", "Eats the free space in a stack to push views apart.", catLayout),
         e(".padding", ".padding(16)", "Space inside the view's own bounds, on every side by default.", catLayout),
         e(".frame", ".frame(width: 200, height: 120)", "A fixed size — or `.frame(maxWidth: .infinity)` to fill the parent.", catLayout),
+        e(".frame(maxWidth:)", ".frame(maxWidth: .infinity)", "The growing form of `.frame`: it takes as much space as the parent offers rather than a fixed number.", catLayout),
         e(".fixedSize", ".fixedSize()", "Uses the view's ideal size and ignores the space it was offered, even if it overflows.", catLayout),
         e(".layoutPriority", ".layoutPriority(1)", "When space is short, the higher priority view keeps its size and the others compress.", catLayout),
         e(".offset", ".offset(x: 10, y: -4)", "Moves a view from where it was laid out, without changing the layout for anything else.", catLayout),
@@ -211,6 +216,7 @@ enum Glossary {
         e(".controlSize", ".controlSize(.large)", "The size of the controls inside: small, regular, large or extra large.", catSystem),
         e(".preferredColorScheme", ".preferredColorScheme(.dark)", "Asks the whole app for light or dark, ignoring the system setting.", catSystem),
         e(".statusBarHidden", ".statusBarHidden(true)", "Hides the status bar, for a full-screen canvas or game.", catSystem),
+        e(".privacySensitive", ".privacySensitive()", "Blurs the view in screen recordings and app-switcher snapshots, keeping a balance out of sight.", catSystem),
 
         // MARK: iOS 26 & newer
         e(".glassEffect", ".glassEffect(.regular, in: .capsule)", "Wraps a view in Liquid Glass, the iOS 26 material that lenses whatever sits behind it.", catModern),
@@ -236,6 +242,9 @@ enum Glossary {
         e(".presentationDetents", ".presentationDetents([.medium, .large])", "Gives a sheet two resting heights, so it opens half way and can be pulled up.", catModern),
         e(".scrollBounceBehavior", ".scrollBounceBehavior(.basedOnSize)", "Turns the bounce off when the content already fits, and keeps it when it does not.", catModern),
         e(".scrollEdgeEffectStyle", ".scrollEdgeEffectStyle(.soft, for: .top)", "Picks how the content fades under a bar at the top or bottom edge.", catModern),
+        e(".keyframeAnimator", ".keyframeAnimator(initialValue: 0) { value in } keyframes: { value in }", "The modifier form of KeyframeAnimator: describe a multi-step animation as timed key frames.", catModern),
+        e(".navigationTransition", ".navigationTransition(.zoom(sourceID: id, in: namespace))", "Gives a pushed screen its transition — the iOS 26 zoom grows it out of the view you tapped.", catModern),
+        e(".matchedTransitionSource", ".matchedTransitionSource(id: id, in: namespace)", "Tags the view a push zooms out of, so both share one shape during the transition.", catModern),
 
         // MARK: Advanced SwiftUI
         e("Layout", "struct Flow: Layout { }", "A custom container: it receives the proposed size and the subviews, and decides where each one sits.", catAdvanced),
@@ -256,7 +265,163 @@ enum Glossary {
         e("DisclosureGroup", "DisclosureGroup(\"Details\") { }", "A section you open and close in place, with a chevron and a summary row.", catAdvanced),
         e("Charts", "Chart(data) { BarMark(x: .value(\"Day\", day), y: .value(\"Count\", count)) }", "Swift Charts: declare marks and get a full, interactive chart, from the Charts framework.", catAdvanced),
         e("SwiftData", "@Model final class Item { }", "Apple's persistence layer: annotate a class and query it with `@Query` in a view.", catAdvanced),
-        e("RealityView", "RealityView { content in }", "Hosts RealityKit 3D content inside SwiftUI, updated from your own state.", catAdvanced)
+        e("RealityView", "RealityView { content in }", "Hosts RealityKit 3D content inside SwiftUI, updated from your own state.", catAdvanced),
+
+        // MARK: More views
+        e("Rectangle", "Rectangle()", "The plain shape: fill it, stroke it, or use it to cover a whole screen.", catViews),
+        e("Ellipse", "Ellipse()", "An oval that fills the space it is given — a circle when the space is square.", catViews),
+        e("UnevenRoundedRectangle", "UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 4)", "Rounds some corners more than others, for bubbles and shaped cards.", catShapes),
+        e("AsyncImage", "AsyncImage(url: url) { image in image }", "Loads a picture from a URL and shows it when it arrives, with a placeholder in between.", catViews),
+        e("Group", "Group { Text(\"One\"); Text(\"Two\") }", "Bundles views so a modifier or a slot can apply to all of them at once.", catViews),
+        e("ScrollViewReader", "ScrollViewReader { proxy in }", "Hands you a proxy so code can scroll the reader to a particular child by id.", catLayout),
+        e("PasteButton", "PasteButton(payloadType: String.self) { strings in }", "The system paste control: it handles the permission prompt for you and hands over the content.", catViews),
+
+        // MARK: Text input
+        e(".autocorrectionDisabled", ".autocorrectionDisabled()", "Turns the keyboard's autocorrect off for a field, which names, codes and symbols usually want.", catInput),
+        e(".textInputAutocapitalization", ".textInputAutocapitalization(.never)", "Decides whether the keyboard capitalises words, sentences, every character or nothing.", catInput),
+        e(".keyboardType", ".keyboardType(.emailAddress)", "Picks the keyboard layout: email, number pad, URL, phone and so on.", catInput),
+        e(".submitLabel", ".submitLabel(.done)", "The words on the keyboard's return key — search, done, next, go.", catInput),
+        e(".textContentType", ".textContentType(.emailAddress)", "Tells iOS what a field holds so it can offer autofill for emails, addresses and passwords.", catInput),
+        e(".textSelection", ".textSelection(.enabled)", "Lets people select and copy text that is only being displayed.", catInput),
+        e(".onSubmit", ".onSubmit { save() }", "Runs when the return key is pressed, so a field can act without a separate button.", catInput),
+        e(".searchSuggestions", ".searchSuggestions { Text(\"SwiftUI\") }", "Renders suggestion rows under a search field as the query is typed.", catInput),
+        e(".searchScopes", ".searchScopes($scope) { Text(\"All\").tag(Scope.all) }", "Adds scope buttons to a search bar so a query can be narrowed to one area.", catInput),
+
+        // MARK: More text & typography
+        e(".fontWidth", ".fontWidth(.expanded)", "Narrows or widens the glyphs themselves, independent of weight and size.", catText),
+        e(".baselineOffset", ".baselineOffset(6)", "Lifts or drops text from its baseline, for superscripts and playful layouts.", catText),
+        e(".allowsTightening", ".allowsTightening(true)", "Lets SwiftUI squeeze the spacing between letters a little to fit a line.", catText),
+        e(".monospaced", ".monospaced()", "Switches the current font to a monospaced cut, where every character has the same width.", catText),
+        e(".flipsForRightToLeftLayoutDirection", ".flipsForRightToLeftLayoutDirection(true)", "Mirrors a view when the layout runs right to left, so arrows and chevrons point the right way.", catText),
+        e(".lineLimit(reservesSpace:)", ".lineLimit(2, reservesSpace: true)", "Holds the height of two lines even when the text is shorter, so layouts stop jumping.", catText),
+        e(".textRenderer", ".textRenderer(MyRenderer())", "Intercepts how text is drawn, so a custom renderer can animate or distort each run.", catText),
+
+        // MARK: More layout
+        e(".frame(minIdealMax)", ".frame(minWidth: 100, idealWidth: 200, maxWidth: .infinity)", "The full frame: a floor, a preferred size and a ceiling, on either axis.", catLayout),
+        e(".padding(edges)", ".padding(.horizontal, 20)", "Pads only the edges you name, which is how most real screens space their content.", catLayout),
+        e(".contentMargins", ".contentMargins(.horizontal, 20, for: .scrollContent)", "Insets a scroll view's content inside its own bounds, instead of padding each child.", catLayout),
+        e(".safeAreaPadding", ".safeAreaPadding(.horizontal, 20)", "Pads a view away from the safe area while keeping the background edge to edge.", catLayout),
+        e(".scenePadding", ".scenePadding(.horizontal)", "Uses the window's own margin instead of a fixed number, so content lines up with the system's.", catLayout),
+        e(".containerBackground", ".containerBackground(for: .widget) { Color.indigo }", "Fills the background a container expects — a widget's rounded surface, for one — behind its content.", catLayout),
+        e(".scrollIndicators", ".scrollIndicators(.hidden)", "Shows or hides a scroll view's scroll bars, per axis if you like.", catLayout),
+        e(".scrollClipDisabled", ".scrollClipDisabled()", "Lets shadows and badges spill outside the scroll view instead of being cut off at its edge.", catLayout),
+        e(".scrollTargetLayout", ".scrollTargetLayout()", "Marks a stack or grid as the set of targets a snapping scroll view should align to.", catLayout),
+        e(".defaultScrollAnchor", ".defaultScrollAnchor(.bottom)", "Says where a scroll view starts — the top by default, the bottom for a chat.", catLayout),
+        e(".coordinateSpace", ".coordinateSpace(.named(\"scroll\"))", "Names a view's space so children can measure themselves against it.", catLayout),
+        e(".geometryGroup", ".geometryGroup()", "Lets subviews resolve their sizes together, which fixes jumpy transition layouts.", catLayout),
+        e(".containerShape", ".containerShape(.rect(cornerRadius: 20))", "Sets the shape of the container itself, which children and ripples then respect.", catLayout),
+        e(".layoutDirectionBehavior", ".layoutDirectionBehavior(.mirrors)", "Chooses whether a view mirrors, moves or stays put when the layout flips direction.", catLayout),
+
+        // MARK: More shapes & effects
+        e(".fill", "Circle().fill(.indigo)", "Paints the inside of a shape with a colour, gradient or any ShapeStyle.", catShapes),
+        e(".stroke", "Circle().stroke(.indigo, lineWidth: 3)", "Draws the outline of a shape, centred on its edge.", catShapes),
+        e(".strokeBorder", "Circle().strokeBorder(.indigo, lineWidth: 3)", "Draws the outline inside the shape's bounds, so it never grows the frame.", catShapes),
+        e(".trim", "Circle().trim(from: 0, to: 0.6)", "Draws only part of a shape's path — the technique behind progress rings.", catShapes),
+        e(".inset", "Circle().inset(by: 8)", "Shrinks a shape's path inwards, so a second shape can nest inside the first.", catShapes),
+        e(".shadow(color:radius:x:y:)", ".shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 6)", "The full shadow: colour, blur, and the direction the light seems to come from.", catShapes),
+        e(".drawingGroup", ".drawingGroup()", "Flattens a view into one rendered image, which can be much faster for many shapes.", catShapes),
+        e(".visualEffect", ".visualEffect { content, proxy in content }", "Tweaks a view's rendering with geometry it can read, without changing layout.", catShapes),
+        e(".layerEffect", ".layerEffect(shader, maxSampleOffset: .zero)", "Runs a Metal shader over the view, able to read neighbouring pixels — blurs and glass.", catShapes),
+        e(".distortionEffect", ".distortionEffect(shader, maxSampleOffset: .zero)", "Moves a view's pixels with a shader, for ripples, page curls and warps.", catShapes),
+        e(".colorEffect", ".colorEffect(shader)", "Repaints the view's colours through a shader, pixel by pixel.", catShapes),
+        e(".projectionEffect", ".projectionEffect(ProjectionTransform())", "Applies a 3D projection matrix to a view — the maths under perspective tilts.", catShapes),
+        e(".transformEffect", ".transformEffect(.identity)", "Applies a 2D affine transform, combining scale, rotation and translation in one.", catShapes),
+        e(".mask(alignment:)", ".mask(alignment: .bottom) { Gradient() }", "Like `.mask`, but you choose which part of the mask lines up with the view.", catShapes),
+        e(".blur(radius:opaque:)", ".blur(radius: 6, opaque: true)", "Blurs with a hint that the result is opaque, which lets the renderer skip extra work.", catShapes),
+        e(".symbolVariant", ".symbolVariant(.fill)", "Switches an SF Symbol to its filled, circled or slash version without changing the name.", catShapes),
+        e(".imageScale", ".imageScale(.large)", "The icon size a Label or a Button uses — small, medium or large within its text style.", catShapes),
+        e(".interpolation", "Image(\"photo\").interpolation(.high)", "Chooses how a scaled image is resampled: none for pixel art, high for smooth photos.", catShapes),
+        e(".antialiased", ".antialiased(true)", "Turns edge smoothing on or off, which pixel art usually wants off.", catShapes),
+        e(".luminanceToAlpha", ".luminanceToAlpha()", "Turns brightness into transparency, so white becomes see-through.", catColour),
+
+        // MARK: More colour
+        e(".backgroundStyle", ".backgroundStyle(.thinMaterial)", "Fills the areas a view leaves behind, such as the rows of a list, without a background view.", catColour),
+        e("LinearGradient", "LinearGradient(colors: [.indigo, .pink], startPoint: .top, endPoint: .bottom)", "A gradient that runs along a straight line between two points.", catColour),
+        e("RadialGradient", "RadialGradient(colors: [.white, .indigo], center: .center, startRadius: 0, endRadius: 140)", "A gradient that spreads out from a centre point.", catColour),
+        e("AngularGradient", "AngularGradient(colors: [.pink, .teal, .pink], center: .center)", "A gradient that sweeps around a circle, like a colour wheel.", catColour),
+
+        // MARK: Styles
+        e(".pickerStyle", ".pickerStyle(.segmented)", "Decides how a Picker draws its choice: menu, wheel, segments or inline rows.", catStyles),
+        e(".textFieldStyle", ".textFieldStyle(.roundedBorder)", "Picks how a text field draws itself: a rounded box, a plain line or a custom style.", catStyles),
+        e(".progressViewStyle", ".progressViewStyle(.circular)", "Switches a ProgressView between a bar and a spinner.", catStyles),
+        e(".toggleStyle", ".toggleStyle(.button)", "Draws a Toggle as a switch, a button or a checkbox, depending on the platform.", catStyles),
+        e(".menuStyle", ".menuStyle(.borderlessButton)", "Changes how a Menu looks while keeping its behaviour.", catStyles),
+        e(".tableStyle", ".tableStyle(.inset)", "Chooses the table's look: inset, bordered or plain, on the platforms that have tables.", catStyles),
+        e(".datePickerStyle", ".datePickerStyle(.graphical)", "Shows a date picker as a compact field, a wheel or a full calendar.", catStyles),
+        e(".gaugeStyle", ".gaugeStyle(.accessoryCircular)", "Sets a Gauge's shape: circular, linear, or one of the accessory dials.", catStyles),
+        e(".listStyle", ".listStyle(.insetGrouped)", "The way a List draws itself: plain rows, grouped cards, inset, sidebar.", catStyles),
+        e(".tabViewStyle", ".tabViewStyle(.page)", "Switches a TabView between a tab bar and a swiping set of pages.", catStyles),
+
+        // MARK: More navigation
+        e(".navigationBarBackButtonHidden", ".navigationBarBackButtonHidden(true)", "Hides the built-in back button so a screen can supply its own way back.", catNavigation),
+        e(".navigationBarTitleDisplayMode", ".navigationBarTitleDisplayMode(.inline)", "Puts the title large and leading, or small and centred in the bar.", catNavigation),
+        e("NavigationSplitView", "NavigationSplitView { Sidebar() } detail: { Detail() }", "A two- or three-column layout for bigger screens, falling back to a stack on iPhone.", catNavigation),
+        e(".tabItem", "View().tabItem { Label(\"Home\", systemImage: \"house\") }", "Names a screen inside a TabView, giving its tab a title and an icon.", catNavigation),
+        e(".listRowSeparator", ".listRowSeparator(.hidden)", "Shows or hides the divider under one row, or tints it.", catNavigation),
+        e(".listSectionSeparator", ".listSectionSeparator(.hidden)", "Shows or hides the divider around a whole section.", catNavigation),
+        e(".listRowSpacing", ".listRowSpacing(8)", "Puts a gap between the rows of an inset List.", catNavigation),
+        e(".badge", ".badge(3)", "Adds a small count or status to a row or a tab, the way Mail shows unread mail.", catNavigation),
+        e(".popover", ".popover(isPresented: $showing) { }", "Shows a floating panel anchored to the view, on iPad and Mac.", catNavigation),
+        e(".toolbarBackground", ".toolbarBackground(.visible, for: .navigationBar)", "Forces a bar's background on or off, instead of letting it fade in as you scroll.", catNavigation),
+        e(".toolbarTitleMenu", ".toolbarTitleMenu { Button(\"Rename\") { } }", "Turns the navigation title into a menu, the way Notes does with folders.", catNavigation),
+        e(".presentationBackground", ".presentationBackground(.thinMaterial)", "Gives a sheet its own background instead of the system's default surface.", catNavigation),
+        e(".presentationBackgroundInteraction", ".presentationBackgroundInteraction(.enabled(upTo: .large))", "Lets the screen behind a low sheet still take taps and scrolls instead of being dimmed out.", catNavigation),
+        e(".presentationCornerRadius", ".presentationCornerRadius(28)", "Sets how round a sheet's corners are.", catNavigation),
+        e(".interactiveDismissDisabled", ".interactiveDismissDisabled()", "Stops a sheet being swiped away, so unsaved work cannot be lost by accident.", catNavigation),
+        e(".inspector", ".inspector(isPresented: $showing) { }", "Shows a side panel on regular-width screens and a sheet elsewhere.", catNavigation),
+        e(".selectionDisabled", ".selectionDisabled()", "Keeps a row or control out of selection while still showing it.", catNavigation),
+        e(".keyboardShortcut", ".keyboardShortcut(\"s\", modifiers: .command)", "Gives a button a keyboard shortcut on hardware keyboards.", catNavigation),
+
+        // MARK: More interaction
+        e(".onHover", ".onHover { inside in }", "Runs a closure as the pointer enters and leaves, for hover effects on iPad and Mac.", catInteraction),
+        e(".hoverEffect", ".hoverEffect(.lift)", "The system's own pointer effect — highlight, lift or spotlight — without a custom animation.", catInteraction),
+        e(".focusable", ".focusable()", "Makes a view part of keyboard and remote navigation, so it can take focus.", catInteraction),
+        e(".defaultFocus", ".defaultFocus($focused, .first)", "Chooses which control takes focus when a screen appears.", catInteraction),
+        e(".highPriorityGesture", ".highPriorityGesture(TapGesture())", "Lets a gesture win over one already attached to the view inside.", catInteraction),
+        e(".exclusively(before:)", ".gesture(first.exclusively(before: second))", "Runs the first gesture if it recognises, otherwise the second — never both.", catInteraction),
+        e(".sequenced(before:)", ".gesture(longPress.sequenced(before: drag))", "Requires the first gesture to finish before the second begins, such as press then drag.", catInteraction),
+        e(".draggable", "Text(\"Card\").draggable(\"Card\")", "Makes a view draggable to another app or another place in your own.", catInteraction),
+        e(".dropDestination", ".dropDestination(for: String.self) { items, _ in true }", "Accepts a drag of that type, giving you the dropped items and their location.", catInteraction),
+        e(".onGeometryChange", ".onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }", "Reports a view's size or frame without a GeometryReader wrappering the layout.", catInteraction),
+        e(".onScrollPhaseChange", ".onScrollPhaseChange { old, new in }", "Tells you when a scroll starts, idles, decelerates or bounces.", catLayout),
+        e(".help", ".help(\"Adds it to the list\")", "The tooltip shown on hover and read by VoiceOver when nothing else explains a control.", catSystem),
+        e(".pointerStyle", ".pointerStyle(.link)", "Chooses the pointer shape over a view on iPad and Mac.", catInteraction),
+
+        // MARK: More state & data
+        e("@AppStorage", "@AppStorage(\"mode\") private var mode = \"light\"", "A value kept in UserDefaults that redraws the view when it changes.", catState),
+        e("@SceneStorage", "@SceneStorage(\"tab\") private var tab = 0", "Per-scene state iOS restores for you, so each window can remember its own place.", catState),
+        e("@Bindable", "@Bindable var model: Model", "Turns an @Observable object's properties into bindings without a custom binding each time.", catState),
+        e(".onReceive", ".onReceive(timer) { date in }", "Runs a closure whenever a publisher emits, such as a timer or a notification.", catState),
+        e(".onDisappear", ".onDisappear { }", "Runs as the view leaves the screen — where cleanup and saving belong.", catState),
+        e(".task(id:)", ".task(id: query) { await search() }", "Restarts the async work whenever the id changes, cancelling the run it replaces.", catState),
+        e(".environmentObject", ".environmentObject(store)", "Places an observable object in the environment, where any descendant can read it.", catState),
+
+        // MARK: More animation
+        e(".transition(.asymmetric)", ".transition(.asymmetric(insertion: .move(edge: .top), removal: .opacity))", "Different transitions going in and coming out, so a card can drop in and fade away.", catAnimation),
+        e(".spring(duration:bounce:)", ".spring(duration: 0.6, bounce: 0.45)", "Builds a spring from a duration and how much it bounces — the modern, readable pair.", catAnimation),
+
+        // MARK: More accessibility
+        e(".accessibilityElement", ".accessibilityElement(children: .combine)", "Groups a container's children into one element, or hides them from VoiceOver.", catSystem),
+        e(".accessibilityAddTraits", ".accessibilityAddTraits(.isButton)", "Tells VoiceOver the view behaves like a button, a header, a selected row or a link.", catSystem),
+        e(".accessibilityIdentifier", ".accessibilityIdentifier(\"saveButton\")", "A stable name for tests to find the view by, separate from what VoiceOver reads.", catSystem),
+        e(".accessibilityAction", ".accessibilityAction(named: \"Delete\") { delete() }", "Adds a custom action to the rotor, so VoiceOver can offer it as something to do.", catSystem),
+        e(".accessibilityHeading", ".accessibilityHeading(.h2)", "Marks a view as a heading so VoiceOver can jump between sections.", catSystem),
+        e(".accessibilitySortPriority", ".accessibilitySortPriority(2)", "Decides the reading order of elements that overlap or share a place.", catSystem),
+        e(".accessibilityRepresentation", ".accessibilityRepresentation { Slider(value: $level) }", "Substitutes a different view for VoiceOver, so a drawn control can behave like a real one.", catSystem),
+        e(".accessibilityChildren", ".accessibilityChildren { }", "Gives VoiceOver a set of children the view does not really have.", catSystem),
+        e(".speechAdjustedPitch", ".speechAdjustedPitch(0.2)", "Raises or lowers how VoiceOver reads the text, up to an octave either way.", catSystem),
+        e(".speechAlwaysIncludesPunctuation", ".speechAlwaysIncludesPunctuation()", "Makes VoiceOver read punctuation aloud for this text.", catSystem),
+        e(".speechSpellsOutCharacters", ".speechSpellsOutCharacters()", "Has VoiceOver spell the text out letter by letter, for codes and initialisms.", catSystem),
+
+        // MARK: More iOS 26
+        e(".glassEffectID", ".glassEffectID(\"play\", in: namespace)", "Names a glass view so the container can morph it into another one as it moves.", catModern),
+        e(".glassEffectTransition", ".glassEffectTransition(.materialize)", "Chooses how a glass view appears and disappears — materialising, matching geometry or fading.", catModern),
+        e(".searchToolbarBehavior", ".searchToolbarBehavior(.minimize)", "Lets the search field shrink into the toolbar as the reader scrolls.", catModern),
+        e(".toolbarVisibility", ".toolbarVisibility(.hidden, for: .navigationBar)", "Shows or hides a whole bar, rather than one item inside it.", catModern),
+        e(".writingToolsBehavior", ".writingToolsBehavior(.complete)", "Chooses how Apple Intelligence's Writing Tools appear over a text view.", catModern),
+        e(".backgroundExtensionEffect", ".backgroundExtensionEffect()", "Extends a view's background under the bars around it, so an image runs edge to edge.", catModern),
+        e(".symbolEffect(.drawOn)", ".symbolEffect(.drawOn, value: shown)", "Draws an SF Symbol on as if it were being sketched, or erases it away.", catModern),
+        e(".tabViewBottomAccessory", ".tabViewBottomAccessory { PlayerBar() }", "Pins a small accessory above the tab bar, the way Music shows what is playing.", catModern)
     ]
 }
 
@@ -271,6 +436,7 @@ struct GlossaryView: View {
     @State private var query = ""
     @State private var expandedID: UUID?
     @State private var showsFavourites = false
+    @State private var showsRecents = false
 
     private var filtered: [GlossaryEntry] {
         var entries = Glossary.entries
@@ -279,17 +445,29 @@ struct GlossaryView: View {
             entries = entries.filter { progress.isStarred($0.name) }
         }
 
+        if showsRecents {
+            entries = entries
+                .filter { progress.openedDates[$0.name] != nil }
+                .sorted {
+                    let left = progress.openedDates[$0.name] ?? .distantPast
+                    let right = progress.openedDates[$1.name] ?? .distantPast
+                    return left > right
+                }
+        }
+
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return entries }
         return entries.filter { entry in
-            entry.name.localizedCaseInsensitiveContains(trimmed)
-                || entry.signature.localizedCaseInsensitiveContains(trimmed)
-                || entry.note.localizedCaseInsensitiveContains(trimmed)
+            SearchTerms.matches(trimmed, in: [entry.name, entry.signature, entry.note])
         }
     }
 
     private var grouped: [GlossaryGroup] {
-        Glossary.categories.compactMap { category in
+        if showsRecents {
+            return filtered.isEmpty ? [] : [GlossaryGroup(id: "Recent", entries: filtered)]
+        }
+
+        return Glossary.categories.compactMap { category in
             let items = filtered.filter { $0.category == category }
             return items.isEmpty ? nil : GlossaryGroup(id: category, entries: items)
         }
@@ -357,6 +535,15 @@ struct GlossaryView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
+                        CompareEntriesView()
+                    } label: {
+                        Image(systemName: "rectangle.split.2x1")
+                    }
+                    .accessibilityLabel("Compare two entries")
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
                         FlashCardsView()
                     } label: {
                         Image(systemName: "rectangle.stack")
@@ -369,7 +556,13 @@ struct GlossaryView: View {
             }
             .overlay {
                 if grouped.isEmpty {
-                    if showsFavourites {
+                    if showsRecents {
+                        ContentUnavailableView(
+                            "Nothing viewed yet",
+                            systemImage: "clock",
+                            description: Text("Open a few entries and they line up here, newest first.")
+                        )
+                    } else if showsFavourites {
                         ContentUnavailableView(
                             "No favourites yet",
                             systemImage: "star",
@@ -389,8 +582,11 @@ struct GlossaryView: View {
 
     private var filterBar: some View {
         HStack(spacing: 8) {
-            filterChip(title: "All", isOn: !showsFavourites) {
-                withAnimation(.snappy) { showsFavourites = false }
+            filterChip(title: "All", isOn: !showsFavourites && !showsRecents) {
+                withAnimation(.snappy) {
+                    showsFavourites = false
+                    showsRecents = false
+                }
             }
 
             filterChip(
@@ -398,7 +594,21 @@ struct GlossaryView: View {
                 count: Glossary.entries.filter { progress.isStarred($0.name) }.count,
                 isOn: showsFavourites
             ) {
-                withAnimation(.snappy) { showsFavourites = true }
+                withAnimation(.snappy) {
+                    showsFavourites = true
+                    showsRecents = false
+                }
+            }
+
+            filterChip(
+                title: "Recent",
+                count: progress.openedDates.count,
+                isOn: showsRecents
+            ) {
+                withAnimation(.snappy) {
+                    showsRecents = true
+                    showsFavourites = false
+                }
             }
 
             Spacer(minLength: 0)
@@ -474,6 +684,12 @@ struct GlossaryView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if showsRecents, let date = progress.openedDates[entry.name] {
+                Text(date, format: .relative(presentation: .named))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
         }
         .contentShape(Rectangle())
     }
@@ -507,9 +723,7 @@ struct GlossaryInlineCard: View {
                     ParameterControls(values: $values, params: demo.params)
                 }
             } else {
-                Text("No live example for this entry yet.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                GlossarySignatureCard(entry: entry)
             }
 
             Text(LocalizedStringKey(entry.note))

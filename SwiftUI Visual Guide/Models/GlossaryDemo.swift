@@ -7,8 +7,18 @@ import SwiftUI
 
 /// One rendered setting of a demonstration, shown in the "All effects" grid.
 struct GlossaryVariant: Identifiable {
-    var id: String { label }
+    let id: String
     let label: String
+
+    /// The values this tile was rendered from.
+    let values: DemoValues
+
+    /// Puts this tile's setting onto the live values, leaving everything else alone.
+    let apply: (inout DemoValues) -> Void
+
+    /// The code behind this setting, when the entry knows how to write it.
+    let code: String?
+
     let view: AnyView
 }
 
@@ -27,6 +37,10 @@ struct GlossaryDemo {
     let view: (DemoValues) -> AnyView
     var lessonID: String? = nil
 
+    /// The code for the current values, when the entry has one. It is generated
+    /// from the same values the preview renders.
+    var code: ((DemoValues) -> String)? = nil
+
     /// Every setting this demonstration can take, rendered side by side.
     var variantGroups: [GlossaryVariantGroup] {
         var groups: [GlossaryVariantGroup] = []
@@ -43,7 +57,12 @@ struct GlossaryDemo {
                         variants: values.map { value in
                             var values = initial
                             values[keyPath: key] = value
-                            return GlossaryVariant(label: Fmt.num(value), view: view(values))
+                            return variant(
+                                group: label,
+                                label: Fmt.num(value),
+                                values: values,
+                                apply: { $0[keyPath: key] = value }
+                            )
                         }
                     )
                 )
@@ -57,7 +76,12 @@ struct GlossaryDemo {
                         variants: options.indices.map { index in
                             var values = initial
                             values[keyPath: key] = index
-                            return GlossaryVariant(label: options[index], view: view(values))
+                            return variant(
+                                group: label,
+                                label: options[index],
+                                values: values,
+                                apply: { $0[keyPath: key] = index }
+                            )
                         }
                     )
                 )
@@ -69,7 +93,12 @@ struct GlossaryDemo {
                         variants: [false, true].map { isOn in
                             var values = initial
                             values[keyPath: key] = isOn
-                            return GlossaryVariant(label: isOn ? "On" : "Off", view: view(values))
+                            return variant(
+                                group: label,
+                                label: isOn ? "On" : "Off",
+                                values: values,
+                                apply: { $0[keyPath: key] = isOn }
+                            )
                         }
                     )
                 )
@@ -89,7 +118,12 @@ struct GlossaryDemo {
                         variants: candidates.map { value in
                             var values = initial
                             values[keyPath: key] = value
-                            return GlossaryVariant(label: "\(value)", view: view(values))
+                            return variant(
+                                group: label,
+                                label: "\(value)",
+                                values: values,
+                                apply: { $0[keyPath: key] = value }
+                            )
                         }
                     )
                 )
@@ -100,6 +134,22 @@ struct GlossaryDemo {
         }
 
         return groups
+    }
+
+    private func variant(
+        group: String,
+        label: String,
+        values: DemoValues,
+        apply: @escaping (inout DemoValues) -> Void
+    ) -> GlossaryVariant {
+        GlossaryVariant(
+            id: "\(group)-\(label)",
+            label: label,
+            values: values,
+            apply: apply,
+            code: code?(values),
+            view: view(values)
+        )
     }
 
     /// Five evenly spaced, step-aligned values across a slider's range.

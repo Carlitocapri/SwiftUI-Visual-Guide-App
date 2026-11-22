@@ -63,8 +63,7 @@ struct HudSurface: ViewModifier {
                 RoundedRectangle(cornerRadius: radius)
                     .strokeBorder(Theme.hairline(scheme), lineWidth: 1)
             }
-            .shadow(color: .black.opacity(scheme == .dark ? 0.45 : 0.10), radius: 18, y: 10)
-            .shadow(color: Theme.accent.opacity(scheme == .dark ? 0.30 : 0.10), radius: 4, y: 2)
+            .shadow(color: .black.opacity(scheme == .dark ? 0.38 : 0.09), radius: 14, y: 8)
     }
 }
 

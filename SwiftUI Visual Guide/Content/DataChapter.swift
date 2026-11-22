@@ -15,8 +15,178 @@ enum DataChapter {
         lessons: [
             stateLesson,
             bindingLesson,
-            forEachLesson
+            forEachLesson,
+            asyncLesson,
+            observableLesson,
+            storageLesson
         ]
+    )
+
+    // MARK: - Async work
+
+    struct AsyncDemo: View {
+        @State private var loading = true
+        @State private var value: Int?
+
+        var body: some View {
+            VStack(spacing: 10) {
+                if loading {
+                    ProgressView("Loading…")
+                } else if let value {
+                    Text("Loaded \(value)")
+                        .font(.headline)
+                }
+
+                Button("Load again") {
+                    Task { await load() }
+                }
+                .buttonStyle(.bordered)
+                .tint(Theme.accent)
+            }
+            .task {
+                await load()
+            }
+        }
+
+        private func load() async {
+            loading = true
+            try? await Task.sleep(for: .seconds(0.8))
+            value = Int.random(in: 1...99)
+            loading = false
+        }
+    }
+
+    static let asyncLesson = Lesson(
+        id: "data.async",
+        title: "Async work",
+        subtitle: "Load something, show that it is loading, then show the result.",
+        bullets: [
+            "`.task` runs async work when the view appears and cancels it when the view goes away.",
+            "Use a loading `Bool` and an optional result: every async screen has three states — loading, loaded, failed.",
+            "`.task(id:)` restarts the work when a value changes, which suits a search field."
+        ],
+        tip: "Never block the main thread with a long loop. `await` an async call and let the view stay responsive.",
+        code: { _ in
+            """
+            @State private var loading = true
+            @State private var value: Int?
+
+            Text(loading ? "Loading…" : "\\(value ?? 0)")
+                .task {
+                    value = await load()
+                    loading = false
+                }
+            """
+        },
+        demo: { _ in
+            AnyView(AsyncDemo())
+        }
+    )
+
+    // MARK: - Observable models
+
+    @Observable
+    final class CounterModel {
+        var count = 0
+        var step = 1
+
+        func add() {
+            count += step
+        }
+    }
+
+    struct ObservableDemo: View {
+        @State private var model = CounterModel()
+
+        var body: some View {
+            VStack(spacing: 10) {
+                Text("\(model.count)")
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.accent)
+                    .contentTransition(.numericText())
+
+                Stepper("Step \(model.step)", value: $model.step, in: 1...5)
+                    .frame(width: 200)
+
+                Button("Add") { model.add() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+            }
+        }
+    }
+
+    static let observableLesson = Lesson(
+        id: "data.observable",
+        title: "@Observable models",
+        subtitle: "Put the logic in a class, and let the view read it.",
+        bullets: [
+            "`@Observable` marks a class so any view that reads a property redraws when it changes.",
+            "The view owns it with `@State`; a child that needs to edit it takes a `@Bindable` copy.",
+            "All the rules — clamping, saving, formatting — live in the model instead of the view."
+        ],
+        tip: "`@Observable` replaces `ObservableObject` and `@Published` in iOS 17 and later, with less code.",
+        code: { _ in
+            """
+            @Observable
+            final class CounterModel {
+                var count = 0
+                func add() { count += 1 }
+            }
+
+            @State private var model = CounterModel()
+            Text("\\(model.count)")
+            Button("Add") { model.add() }
+            """
+        },
+        demo: { _ in
+            AnyView(ObservableDemo())
+        }
+    )
+
+    // MARK: - Storage
+
+    struct StorageDemo: View {
+        @AppStorage("lesson.storage.count") private var count = 0
+
+        var body: some View {
+            VStack(spacing: 10) {
+                Text("\(count)")
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.accent)
+                    .contentTransition(.numericText())
+
+                Button("Save another") { count += 1 }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+
+                Text("Kept between launches")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    static let storageLesson = Lesson(
+        id: "data.storage",
+        title: "Keeping values",
+        subtitle: "Small settings survive a relaunch with one property wrapper.",
+        bullets: [
+            "`@AppStorage(\"key\")` reads and writes `UserDefaults` and redraws the view when the value changes.",
+            "It suits settings and small counters — a theme, a goal, a last-used tab.",
+            "Larger data — a list of notes — belongs in SwiftData or a file, not in `UserDefaults`."
+        ],
+        tip: "Keys are strings shared across the app: pick one style, such as `feature.setting`, and stay with it.",
+        code: { _ in
+            """
+            @AppStorage("count") private var count = 0
+
+            Text("\\(count)")
+            Button("Add") { count += 1 }
+            """
+        },
+        demo: { _ in
+            AnyView(StorageDemo())
+        }
     )
 
     // MARK: - State

@@ -23,20 +23,43 @@ struct MixedPracticeView: View {
     /// The chapters to draw from, or nil for a run across every chapter.
     private let chapterIDs: [String]?
 
+    /// Whether this is the three-minute speed round.
+    private let speed: Bool
+
+    /// Whether this run re-answers questions a previous run got wrong.
+    private let isReplay: Bool
+
     @State private var questions: [MixedQuestion]
     @State private var index = 0
     @State private var selection: Int?
     @State private var correctCount = 0
+    @State private var answered = 0
+    @State private var remaining = 180
     @State private var chapterScores: [String: ChapterScore] = [:]
     @State private var mistakes: [PracticeMistake] = []
     @State private var showingResult = false
 
-    init(chapterIDs: [String]? = nil) {
+    init(chapterIDs: [String]? = nil, speed: Bool = false) {
         self.chapterIDs = chapterIDs
-        _questions = State(initialValue: MixedPracticeView.questions(for: chapterIDs))
+        self.speed = speed
+        self.isReplay = false
+        _questions = State(
+            initialValue: MixedPracticeView.questions(for: chapterIDs, speed: speed)
+        )
     }
 
-    private static func questions(for chapterIDs: [String]?) -> [MixedQuestion] {
+    /// A short retry built only from the questions a run got wrong, in the order
+    /// they came up, so a mistake review turns into a targeted second attempt.
+    init(replay questions: [MixedQuestion]) {
+        self.chapterIDs = nil
+        self.speed = false
+        self.isReplay = true
+        _questions = State(initialValue: questions)
+    }
+
+    private static func questions(for chapterIDs: [String]?, speed: Bool) -> [MixedQuestion] {
+        if speed { return MixedRun.speedPool() }
+
         guard let chapterIDs, !chapterIDs.isEmpty else { return MixedRun.make() }
         return MixedRun.drill(chapterIDs: chapterIDs)
     }
@@ -66,8 +89,29 @@ struct MixedPracticeView: View {
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle(isDrill ? "Drill" : "Practice run")
+        .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: showingResult) {
+            guard speed, !showingResult else { return }
+
+            while remaining > 0, !showingResult {
+                try? await Task.sleep(for: .seconds(1))
+
+                guard !Task.isCancelled else { return }
+
+                remaining -= 1
+            }
+
+            if remaining <= 0, !showingResult {
+                finishSpeedRound()
+            }
+        }
+    }
+
+    private var navigationTitle: String {
+        if speed { return "Speed round" }
+        if isReplay { return "Retry" }
+        return isDrill ? "Drill" : "Practice run"
     }
 
     // MARK: - Quiz
@@ -76,14 +120,21 @@ struct MixedPracticeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                previewCard(item)
+                previewCanvas(item)
 
-                Text("Pick the snippet that matches")
-                    .font(.system(size: 26, weight: .heavy))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(item.question.prompt)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Choose the snippet that produces what you see above.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 2)
 
                 VStack(spacing: 12) {
                     ForEach(item.question.answers.indices, id: \.self) { answerIndex in
@@ -92,8 +143,20 @@ struct MixedPracticeView: View {
                 }
 
                 if let selection {
-                    noteCard(item.question.answers[selection].note)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    VStack(spacing: 8) {
+                        if item.question.answers[selection].isCorrect {
+                            noteCard("Why this works", item.question.answers[selection].note, tint: Theme.accent)
+                        } else {
+                            noteCard("Why not this one", item.question.answers[selection].note, tint: .red)
+
+                            noteCard(
+                                "The right answer",
+                                item.question.answers[item.question.correctIndex].note,
+                                tint: Theme.accent
+                            )
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
                 Button(action: advance) {
@@ -114,11 +177,24 @@ struct MixedPracticeView: View {
     private var header: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("Question \(index + 1) of \(questions.count)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if speed {
+                    HStack(spacing: 8) {
+                        countdownRing
 
-                Spacer()
+                        Text(timeText)
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(remaining <= 30 ? Color.red : Color.primary)
+                            .contentTransition(.numericText())
+                    }
+
+                    Spacer()
+                } else {
+                    Text("Question \(index + 1) of \(questions.count)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+                }
 
                 Text("\(correctCount) correct")
                     .font(.caption.weight(.semibold))
@@ -129,37 +205,52 @@ struct MixedPracticeView: View {
                     .contentTransition(.numericText())
             }
 
-            HStack(spacing: 6) {
-                ForEach(questions.indices, id: \.self) { slot in
-                    Capsule()
-                        .fill(slot <= index ? Theme.accent : Color.primary.opacity(0.08))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 5)
+            if !speed {
+                HStack(spacing: 6) {
+                    ForEach(questions.indices, id: \.self) { slot in
+                        Capsule()
+                            .fill(slot <= index ? Theme.accent : Color.primary.opacity(0.08))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 5)
+                    }
                 }
             }
         }
         .padding(.top, 4)
     }
 
-    private func previewCard(_ item: MixedQuestion) -> some View {
-        VStack(spacing: 14) {
-            ZStack {
-                CanvasBackground()
-                item.question.preview()
-                    .padding(16)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 190)
-            .clipShape(.rect(cornerRadius: 20))
+    private var countdownRing: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.orange.opacity(0.2), lineWidth: 4)
 
-            Text(item.question.prompt)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            Circle()
+                .trim(from: 0, to: min(max(Double(remaining) / 180, 0), 1))
+                .stroke(
+                    remaining <= 30 ? Color.red : Color.orange,
+                    style: StrokeStyle(lineWidth: 4, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
         }
-        .padding(12)
+        .frame(width: 26, height: 26)
+    }
+
+    private var timeText: String {
+        let minutes = remaining / 60
+        let seconds = remaining % 60
+        return String(format: "%d:%02d", minutes, seconds)
+    }
+
+    private func previewCanvas(_ item: MixedQuestion) -> some View {
+        ZStack {
+            CanvasBackground()
+            item.question.preview()
+                .padding(16)
+        }
         .frame(maxWidth: .infinity)
+        .frame(height: 190)
+        .clipShape(.rect(cornerRadius: 20))
+        .padding(12)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
     }
 
@@ -225,20 +316,27 @@ struct MixedPracticeView: View {
         .accessibilityLabel("Answer \(letter(for: answerIndex))")
     }
 
-    private func noteCard(_ note: String) -> some View {
+    private func noteCard(_ title: String, _ note: String, tint: Color) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill")
                 .font(.subheadline)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(tint)
 
-            Text(LocalizedStringKey(note))
-                .font(.subheadline)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title.uppercased())
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.8)
+                    .foregroundStyle(tint)
+
+                Text(LocalizedStringKey(note))
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accent.opacity(0.08), in: .rect(cornerRadius: 14))
+        .background(tint.opacity(0.08), in: .rect(cornerRadius: 14))
     }
 
     private var nextLabel: some View {
@@ -266,7 +364,7 @@ struct MixedPracticeView: View {
         guard selection == nil, let item = current else { return }
         let answer = item.question.answers[answerIndex]
 
-        UINotificationFeedbackGenerator().notificationOccurred(answer.isCorrect ? .success : .error)
+        Haptics.notify(success: answer.isCorrect)
 
         var score = chapterScores[item.chapter.id] ?? ChapterScore()
         score.total += 1
@@ -281,15 +379,39 @@ struct MixedPracticeView: View {
 
         withAnimation(.snappy) {
             selection = answerIndex
+            answered += 1
             chapterScores[item.chapter.id] = score
+        }
+
+        if speed {
+            Task {
+                try? await Task.sleep(for: .seconds(0.7))
+
+                guard selection == answerIndex else { return }
+                advance()
+            }
         }
     }
 
     private func advance() {
         guard !showingResult else { return }
 
+        if speed {
+            if isLastQuestion {
+                finishSpeedRound()
+            } else {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    index += 1
+                    selection = nil
+                }
+            }
+            return
+        }
+
         if isLastQuestion {
-            if isDrill {
+            if isReplay {
+                progress.recordReplayRun(score: correctCount, outOf: questions.count)
+            } else if isDrill {
                 progress.recordDrillRun(score: correctCount, outOf: questions.count)
             } else {
                 progress.recordMixedRun(score: correctCount, outOf: questions.count)
@@ -303,12 +425,24 @@ struct MixedPracticeView: View {
         }
     }
 
+    private func finishSpeedRound() {
+        guard !showingResult else { return }
+
+        progress.recordSpeedRun(score: correctCount, outOf: max(answered, 1))
+
+        withAnimation(.snappy) { showingResult = true }
+    }
+
     private func restart() {
         withAnimation(.snappy) {
-            questions = MixedPracticeView.questions(for: chapterIDs)
+            questions = isReplay
+                ? questions.shuffled()
+                : MixedPracticeView.questions(for: chapterIDs, speed: speed)
             index = 0
             selection = nil
             correctCount = 0
+            answered = 0
+            remaining = 180
             chapterScores = [:]
             mistakes = []
             showingResult = false
@@ -316,6 +450,22 @@ struct MixedPracticeView: View {
     }
 
     // MARK: - Results
+
+    private var resultEyebrow: String {
+        if speed { return "SPEED ROUND OVER" }
+        if isReplay { return "RETRY COMPLETE" }
+        return isDrill ? "DRILL COMPLETE" : "RUN COMPLETE"
+    }
+
+    private var resultHeadline: String {
+        if speed {
+            return "\(correctCount) correct of \(answered) answered"
+        }
+        if isReplay {
+            return "\(correctCount) of \(questions.count) now right"
+        }
+        return "\(correctCount) of \(questions.count) correct"
+    }
 
     private var weakest: [(chapter: Chapter, score: ChapterScore)] {
         let list: [(chapter: Chapter, score: ChapterScore)] = chapterScores.compactMap { key, score in
@@ -343,19 +493,25 @@ struct MixedPracticeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(isDrill ? "DRILL COMPLETE" : "RUN COMPLETE")
+                    Text(resultEyebrow)
                         .font(.caption.weight(.bold))
                         .tracking(1.2)
                         .foregroundStyle(Theme.accent)
 
-                    Text("\(correctCount) of \(questions.count) correct")
+                    Text(resultHeadline)
                         .font(.system(size: 30, weight: .heavy))
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 8)
 
-                if isDrill {
+                if speed {
+                    if progress.bestSpeedTotal > 0 {
+                        Text("Best speed round: \(progress.bestSpeedScore) of \(progress.bestSpeedTotal)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                } else if isDrill {
                     if progress.bestDrillTotal > 0 {
                         Text("Best drill: \(progress.bestDrillScore) of \(progress.bestDrillTotal)")
                             .font(.subheadline)
@@ -405,7 +561,7 @@ struct MixedPracticeView: View {
                     .buttonStyle(.plain)
                 }
 
-                if !isDrill, !weakestChapterIDs.isEmpty {
+                if !speed, !isDrill, !weakestChapterIDs.isEmpty {
                     NavigationLink {
                         MixedPracticeView(chapterIDs: weakestChapterIDs)
                     } label: {

@@ -32,6 +32,7 @@ struct ModifierDetailView: View {
                 }
 
                 codeSection
+                deeperSection
             }
             .padding(20)
             .padding(.bottom, 24)
@@ -99,6 +100,101 @@ struct ModifierDetailView: View {
                     .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
             }
         }
+    }
+
+    // MARK: - Deeper
+
+    private var glossaryEntry: GlossaryEntry? {
+        Glossary.entries.first { $0.name == entry.name }
+    }
+
+    private var lesson: Lesson? {
+        guard let name = glossaryEntry?.name,
+              let lessonID = GlossaryLibrary.demo(for: name)?.lessonID else {
+            return nil
+        }
+
+        return Curriculum.allLessons.first { $0.id == lessonID }
+    }
+
+    private var deeperSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Go deeper", systemImage: "arrow.triangle.branch")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            if let glossaryEntry {
+                linkRow(
+                    "text.book.closed",
+                    "Open in the cheat sheet",
+                    glossaryEntry.name,
+                    destination: AnyView(GlossaryDetailView(entry: glossaryEntry))
+                )
+            }
+
+            if let lesson {
+                linkRow(
+                    "book.pages",
+                    "Read the lesson",
+                    lesson.title,
+                    destination: AnyView(LessonView(lesson: lesson))
+                )
+            }
+
+            HStack(spacing: 10) {
+                OpenInPlaygroundButton(code: entry.code)
+
+                Text("Try the modifier yourself.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 2)
+        }
+        .padding(.top, 4)
+    }
+
+    private func linkRow(
+        _ symbol: String,
+        _ title: String,
+        _ detail: String,
+        destination: AnyView
+    ) -> some View {
+        NavigationLink {
+            destination
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 17))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    Text(detail)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(12)
+            .background(
+                Color(uiColor: .secondarySystemGroupedBackground),
+                in: .rect(cornerRadius: 16)
+            )
+        }
+        .buttonStyle(.plain)
     }
 }
 

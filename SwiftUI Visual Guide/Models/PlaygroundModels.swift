@@ -20,6 +20,8 @@ enum PlaygroundPartKind: String, Codable, CaseIterable, Identifiable {
     case image
     case spacer
     case drawing
+    case gradient
+    case photo
 
     var id: String { rawValue }
 
@@ -45,6 +47,8 @@ enum PlaygroundPartKind: String, Codable, CaseIterable, Identifiable {
         case .image: return "Image"
         case .spacer: return "Spacer"
         case .drawing: return "Drawing"
+        case .gradient: return "Gradient"
+        case .photo: return "Photo"
         }
     }
 
@@ -196,6 +200,10 @@ enum PlaygroundTint: String, Codable, CaseIterable, Identifiable {
     case orange
     case purple
     case blue
+    case red
+    case green
+    case yellow
+    case mint
 
     var id: String { rawValue }
 
@@ -207,6 +215,10 @@ enum PlaygroundTint: String, Codable, CaseIterable, Identifiable {
         case .orange: return .orange
         case .purple: return .purple
         case .blue: return .blue
+        case .red: return .red
+        case .green: return .green
+        case .yellow: return .yellow
+        case .mint: return .mint
         }
     }
 
@@ -333,8 +345,40 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
     /// When set, the shape is drawn as an outline in this tint instead of filled.
     var strokeTint: PlaygroundTint? = nil
     var strokeWidth: Double = 2
+    /// A gradient part fades from its tint to this second colour.
+    var gradientEnd: PlaygroundTint = .purple
+    /// The direction a gradient runs in, in degrees.
+    var gradientAngle: Double = 45
+    /// The softness of the drop shadow under a part; 0 turns it off.
+    var shadowRadius: Double = 0
+    /// How much a part is blurred; 0 keeps it sharp.
+    var blurRadius: Double = 0
 
     var isStack: Bool { kind.isStack }
+
+    /// Where a gradient starts, worked out from its angle.
+    var gradientStart: UnitPoint {
+        UnitPoint(x: 0.5 - 0.5 * Foundation.cos(radians), y: 0.5 - 0.5 * Foundation.sin(radians))
+    }
+
+    /// Where a gradient ends, opposite its start.
+    var gradientEndPoint: UnitPoint {
+        UnitPoint(x: 0.5 + 0.5 * Foundation.cos(radians), y: 0.5 + 0.5 * Foundation.sin(radians))
+    }
+
+    private var radians: Double {
+        gradientAngle * .pi / 180
+    }
+
+    /// The start of a gradient, written as code.
+    var gradientStartCode: String {
+        "UnitPoint(x: \(Fmt.num(gradientStart.x)), y: \(Fmt.num(gradientStart.y)))"
+    }
+
+    /// The end of a gradient, written as code.
+    var gradientEndCode: String {
+        "UnitPoint(x: \(Fmt.num(gradientEndPoint.x)), y: \(Fmt.num(gradientEndPoint.y)))"
+    }
 
     /// The font a text part draws with.
     var textFont: Font {
@@ -358,6 +402,7 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         switch kind {
         case .text: return "Text “\(text)”"
         case .image: return "Image “\(symbol)”"
+        case .photo: return "Photo “\(symbol)”"
         default: return kind.title
         }
     }
@@ -367,6 +412,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         switch kind {
         case .capsule, .ellipse:
             return CGSize(width: size, height: size * 0.62)
+        case .photo:
+            return CGSize(width: size * 1.35, height: size)
         default:
             return CGSize(width: size, height: size)
         }
@@ -403,7 +450,11 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         glass: Bool = false,
         cornerRadius: Double = 18,
         strokeTint: PlaygroundTint? = nil,
-        strokeWidth: Double = 2
+        strokeWidth: Double = 2,
+        gradientEnd: PlaygroundTint = .purple,
+        gradientAngle: Double = 45,
+        shadowRadius: Double = 0,
+        blurRadius: Double = 0
     ) {
         self.kind = kind
         self.text = text
@@ -431,6 +482,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         self.cornerRadius = cornerRadius
         self.strokeTint = strokeTint
         self.strokeWidth = strokeWidth
+        self.gradientEnd = gradientEnd
+        self.gradientAngle = gradientAngle
+        self.shadowRadius = shadowRadius
+        self.blurRadius = blurRadius
     }
 
     /// A deep copy with new identities, used when code repeats a view.
@@ -450,6 +505,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         case offsetX, offsetY
         case glass
         case cornerRadius, strokeTint, strokeWidth
+        case gradientEnd, gradientAngle
+        case shadowRadius, blurRadius
     }
 
     /// Tolerant decoding so documents saved before parts could be styled still load.
@@ -482,6 +539,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         cornerRadius = try container.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 18
         strokeTint = try container.decodeIfPresent(PlaygroundTint.self, forKey: .strokeTint)
         strokeWidth = try container.decodeIfPresent(Double.self, forKey: .strokeWidth) ?? 2
+        gradientEnd = try container.decodeIfPresent(PlaygroundTint.self, forKey: .gradientEnd) ?? .purple
+        gradientAngle = try container.decodeIfPresent(Double.self, forKey: .gradientAngle) ?? 45
+        shadowRadius = try container.decodeIfPresent(Double.self, forKey: .shadowRadius) ?? 0
+        blurRadius = try container.decodeIfPresent(Double.self, forKey: .blurRadius) ?? 0
     }
 
     func encode(to encoder: Encoder) throws {
@@ -513,6 +574,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         try container.encode(cornerRadius, forKey: .cornerRadius)
         try container.encodeIfPresent(strokeTint, forKey: .strokeTint)
         try container.encode(strokeWidth, forKey: .strokeWidth)
+        try container.encode(gradientEnd, forKey: .gradientEnd)
+        try container.encode(gradientAngle, forKey: .gradientAngle)
+        try container.encode(shadowRadius, forKey: .shadowRadius)
+        try container.encode(blurRadius, forKey: .blurRadius)
     }
 }
 
@@ -621,6 +686,16 @@ struct PlaygroundDocument: Codable, Equatable {
             lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
         case .spacer:
             lines.append("\(pad)Spacer()")
+        case .gradient:
+            lines.append("\(pad)RoundedRectangle(cornerRadius: \(Fmt.num(part.cornerRadius)))")
+            lines.append("\(modifierPadString).fill(.linearGradient(colors: [.\(part.tint.codeName), .\(part.gradientEnd.codeName)], startPoint: \(part.gradientStartCode), endPoint: \(part.gradientEndCode)))")
+            lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
+        case .photo:
+            lines.append("\(pad)Image(systemName: \"\(part.symbol)\")")
+            lines.append("\(modifierPadString).font(.system(size: \(Fmt.num(part.size * 0.34))))")
+            lines.append("\(modifierPadString).foregroundStyle(.\(part.tint.codeName))")
+            lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
+            lines.append("\(modifierPadString).background(.\(part.tint.codeName).opacity(0.15), in: .rect(cornerRadius: \(Fmt.num(part.cornerRadius))))")
         case .drawing:
             let size = part.drawingSize
 
@@ -697,6 +772,14 @@ struct PlaygroundDocument: Codable, Equatable {
 
         if part.glass {
             lines.append("\(pad).glassEffect(.regular, in: .rect(cornerRadius: 16))")
+        }
+
+        if part.shadowRadius > 0.01 {
+            lines.append("\(pad).shadow(color: .black.opacity(0.2), radius: \(Fmt.num(part.shadowRadius)), y: \(Fmt.num(part.shadowRadius / 3)))")
+        }
+
+        if part.blurRadius > 0.01 {
+            lines.append("\(pad).blur(radius: \(Fmt.num(part.blurRadius)))")
         }
 
         guard part.animation != .none else { return }

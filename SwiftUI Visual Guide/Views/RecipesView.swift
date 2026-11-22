@@ -107,7 +107,7 @@ struct RecipesView: View {
 
         return Button {
             withAnimation(.snappy) { progress.toggleRecipe(recipe.id) }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
         } label: {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 22, weight: .semibold))

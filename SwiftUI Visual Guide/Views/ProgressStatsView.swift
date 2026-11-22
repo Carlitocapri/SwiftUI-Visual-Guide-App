@@ -29,6 +29,11 @@ struct ProgressStatsView: View {
         progress.dailyCounts(lastDays: 7)
     }
 
+    private var weekRunCount: Int {
+        let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        return progress.runs(since: weekAgo).count
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -75,6 +80,66 @@ struct ProgressStatsView: View {
                     }
                     .padding(14)
                     .hudSurface(radius: 20, tint: .orange)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    WeeklyRecapView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "newspaper")
+                            .foregroundStyle(.blue)
+                            .frame(width: 38, height: 38)
+                            .background(Color.blue.opacity(0.14), in: .circle)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly recap")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+
+                            Text("\(weekRunCount) practice \(weekRunCount == 1 ? "run" : "runs") in the last seven days")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .hudSurface(radius: 20, tint: .blue)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    AchievementsView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "rosette")
+                            .foregroundStyle(.purple)
+                            .frame(width: 38, height: 38)
+                            .background(Color.purple.opacity(0.14), in: .circle)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Achievements")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+
+                            Text("\(progress.earnedAchievementCount) of \(Achievement.all.count) badges earned")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .hudSurface(radius: 20, tint: .purple)
                 }
                 .buttonStyle(.plain)
 

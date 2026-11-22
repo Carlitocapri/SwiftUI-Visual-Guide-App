@@ -10,6 +10,19 @@ struct ParameterControls: View {
     @Binding var values: DemoValues
     let params: [ParamSpec]
 
+    @State private var browsingSymbols = false
+
+    /// The text field behind the symbol name, when this set of controls has one.
+    private var symbolKeyPath: WritableKeyPath<DemoValues, String>? {
+        for param in params {
+            if case let .text(label, key) = param, label == "Symbol name" {
+                return key
+            }
+        }
+
+        return nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label("Adjust & watch", systemImage: "slider.horizontal.3")
@@ -22,6 +35,13 @@ struct ParameterControls: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        .sheet(isPresented: $browsingSymbols) {
+            if let key = symbolKeyPath {
+                SymbolBrowserView { name in
+                    values[keyPath: key] = name
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -62,8 +82,30 @@ struct ParameterControls: View {
 
         case let .text(label, key):
             VStack(alignment: .leading, spacing: 6) {
-                Text(label)
-                    .font(.subheadline.weight(.medium))
+                HStack {
+                    Text(label)
+                        .font(.subheadline.weight(.medium))
+
+                    Spacer(minLength: 8)
+
+                    if label == "Symbol name" {
+                        Button {
+                            browsingSymbols = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "square.grid.2x2")
+                                Text("Browse")
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Theme.accent.opacity(0.12), in: .capsule)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Browse every SF Symbol")
+                    }
+                }
 
                 TextField(label, text: binding(for: key))
                     .textFieldStyle(.roundedBorder)

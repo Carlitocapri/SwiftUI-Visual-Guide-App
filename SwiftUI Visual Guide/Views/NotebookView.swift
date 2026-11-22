@@ -33,8 +33,7 @@ struct NotebookView: View {
 
         return notes.notes.filter { note in
             let title = lesson(for: note)?.title ?? ""
-            return note.text.localizedCaseInsensitiveContains(q)
-                || title.localizedCaseInsensitiveContains(q)
+            return SearchTerms.matches(q, in: [note.text, title])
         }
     }
 

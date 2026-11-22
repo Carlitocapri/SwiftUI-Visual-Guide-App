@@ -12,6 +12,8 @@ struct PlaygroundPartInspector: View {
     let partID: UUID
     let onClose: () -> Void
 
+    @State private var browsingSymbols = false
+
     var body: some View {
         if let part = store.part(id: partID) {
             card(part)
@@ -44,8 +46,12 @@ struct PlaygroundPartInspector: View {
                 textControls(part)
             }
 
-            if part.kind == .image {
+            if part.kind == .image || part.kind == .photo {
                 imageControls(part)
+            }
+
+            if part.kind == .gradient {
+                gradientControls(part)
             }
 
             if part.kind.isShape {
@@ -82,6 +88,8 @@ struct PlaygroundPartInspector: View {
                 slider(title: "Nudge X", value: doubleBinding(\.offsetX), range: -80...80)
                 slider(title: "Nudge Y", value: doubleBinding(\.offsetY), range: -80...80)
                 glassControls(part)
+                slider(title: "Shadow", value: doubleBinding(\.shadowRadius), range: 0...24)
+                slider(title: "Blur", value: doubleBinding(\.blurRadius), range: 0...12, step: 0.5)
             }
 
             slider(title: "Opacity", value: doubleBinding(\.opacity), range: 0.1...1, step: 0.05)
@@ -90,6 +98,11 @@ struct PlaygroundPartInspector: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .sheet(isPresented: $browsingSymbols) {
+            SymbolBrowserView { name in
+                store.update(id: partID) { $0.symbol = name }
+            }
+        }
     }
 
     // MARK: - Kind-specific
@@ -216,7 +229,28 @@ struct PlaygroundPartInspector: View {
     private func imageControls(_ part: PlaygroundPart) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
-                label("Symbol name")
+                HStack {
+                    label("Symbol name")
+
+                    Spacer(minLength: 8)
+
+                    Button {
+                        browsingSymbols = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "square.grid.2x2")
+                            Text("Browse")
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Theme.accent.opacity(0.12), in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Browse every SF Symbol")
+                }
+
                 TextField("star.fill", text: stringBinding(\.symbol))
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
@@ -265,11 +299,28 @@ struct PlaygroundPartInspector: View {
         }
     }
 
+    private func gradientControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                label("To colour")
+
+                swatches(selection: part.gradientEnd, allowsNone: false) { tint in
+                    guard let tint else { return }
+                    store.update(id: part.id) { $0.gradientEnd = tint }
+                }
+            }
+
+            slider(title: "Angle", value: doubleBinding(\.gradientAngle), range: 0...360)
+            slider(title: "Corner radius", value: doubleBinding(\.cornerRadius), range: 0...60)
+            slider(title: "Size", value: doubleBinding(\.size), range: 30...140)
+        }
+    }
+
     // MARK: - Colour and background
 
     private func colourControls(_ part: PlaygroundPart) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            label("Colour")
+            label(part.kind == .gradient ? "From colour" : "Colour")
             swatches(selection: part.tint, allowsNone: false) { tint in
                 guard let tint else { return }
                 store.update(id: part.id) { $0.tint = tint }
@@ -291,44 +342,46 @@ struct PlaygroundPartInspector: View {
         allowsNone: Bool,
         onSelect: @escaping (PlaygroundTint?) -> Void
     ) -> some View {
-        HStack(spacing: 8) {
-            if allowsNone {
-                Button {
-                    onSelect(nil)
-                } label: {
-                    Text("None")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(selection == nil ? .white : Theme.accent)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(selection == nil ? Theme.accent : Theme.accent.opacity(0.12), in: .capsule)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                if allowsNone {
+                    Button {
+                        onSelect(nil)
+                    } label: {
+                        Text("None")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(selection == nil ? .white : Theme.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(selection == nil ? Theme.accent : Theme.accent.opacity(0.12), in: .capsule)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-            }
 
-            ForEach(PlaygroundTint.allCases) { tint in
-                Button {
-                    onSelect(tint)
-                } label: {
-                    Circle()
-                        .fill(tint.color)
-                        .frame(width: 26, height: 26)
-                        .overlay {
-                            if selection == tint {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(.white)
+                ForEach(PlaygroundTint.allCases) { tint in
+                    Button {
+                        onSelect(tint)
+                    } label: {
+                        Circle()
+                            .fill(tint.color)
+                            .frame(width: 26, height: 26)
+                            .overlay {
+                                if selection == tint {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(.white)
+                                }
                             }
-                        }
-                        .overlay {
-                            Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                        }
+                            .overlay {
+                                Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tint.rawValue.capitalized)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tint.rawValue.capitalized)
-            }
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
+            }
         }
     }
 

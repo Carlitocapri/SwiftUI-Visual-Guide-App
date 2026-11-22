@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import Charts
 
 // MARK: - A flow layout
 
@@ -196,7 +197,9 @@ enum AdvancedChapter {
             canvasLesson,
             matchedLesson,
             gaugeLesson,
-            shareLesson
+            shareLesson,
+            accessibilityLesson,
+            chartLesson
         ]
     )
 
@@ -475,6 +478,103 @@ enum AdvancedChapter {
                     }
                 }
             )
+        }
+    )
+
+    // MARK: - Accessibility
+
+    struct AccessibilityDemo: View {
+        var body: some View {
+            VStack(spacing: 14) {
+                HStack(spacing: 10) {
+                    Image(systemName: "heart.fill")
+                        .font(.title2)
+                        .foregroundStyle(.pink)
+                        .accessibilityLabel("Favourite")
+                        .accessibilityHint("Adds it to your saved items")
+
+                    Text("A labelled icon")
+                        .font(.subheadline)
+                }
+
+                HStack(spacing: 10) {
+                    Image(systemName: "star.fill")
+                        .font(.title2)
+                        .foregroundStyle(.yellow)
+
+                    Text("An icon with no label")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    static let accessibilityLesson = Lesson(
+        id: "advanced.accessibility",
+        title: "Accessibility",
+        subtitle: "An icon with no label is a mystery to VoiceOver — give it words.",
+        bullets: [
+            "`.accessibilityLabel()` is what VoiceOver reads. Every icon-only control needs one.",
+            "`.accessibilityHint()` adds the sentence about what happens; `.accessibilityValue()` reports a control's value.",
+            "`.accessibilityHidden(true)` removes decoration, and `.dynamicTypeSize()` keeps layouts usable at large text sizes."
+        ],
+        tip: "Turn VoiceOver on and swipe through your own screen: if an element says only \"button\", it needs a label.",
+        code: { _ in
+            """
+            Image(systemName: "heart.fill")
+                .accessibilityLabel("Favourite")
+                .accessibilityHint("Adds it to your saved items")
+            """
+        },
+        demo: { _ in
+            AnyView(AccessibilityDemo())
+        }
+    )
+
+    // MARK: - Charts
+
+    struct ChartDemo: View {
+        private let week = [("Mon", 3), ("Tue", 5), ("Wed", 2), ("Thu", 6), ("Fri", 4)]
+
+        var body: some View {
+            Chart {
+                ForEach(Array(week.enumerated()), id: \.offset) { pair in
+                    BarMark(
+                        x: .value("Day", pair.element.0),
+                        y: .value("Lessons", pair.element.1)
+                    )
+                    .foregroundStyle(Theme.accent)
+                    .cornerRadius(4)
+                }
+            }
+            .frame(height: 170)
+            .padding(.horizontal, 20)
+        }
+    }
+
+    static let chartLesson = Lesson(
+        id: "advanced.charts",
+        title: "Swift Charts",
+        subtitle: "Declare the marks and get a full, interactive chart.",
+        bullets: [
+            "`Chart { }` takes marks: `BarMark`, `LineMark`, `PointMark`, `AreaMark`.",
+            "Values are wrapped with `.value(\"Label\", value)` so the axes are named for you.",
+            "`.foregroundStyle()` colours a mark, and charts animate when the data changes."
+        ],
+        tip: "Prefer `.chartXAxis`, `.chartYAxis` and `.chartLegend` over drawing your own labels.",
+        code: { _ in
+            """
+            Chart {
+                BarMark(
+                    x: .value("Day", "Mon"),
+                    y: .value("Lessons", 3)
+                )
+            }
+            """
+        },
+        demo: { _ in
+            AnyView(ChartDemo())
         }
     )
 }

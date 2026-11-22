@@ -21,9 +21,7 @@ struct ModifiersView: View {
             guard matchesCategory else { return false }
             guard !trimmed.isEmpty else { return true }
 
-            return entry.name.localizedCaseInsensitiveContains(trimmed)
-                || entry.signature.localizedCaseInsensitiveContains(trimmed)
-                || entry.summary.localizedCaseInsensitiveContains(trimmed)
+            return SearchTerms.matches(trimmed, in: [entry.name, entry.signature, entry.summary])
         }
     }
 
@@ -65,17 +63,39 @@ struct ModifiersView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Modifiers")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.primary)
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Modifiers")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(.primary)
 
-            Text("\(ModifierLibrary.entries.count) modifiers, each shown before and after — tap one to compare and tune it.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Text("\(ModifierLibrary.entries.count) modifiers, each shown before and after — tap one to compare and tune it. The rest of the modifiers are in the cheat sheet.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button {
+                AppRouter.shared.tab = AppRouter.cheatSheetTab
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "text.book.closed")
+                    Text("See all \(modifierCount) modifiers in the cheat sheet")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Theme.accent.opacity(0.10), in: .capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the cheat sheet tab")
         }
         .padding(.top, 10)
+    }
+
+    private var modifierCount: Int {
+        Glossary.entries.filter { $0.name.hasPrefix(".") }.count
     }
 
     private var searchField: some View {

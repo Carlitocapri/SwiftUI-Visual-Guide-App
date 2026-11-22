@@ -7,9 +7,15 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var progress: ProgressStore
+    @Environment(\.colorScheme) private var scheme
 
     @AppStorage("reminder.choice") private var reminderRaw = ReminderChoice.off.rawValue
+    @AppStorage("tip.dismissed.on") private var dismissedTipOn = ""
+    @AppStorage("home.showTip") private var showTip = true
+    @AppStorage("home.showDailyChallenge") private var showDailyChallenge = true
     @State private var showingReminderDenied = false
+    @State private var dailySelection: Int?
+    @StateObject private var dailyChallenge = DailyChallengeStore()
 
     private var total: Int { Curriculum.lessonCount }
 
@@ -27,25 +33,72 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 26) {
                     hero
-                    dailyGoalCard
-                    savedSection
-                    summaryCard
 
-                    if let next = Curriculum.nextLesson(afterCompleted: progress.completed) {
-                        NavigationLink {
-                            LessonView(lesson: next)
-                        } label: {
-                            continueCard(next)
-                        }
-                        .buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 10) {
+                        sectionHeader("Today")
+                        todayCard
+                        summaryCard
+                        tipCard
+                        dailyChallengeCard
                     }
 
-                    practiceCard
-                    chaptersSection
-                    notebookCard
-                    examplesCard
+                    savedSection
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        sectionHeader("Practise", "Questions from every chapter")
+                        practiceGroup
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        sectionHeader("Library", "Chapters, examples and your notes")
+                        chaptersSection
+
+                        VStack(spacing: 0) {
+                            NavigationLink {
+                                NotebookView()
+                            } label: {
+                                linkRow(
+                                    icon: "book.closed",
+                                    tint: .teal,
+                                    title: "Notebook",
+                                    subtitle: "Everything you wrote down, in one place."
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            rowDivider
+
+                            NavigationLink {
+                                ExamplesGalleryView()
+                            } label: {
+                                linkRow(
+                                    icon: "rectangle.on.rectangle.angled",
+                                    tint: .orange,
+                                    title: "Example screens",
+                                    subtitle: "Three real layouts, annotated line by line."
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            rowDivider
+
+                            NavigationLink {
+                                SettingsView()
+                            } label: {
+                                linkRow(
+                                    icon: "gearshape",
+                                    tint: .secondary,
+                                    title: "Settings",
+                                    subtitle: "Appearance, daily goal, reminders and reset."
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .hudSurface(radius: 24)
+                    }
+
                     footer
                 }
                 .padding(.horizontal, 20)
@@ -53,6 +106,9 @@ struct HomeView: View {
                 .padding(.bottom, 40)
             }
             .background(Color(uiColor: .systemGroupedBackground))
+            .onAppear {
+                dailySelection = dailyChallenge.selection()
+            }
             .toolbar(.hidden, for: .navigationBar)
             .onChange(of: progress.dailyGoal) { _, goal in
                 guard reminderChoice != .off else { return }
@@ -70,20 +126,10 @@ struct HomeView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Circle()
-                    .fill(Theme.neon)
-                    .frame(width: 6, height: 6)
-                    .shadow(color: Theme.neon.opacity(0.9), radius: 4)
+            HStack(alignment: .center, spacing: 8) {
+                Spacer(minLength: 0)
 
-                Text("SWIFTUI, MADE VISIBLE")
-                    .font(.caption.weight(.bold))
-                    .tracking(1.6)
-                    .foregroundStyle(Theme.accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
-                Spacer(minLength: 8)
+                settingsButton
 
                 NavigationLink {
                     SearchView()
@@ -126,9 +172,85 @@ struct HomeView: View {
         .padding(.top, 12)
     }
 
+    // MARK: - Settings
+
+    private var settingsButton: some View {
+        NavigationLink {
+            SettingsView()
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 28, height: 28)
+                .background(Theme.accent.opacity(0.12), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Settings")
+    }
+
     // MARK: - Daily goal
 
-    private var dailyGoalCard: some View {
+    // MARK: - Section pieces
+
+    private func sectionHeader(_ title: String, _ detail: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(1.2)
+                .foregroundStyle(.secondary)
+
+            Spacer(minLength: 8)
+
+            if let detail {
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.06))
+            .frame(height: 1)
+            .padding(.leading, 70)
+    }
+
+    /// The goal and the next lesson, in one calm card.
+    private var todayCard: some View {
+        VStack(spacing: 0) {
+            goalRow
+                .padding(16)
+
+            Rectangle()
+                .fill(Color.primary.opacity(0.06))
+                .frame(height: 1)
+                .padding(.leading, 16)
+
+            if let next = Curriculum.nextLesson(afterCompleted: progress.completed) {
+                NavigationLink {
+                    LessonView(lesson: next)
+                } label: {
+                    continueRow(next)
+                }
+                .buttonStyle(.plain)
+            } else {
+                NavigationLink {
+                    MixedPracticeView()
+                } label: {
+                    practiceInsteadRow
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .hudSurface(radius: 24, tint: Theme.accent)
+    }
+
+    private var goalRow: some View {
         HStack(spacing: 14) {
             DailyGoalRing(count: progress.todayCount, goal: progress.dailyGoal)
                 .animation(.snappy, value: progress.todayCount)
@@ -150,8 +272,6 @@ struct HomeView: View {
 
             dailyGoalPicker
         }
-        .padding(14)
-        .hudSurface(radius: 20, tint: Theme.accent)
     }
 
     private var reminderMenu: some View {
@@ -304,52 +424,308 @@ struct HomeView: View {
         .hudSurface(radius: Theme.cardRadius, tint: Theme.accent)
     }
 
-    private func continueCard(_ lesson: Lesson) -> some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(completedCount == 0 ? "START HERE" : "UP NEXT")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1.2)
-                    .foregroundStyle(Theme.accent)
+    // MARK: - Tip of the day
 
-                Text(lesson.title)
+    private var tip: DailyTip { DailyTips.tip() }
+
+    private var tipEntry: GlossaryEntry? {
+        guard let name = tip.entry else { return nil }
+        return Glossary.entries.first { $0.name == name }
+    }
+
+    @ViewBuilder
+    private var tipCard: some View {
+        if showTip, dismissedTipOn != DailyTips.dayKey() {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "lightbulb.max.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+
+                    Text("TIP OF THE DAY")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.2)
+                        .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 0)
+
+                    Button {
+                        withAnimation(.snappy) {
+                            dismissedTipOn = DailyTips.dayKey()
+                        }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 28, height: 28)
+                            .contentShape(.circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss today's tip")
+                }
+
+                Text(tip.title)
                     .font(.headline)
                     .foregroundStyle(.primary)
 
-                Text(lesson.subtitle)
+                Text(tip.body)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    Text(tip.code)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(.primary)
+                        .padding(12)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.codeBackground(scheme), in: .rect(cornerRadius: 12))
+
+                if let entry = tipEntry {
+                    NavigationLink {
+                        GlossaryDetailView(entry: entry)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("Read the cheat sheet entry")
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .hudSurface(radius: 24, tint: .orange)
+        }
+    }
+
+    // MARK: - Daily challenge
+
+    @ViewBuilder
+    private var dailyChallengeCard: some View {
+        if showDailyChallenge, let entry = DailyChallenge.entry() {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "calendar")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+
+                    Text("DAILY CHALLENGE")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.2)
+                        .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 0)
+
+                    if dailySelection != nil {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    }
+
+                    if dailyChallenge.streak > 1 {
+                        Text("\(dailyChallenge.streak)-day streak")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.orange)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Color.orange.opacity(0.12), in: .capsule)
+                    }
+                }
+
+                Text(entry.question.prompt)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(spacing: 8) {
+                    ForEach(entry.question.answers.indices, id: \.self) { index in
+                        dailyChallengeAnswer(entry, index: index)
+                    }
+                }
+
+                if let selection = dailySelection {
+                    let correct = entry.question.answers[selection].isCorrect
+
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: correct ? "checkmark.circle.fill" : "info.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(correct ? Color.green : Theme.accent)
+                            .padding(.top, 2)
+
+                        Text(
+                            LocalizedStringKey(
+                                correct
+                                    ? entry.question.answers[selection].note
+                                    : entry.question.answers[entry.question.correctIndex].note
+                            )
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        (correct ? Color.green : Theme.accent).opacity(0.08),
+                        in: .rect(cornerRadius: 10)
+                    )
+                } else {
+                    Text("Tap an answer. One question a day, from \(entry.chapter.title).")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
+                if dailySelection != nil {
+                    Text("Tap another answer to try it again — your best result is kept.")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .hudSurface(radius: 24, tint: Theme.accent)
+        }
+    }
+
+    private func dailyChallengeAnswer(
+        _ entry: (question: ChallengeQuestion, chapter: Chapter),
+        index: Int
+    ) -> some View {
+        let answered = dailySelection != nil
+        let picked = dailySelection == index
+        let correct = entry.question.answers[index].isCorrect
+
+        return Button {
+            guard dailySelection != index else { return }
+
+            withAnimation(.snappy) {
+                dailySelection = index
+                dailyChallenge.record(index, correct: correct)
             }
 
-            Spacer(minLength: 0)
+            Haptics.notify(success: correct)
+        } label: {
+            Text(CodeHighlighter.highlight(entry.question.answers[index].code, scheme: scheme))
+                .font(.system(size: 12, design: .monospaced))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(
+                    answered && correct
+                        ? Color.green.opacity(0.12)
+                        : (answered && picked ? Color.red.opacity(0.10) : Color.primary.opacity(0.04)),
+                    in: .rect(cornerRadius: 10)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(
+                            answered && correct ? Color.green.opacity(0.5) : Color.clear,
+                            lineWidth: 1
+                        )
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Answer \(["A", "B", "C", "D"][min(max(index, 0), 3)])")
+    }
 
-            Image(systemName: "arrow.right")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 42, height: 42)
-                .background(Theme.accent, in: .circle)
+    private func continueRow(_ lesson: Lesson) -> some View {
+        let chapter = Curriculum.chapter(for: lesson)
+        let position = chapter?
+            .lessons
+            .firstIndex(where: { $0.id == lesson.id })
+            .map { $0 + 1 }
+        let fraction = chapter.map { progress.fractionComplete(in: $0) } ?? 0
+
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(completedCount == 0 ? "START HERE" : "UP NEXT")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.2)
+                        .foregroundStyle(Theme.accent)
+
+                    Text(lesson.title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+
+                    if let chapter, let position {
+                        Text("Lesson \(position) of \(chapter.lessons.count) in \(chapter.title)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(lesson.subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(Theme.accent, in: .circle)
+            }
+
+            ProgressBar(value: fraction, tint: chapter?.tint ?? Theme.accent)
         }
         .padding(16)
-        .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: Theme.cardRadius))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.cardRadius)
-                .strokeBorder(Theme.accent.opacity(0.18), lineWidth: 1)
+    }
+
+    private var practiceInsteadRow: some View {
+        NavigationLink {
+            MixedPracticeView()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(Color.green, in: .circle)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Every lesson learned")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+
+                    Text("Keep it sharp with a mixed run or a drill.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(14)
         }
-        .shadow(color: Theme.accent.opacity(0.20), radius: 16, y: 8)
+        .buttonStyle(.plain)
     }
 
     private var chaptersSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Chapters")
-                    .font(.title3.weight(.bold))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
                 Spacer()
                 Text("\(Curriculum.chapters.count) parts")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, 4)
 
             ForEach(Curriculum.chapters) { chapter in
                 NavigationLink {
@@ -371,110 +747,111 @@ struct HomeView: View {
             .padding(.top, 8)
     }
 
-    private var practiceCard: some View {
-        NavigationLink {
-            MixedPracticeView()
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "dice")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-                    .background(Theme.accent, in: .circle)
-                    .shadow(color: Theme.accent.opacity(0.5), radius: 8, y: 4)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice me")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-
-                    Text("10 mixed questions from every chapter")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 0)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+    /// The two practice routes, as one calm group of rows.
+    private var practiceGroup: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                MixedPracticeView()
+            } label: {
+                practiceRow(
+                    icon: "dice",
+                    tint: Theme.accent,
+                    title: "Practice me",
+                    subtitle: "10 questions from every chapter"
+                )
             }
-            .padding(14)
-            .hudSurface(radius: 20, tint: Theme.accent)
+            .buttonStyle(.plain)
+
+            rowDivider
+
+            NavigationLink {
+                MixedPracticeView(speed: true)
+            } label: {
+                practiceRow(
+                    icon: "stopwatch",
+                    tint: .orange,
+                    title: "Speed round",
+                    subtitle: "Three minutes, as many questions as you can.",
+                    trailing: progress.bestSpeedTotal > 0 ? "\(progress.bestSpeedScore)" : nil
+                )
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+        .hudSurface(radius: 24)
     }
 
-    private var notebookCard: some View {
-        NavigationLink {
-            NotebookView()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "book.closed")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.teal)
-                    .frame(width: 44, height: 44)
-                    .background(Color.teal.opacity(0.14), in: .rect(cornerRadius: 14))
+    private func practiceRow(
+        icon: String,
+        tint: Color,
+        title: String,
+        subtitle: String,
+        trailing: String? = nil
+    ) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(tint, in: .circle)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Notebook")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
 
-                    Text("Everything you wrote down, in one place.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 0)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
             }
-            .padding(14)
-            .hudSurface(radius: 20, tint: Color.teal)
+
+            Spacer(minLength: 8)
+
+            if let trailing {
+                Text(trailing)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(tint)
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
     }
 
-    private var examplesCard: some View {
-        NavigationLink {
-            ExamplesGalleryView()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "rectangle.on.rectangle.angled")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.orange)
-                    .frame(width: 44, height: 44)
-                    .background(Color.orange.opacity(0.14), in: .rect(cornerRadius: 14))
+    private func linkRow(icon: String, tint: Color, title: String, subtitle: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 40, height: 40)
+                .background(tint.opacity(0.12), in: .rect(cornerRadius: 12))
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Example screens")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
 
-                    Text("Three real layouts, annotated line by line.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 0)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
             }
-            .padding(14)
-            .hudSurface(radius: 20, tint: Color.orange)
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
     }
 }
 

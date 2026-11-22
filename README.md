@@ -20,42 +20,68 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 ## Features
 
 **Learn**
-- Seven chapters, from foundations to a *Beyond the basics* chapter on custom layout, preferences, `Canvas`, matched geometry, `Gauge` and `ShareLink`
+- Eight chapters, from foundations through navigation and lists to a *Beyond the basics* chapter on custom layout, preferences, `Canvas`, matched geometry, `Gauge`, `ShareLink`, accessibility and Charts
 - Every lesson is one live example with sliders, toggles and text fields, plus code that rewrites itself
 - A light/dark split preview to see semantic colours adapt side by side
 - Bookmark lessons, keep per-lesson notes, and mark lessons learned
+- A Continue card that picks up at the next lesson, naming its chapter and progress, and switches to a practice prompt once everything is learned
+- A tip of the day on the Learn screen, rotating through thirty short tips with a code snippet and a link to the entry behind it; dismissing it brings it back tomorrow
+- A daily challenge card: one question a day, a different chapter each day, kept with the answer and a streak of days answered
+- A Check yourself question at the end of every lesson, with the explanation in place and a quiet record of the result
+- Study a chapter as flash cards: its lessons as a deck, swipe right when you could explain one, left to see it again, then a summary and a redeal of the ones you missed
+- The SF Symbols lesson includes a searchable browser of every symbol the device can draw — the full 7,000+ name catalogue from SF Symbols 8, filtered to what this iOS version has
+- Open any generated code block in the playground, or in the code lab when the snippet is beyond what it reads
 
 **Modifiers**
-- 66 modifiers shown before and after, side by side, with their own controls
+- 66 modifiers shown before and after, side by side, every one with a control to move or something to tap
+- Every modifier's page links straight to its cheat sheet entry, the lesson that teaches it, and the playground, so the snippet can be tried at once
+- The rest of SwiftUI's modifiers — 234 in all — are listed in the cheat sheet, and each of those that has a side-by-side page links to it
 - Filter by category or search the library
 
 **Cheat sheet**
-- Around 190 entries across twelve categories, including iOS 26 and advanced SwiftUI
-- Each entry has its signature, a one-line note, a live example, and a link to the lesson that teaches it
-- Star entries and filter to your favourites
-- Open any entry live, expand it in place, or study the sheet as flash cards with multiple-choice answers
+- Over 320 entries across fourteen categories, including iOS 26, text input, styles and advanced SwiftUI
+- Each entry has its signature, a one-line note and a link to the lesson that teaches it; most also render a live example, and the type- and API-level ones show their signature card and how they are used
+- Charts, popovers, matched geometry, `drawingGroup`, scroll transitions and the other visual iOS APIs are shown running rather than only in code
+- Star entries and filter to your favourites, or to the ones you opened most recently
+- Compare any two entries side by side — pick each from a searchable list and see both live examples, signatures, notes and a line naming what differs
+- Open any entry live, expand it in place, tap an effect tile to try it and see its code, or study the sheet as flash cards with multiple-choice answers
 
 **Playground**
-- Build a view from parts — stacks, shapes, text, images, spacers, drawings — nested as deep as you like
-- Style each part: text style, weight, design, italics, size, colour, background, padding, rotation, scale, offset, opacity, animation, and Liquid Glass
-- Shapes take their own corner radius and can be filled or drawn as outlines
+- Build a view from parts — stacks, shapes, text, images, photos, gradients, spacers, drawings — nested as deep as you like
+- Style each part: text style, weight, design, italics, size, colour, background, padding, rotation, scale, offset, opacity, shadow, blur, animation, and Liquid Glass
+- Shapes take their own corner radius and can be filled or drawn as outlines; gradients pick their two colours, angle and rounding
 - Read, copy and keep the generated SwiftUI
 - Undo and redo through your edits, save named setups to a shelf, and follow build-along recipes (23 of them) step by step
-- A small code lab: write a supported slice of SwiftUI, see it render, and add it to the playground
+- A small code lab: write a supported slice of SwiftUI — stacks, containers, shapes, gradients, labels and buttons with their modifiers — see it render, and add it to the playground
+- The code lab also says what the code makes, in a sentence, and names the modifiers it had to skip
+- Save named snippets in the code lab, reopen, rename or delete them, and the last one you opened is there when you come back
+- The playground splits into two columns on iPad and in landscape, so the preview, inspector and code stay in view
 
 **Practice**
-- A per-chapter challenge, and a ten-question mixed run across every chapter
+- Nine questions for every chapter — seventy-two in all — each with a live preview, four snippets, one correct answer and a one-line note on every choice
+- A per-chapter challenge, a ten-question mixed run across every chapter, and a three-minute speed round
 - Answers in multiple choice, with a one-line explanation on each
 - Drill the chapters you were weakest at, in a shorter five-question run
 - Review every question you missed, with your answer, the right one, and a link to the lesson
-- Best scores kept separately for full runs and drills
+- Retry exactly the questions you missed, in the order they came up, and see how many you now get right
+- Best scores kept separately for full runs, drills and speed rounds
 
 **Progress and habit**
 - Overall progress, per-chapter bars, challenges mastered, best streak, and a last-seven-days chart
+- A weekly recap of the seven days behind you, with a suggestion drawn from your weakest chapter
+- Badges for milestones, stored with the day each was crossed
 - A streak screen with a month calendar of days you met your goal
 - A daily goal of 1, 3 or 5 lessons, with a ring on the Learn screen and a short celebration when you reach it
 - An optional daily practice reminder
-- A one-field search across lessons, cheat sheet entries, example screens and your notes
+- A one-field search across lessons, cheat sheet entries, example screens and your notes, which also answers a plain-language request such as "put text in the background" with the code and the entries behind it
+
+**Settings**
+- One gear at the top of the Learn screen opens Settings
+- Appearance: system, light or dark, in one place
+- Show the welcome tour on launch, or replay it, and turn haptic feedback off
+- Turn the tip of the day and the daily challenge cards on or off
+- Every choice is remembered the next time the app opens
+- The daily goal and reminder, links to progress, badges and the notebook, a full reset, and the version
 
 ## Requirements
 

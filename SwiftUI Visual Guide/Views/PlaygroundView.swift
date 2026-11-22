@@ -7,35 +7,36 @@ import SwiftUI
 import UIKit
 
 struct PlaygroundView: View {
-    @StateObject private var store = PlaygroundStore()
+    @EnvironmentObject private var store: PlaygroundStore
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedPartID: UUID?
     @State private var showingDrawPad = false
     @State private var copied = false
 
+    private var isWide: Bool { horizontalSizeClass == .regular }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    previewCard
-                    PlaygroundAddBar(store: store, stackID: store.document.root.id) { id in
-                        withAnimation(.snappy) { selectedPartID = id }
+                if isWide {
+                    HStack(alignment: .top, spacing: 20) {
+                        mainColumn
+                        sideColumn
+                            .frame(width: 400)
                     }
-                    stackSection
-
-                    if let selectedPartID {
-                        PlaygroundPartInspector(store: store, partID: selectedPartID) {
-                            withAnimation(.snappy) { self.selectedPartID = nil }
-                        }
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 44)
+                } else {
+                    VStack(alignment: .leading, spacing: 18) {
+                        mainColumn
+                        inspector
+                        codePanel
                     }
-
-                    slidersCard
-                    codePanel
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 44)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 44)
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .toolbar(.hidden, for: .navigationBar)
@@ -60,6 +61,39 @@ struct PlaygroundView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Layout
+
+    @ViewBuilder
+    private var mainColumn: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            header
+            previewCard
+            PlaygroundAddBar(store: store, stackID: store.document.root.id) { id in
+                withAnimation(.snappy) { selectedPartID = id }
+            }
+            stackSection
+            slidersCard
+        }
+    }
+
+    @ViewBuilder
+    private var sideColumn: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            inspector
+            codePanel
+        }
+    }
+
+    @ViewBuilder
+    private var inspector: some View {
+        if let selectedPartID {
+            PlaygroundPartInspector(store: store, partID: selectedPartID) {
+                withAnimation(.snappy) { self.selectedPartID = nil }
+            }
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
 
@@ -146,7 +180,7 @@ struct PlaygroundView: View {
             .padding(14)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 196)
+        .frame(height: isWide ? 320 : 196)
         .clipShape(.rect(cornerRadius: 24))
         .overlay {
             RoundedRectangle(cornerRadius: 24)

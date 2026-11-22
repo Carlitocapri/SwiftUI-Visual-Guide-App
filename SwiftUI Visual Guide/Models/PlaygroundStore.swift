@@ -103,6 +103,14 @@ final class PlaygroundStore: ObservableObject {
             if kind.isShape {
                 part.size = 60
             }
+            if kind == .gradient {
+                part.size = 90
+            }
+            if kind == .photo {
+                part.size = 90
+                part.symbol = "photo"
+                part.cornerRadius = 16
+            }
 
             stack.children.append(part)
             newID = part.id

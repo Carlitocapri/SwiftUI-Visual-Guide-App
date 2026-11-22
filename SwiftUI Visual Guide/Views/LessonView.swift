@@ -17,6 +17,7 @@ struct LessonView: View {
     @State private var values: DemoValues
     @State private var activeSheet: LessonSheet?
     @State private var showingGoalCelebration = false
+    @State private var checkSelection: Int?
 
     init(lesson: Lesson) {
         self.lesson = lesson
@@ -34,6 +35,7 @@ struct LessonView: View {
 
                 codeSection
                 notesSection
+                checkSection
                 actions
             }
             .padding(20)
@@ -56,7 +58,7 @@ struct LessonView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     withAnimation(.snappy) { progress.toggleBookmark(lesson.id) }
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                 } label: {
                     Image(systemName: progress.isBookmarked(lesson.id) ? "bookmark.fill" : "bookmark")
                 }
@@ -166,6 +168,8 @@ struct LessonView: View {
 
                 Spacer()
 
+                OpenInPlaygroundButton(code: lesson.code(values))
+
                 if !lesson.params.isEmpty {
                     Text("updates as you tweak")
                         .font(.caption2)
@@ -226,6 +230,131 @@ struct LessonView: View {
         }
     }
 
+    // MARK: - Check yourself
+
+    private var chapterQuestions: [ChallengeQuestion] {
+        guard let chapter = Curriculum.chapter(for: lesson) else { return [] }
+        return Challenges.questions(for: chapter.id)
+    }
+
+    /// The question for this lesson: the same one each time, picked by its place
+    /// in the chapter so no two lessons share it.
+    private var checkQuestion: ChallengeQuestion? {
+        guard let chapter = Curriculum.chapter(for: lesson),
+              let index = chapter.lessons.firstIndex(where: { $0.id == lesson.id }),
+              !chapterQuestions.isEmpty else {
+            return nil
+        }
+
+        return chapterQuestions[index % chapterQuestions.count]
+    }
+
+    @ViewBuilder
+    private var checkSection: some View {
+        if let question = checkQuestion {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    Label("Check yourself", systemImage: "questionmark.bubble")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 0)
+
+                    if progress.lessonCheck(for: lesson.id) == true {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(.green)
+                    }
+                }
+
+                Text(question.prompt)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(spacing: 8) {
+                    ForEach(question.answers.indices, id: \.self) { index in
+                        checkAnswerRow(question, index: index)
+                    }
+                }
+
+                if let checkSelection {
+                    let picked = question.answers[checkSelection]
+                    let correct = picked.isCorrect
+
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: correct ? "checkmark.circle.fill" : "info.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(correct ? Color.green : Theme.accent)
+                            .padding(.top, 2)
+
+                        Text(
+                            LocalizedStringKey(
+                                correct
+                                    ? picked.note
+                                    : question.answers[question.correctIndex].note
+                            )
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        (correct ? Color.green : Theme.accent).opacity(0.08),
+                        in: .rect(cornerRadius: 10)
+                    )
+                } else if progress.lessonCheck(for: lesson.id) == true {
+                    Text("You got this right earlier. Answer again to be sure.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        }
+    }
+
+    private func checkAnswerRow(_ question: ChallengeQuestion, index: Int) -> some View {
+        let answered = checkSelection != nil
+        let picked = checkSelection == index
+        let correct = question.answers[index].isCorrect
+
+        return Button {
+            guard checkSelection == nil else { return }
+
+            withAnimation(.snappy) {
+                checkSelection = index
+                progress.recordLessonCheck(lesson.id, correct: correct)
+            }
+
+            Haptics.notify(success: correct)
+        } label: {
+            Text(CodeHighlighter.highlight(question.answers[index].code, scheme: scheme))
+                .font(.system(size: 12, design: .monospaced))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(
+                    answered && correct
+                        ? Color.green.opacity(0.12)
+                        : (answered && picked ? Color.red.opacity(0.10) : Color.primary.opacity(0.04)),
+                    in: .rect(cornerRadius: 10)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(
+                            answered && correct ? Color.green.opacity(0.5) : Color.clear,
+                            lineWidth: 1
+                        )
+                }
+        }
+        .buttonStyle(.plain)
+        .disabled(answered)
+    }
+
     private var actions: some View {
         VStack(spacing: 10) {
             Button {
@@ -233,14 +362,14 @@ struct LessonView: View {
                 let metGoalBefore = progress.hasMetDailyGoal
 
                 withAnimation(.snappy) { progress.toggle(lesson.id) }
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
 
                 if !wasCompleted,
                    !metGoalBefore,
                    progress.hasMetDailyGoal,
                    !progress.hasCelebratedGoalToday {
                     progress.markGoalCelebrated()
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
 
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
                         showingGoalCelebration = true

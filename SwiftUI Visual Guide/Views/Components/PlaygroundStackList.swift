@@ -19,6 +19,8 @@ struct PlaygroundChip: Identifiable {
         PlaygroundChip(id: "ellipse", title: "Ellipse", kind: .ellipse),
         PlaygroundChip(id: "rectangle", title: "Rect", kind: .rectangle),
         PlaygroundChip(id: "capsule", title: "Capsule", kind: .capsule),
+        PlaygroundChip(id: "gradient", title: "Gradient", kind: .gradient),
+        PlaygroundChip(id: "photo", title: "Photo", kind: .photo),
         PlaygroundChip(id: "hstack", title: "HStack", kind: .hStack),
         PlaygroundChip(id: "vstack", title: "VStack", kind: .vStack),
         PlaygroundChip(id: "zstack", title: "ZStack", kind: .zStack),
@@ -301,6 +303,24 @@ struct PlaygroundSwatch: View {
             Capsule()
                 .fill(part.tint.color)
                 .frame(width: 26, height: 14)
+
+        case .gradient:
+            RoundedRectangle(cornerRadius: 6)
+                .fill(
+                    LinearGradient(
+                        colors: [part.tint.color, part.gradientEnd.color],
+                        startPoint: part.gradientStart,
+                        endPoint: part.gradientEndPoint
+                    )
+                )
+                .frame(width: 24, height: 24)
+
+        case .photo:
+            Image(systemName: part.symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(part.tint.color)
+                .frame(width: 26, height: 24)
+                .background(part.tint.color.opacity(0.15), in: .rect(cornerRadius: 6))
 
         case .text:
             Text("Aa")

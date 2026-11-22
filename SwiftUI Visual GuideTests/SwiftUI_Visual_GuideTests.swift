@@ -97,6 +97,42 @@ struct CodeLabParserTests {
         #expect(result.document == nil)
         #expect(result.error != nil)
     }
+
+    @Test func readsAGradientFill() throws {
+        let source = "Rectangle().fill(.linearGradient(colors: [.pink, .orange], startPoint: .top, endPoint: .bottom))"
+        let result = CodeLabParser.parse(source)
+        #expect(result.error == nil)
+
+        let part = try #require(result.document?.root.children.first)
+        #expect(part.kind == .gradient)
+        #expect(part.tint == .pink)
+        #expect(part.gradientEnd == .orange)
+    }
+
+    @Test func readsShadowAndBlur() throws {
+        let result = CodeLabParser.parse("Circle().shadow(radius: 8).blur(radius: 3)")
+        #expect(result.error == nil)
+
+        let part = try #require(result.document?.root.children.first)
+        #expect(part.shadowRadius == 8)
+        #expect(part.blurRadius == 3)
+    }
+
+    @Test func readsThroughAContainer() throws {
+        let result = CodeLabParser.parse("ScrollView { Text(\"A\") Text(\"B\") }")
+        #expect(result.error == nil)
+
+        let root = try #require(result.document?.root)
+        #expect(root.children.count == 2)
+    }
+
+    @Test func readsASystemFontSize() throws {
+        let result = CodeLabParser.parse("Text(\"Hi\").font(.system(size: 24))")
+        #expect(result.error == nil)
+
+        let part = try #require(result.document?.root.children.first)
+        #expect(part.fontSize == 24)
+    }
 }
 
 struct PracticeRunTests {
@@ -130,5 +166,203 @@ struct ProgressStoreTests {
         }
         #expect(store.todayCount == 3)
         #expect(store.metGoal(on: Date()))
+    }
+}
+
+
+struct SolutionsTests {
+
+    @Test func aPlainLanguageRequestFindsItsAnswer() {
+        let matches = Solutions.match("put text in the background")
+
+        #expect(matches.first?.id == "text-on-background")
+    }
+
+    @Test func theFirstMatchIsTheStrongest() {
+        let matches = Solutions.match("make a card")
+
+        #expect(matches.first?.id == "card")
+    }
+
+    @Test func anEmptyOrUnrelatedQueryFindsNothing() {
+        #expect(Solutions.match("   ").isEmpty)
+        #expect(Solutions.match("quantum flux capacitor").isEmpty)
+    }
+
+    @Test func aVagueRequestGetsNoAnswer() {
+        #expect(Solutions.match("how do I change something").isEmpty)
+    }
+
+    @Test func theRequestIsMatchedNotJustOneOfItsWords() {
+        let matches = Solutions.match("how do I put text over an image")
+
+        #expect(matches.first?.id == "text-over-image")
+    }
+
+    @Test func aReaderSpellingIsFoldedIn() {
+        let matches = Solutions.match("change the colour of my text")
+
+        #expect(matches.first?.id == "colour")
+    }
+
+    @Test func theSuggestedRequestsAllFindAnAnswer() {
+        let chips = [
+            "put text in the background",
+            "make a card",
+            "round the corners",
+            "animate a shape",
+            "show an icon"
+        ]
+
+        for chip in chips {
+            #expect(!Solutions.match(chip).isEmpty, "\(chip) should find an answer")
+        }
+    }
+}
+
+
+struct SearchTermsTests {
+
+    @Test func fillerAroundAWordStillFindsIt() {
+        #expect(SearchTerms.matches("how do I add a shadow", in: [".shadow"]))
+    }
+
+    @Test func aWordThatIsNotThereStopsTheMatch() {
+        #expect(!SearchTerms.matches("shadow border", in: [".shadow"]))
+    }
+
+    @Test func aQueryOfNothingButFillerFallsBackToThePhrase() {
+        #expect(SearchTerms.matches("", in: [".shadow"]))
+        #expect(!SearchTerms.matches("add a view", in: [".shadow"]))
+    }
+}
+
+
+struct SpeedRoundTests {
+
+    @Test func theSpeedPoolAsksEachQuestionOnce() {
+        let pool = MixedRun.speedPool()
+
+        #expect(!pool.isEmpty)
+
+        let ids = pool.map(\.id)
+        #expect(Set(ids).count == ids.count)
+    }
+
+    @Test func theRecapOnlyCountsRecentRuns() {
+        let store = ProgressStore()
+        store.reset()
+
+        store.recordSpeedRun(score: 4, outOf: 6)
+
+        #expect(store.runs.count == 1)
+        #expect(store.bestSpeedScore == 4)
+        #expect(store.runs(since: Date().addingTimeInterval(-60)).count == 1)
+    }
+}
+
+
+struct CurriculumTests {
+
+    @Test func everyChapterHasLessonsAndPracticeQuestions() {
+        #expect(Curriculum.chapters.count == 8)
+
+        for chapter in Curriculum.chapters {
+            #expect(!chapter.lessons.isEmpty, "\(chapter.title) has lessons")
+            #expect(!Challenges.questions(for: chapter.id).isEmpty, "\(chapter.title) has questions")
+        }
+    }
+}
+
+struct AchievementTests {
+
+    @Test func learningTheFirstLessonEarnsItsBadge() {
+        let store = ProgressStore()
+        store.reset()
+
+        guard let lesson = Curriculum.allLessons.first else {
+            Issue.record("The curriculum has no lessons")
+            return
+        }
+
+        store.toggle(lesson.id)
+
+        #expect(store.earnedAchievementCount >= 1)
+        #expect(store.earnedDate(for: Achievement.all[0]) != nil)
+    }
+}
+
+
+struct DailyTipsTests {
+
+    @Test func everyDayGetsATip() {
+        #expect(DailyTips.all.count >= 20)
+
+        let today = DailyTips.tip(for: Date())
+        #expect(!today.title.isEmpty)
+        #expect(!today.body.isEmpty)
+        #expect(!today.code.isEmpty)
+    }
+
+    @Test func theTipRotatesWithTheDay() {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: Date())
+        let first = DailyTips.tip(for: start)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        let second = DailyTips.tip(for: tomorrow)
+
+        #expect(first.title != second.title)
+    }
+
+    @Test func theDayKeyChangesAtMidnight() {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: Date())
+        let end = calendar.date(byAdding: .hour, value: 23, to: start) ?? start
+
+        #expect(DailyTips.dayKey(for: start) == DailyTips.dayKey(for: end))
+    }
+}
+
+struct SnippetStoreTests {
+
+    @Test func savingUnderTheSameNameReplacesTheSnippet() {
+        let store = SnippetStore()
+        let name = "Test snippet \(UUID().uuidString)"
+
+        store.save(name: name, source: "Text(\"One\")")
+        store.save(name: name, source: "Text(\"Two\")")
+
+        let matches = store.snippets.filter { $0.name == name }
+        #expect(matches.count == 1)
+        #expect(matches.first?.source == "Text(\"Two\")")
+
+        if let snippet = matches.first {
+            store.remove(snippet.id)
+        }
+    }
+
+    @Test func theFirstLineIgnoresBlankLinesAndIndentation() {
+        let snippet = CodeSnippet(
+            name: "Card",
+            source: "\n\n    VStack {\n        Text(\"Hi\")\n    }",
+            savedAt: Date()
+        )
+
+        #expect(snippet.firstLine == "VStack {")
+    }
+}
+
+struct ReplayRunTests {
+
+    @Test func aReplayIsRecordedAsItsOwnKind() {
+        let store = ProgressStore()
+        store.reset()
+
+        store.recordReplayRun(score: 2, outOf: 3)
+
+        #expect(store.runs.count == 1)
+        #expect(store.runs.first?.kind == "replay")
+        #expect(store.runs.first?.title == "Retry")
+        #expect(store.bestMixedTotal == 0)
     }
 }
