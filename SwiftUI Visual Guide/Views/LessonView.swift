@@ -422,9 +422,7 @@ struct LessonView: View {
 #Preview {
     NavigationStack {
         LessonView(lesson: FoundationsChapter.textLesson)
-            .environmentObject(ProgressStore())
-            .environmentObject(SessionSettings())
-            .environmentObject(NotesStore())
+            .previewStores()
     }
 }
 

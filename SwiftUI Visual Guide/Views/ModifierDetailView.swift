@@ -201,5 +201,6 @@ struct ModifierDetailView: View {
 #Preview {
     NavigationStack {
         ModifierDetailView(entry: ModifierLibrary.entries[4])
+            .previewStores()
     }
 }

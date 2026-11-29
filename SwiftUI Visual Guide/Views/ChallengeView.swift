@@ -409,6 +409,6 @@ struct ChallengeResultView: View {
 #Preview {
     NavigationStack {
         ChallengeView(chapter: FoundationsChapter.chapter)
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

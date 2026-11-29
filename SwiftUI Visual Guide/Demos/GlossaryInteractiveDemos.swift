@@ -722,3 +722,41 @@ struct GlossarySchemeReader: View {
             .font(.subheadline.weight(.medium))
     }
 }
+
+
+#Preview("Interactive demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            GlossaryMonospacedDigitView()
+            GlossaryFormDemo()
+            GlossarySectionDemo()
+            GlossaryListSelectDemo()
+            GlossarySwipeActionsDemo()
+            GlossaryOnDeleteDemo()
+            GlossaryOnMoveDemo()
+            GlossaryRefreshableDemo()
+            GlossaryNavigationPushDemo()
+            GlossaryNavTitleDemo()
+            GlossaryNavigationDestinationDemo()
+            GlossaryToolbarDemo()
+            GlossarySearchableDemo()
+            GlossaryFullScreenCoverDemo()
+            GlossaryConfirmationDialogDemo()
+            GlossarySimultaneousGestureDemo()
+            GlossaryContentShapeDemo()
+            GlossaryContextMenuDemo()
+            GlossaryWithAnimationDemo()
+            GlossaryMatchedGeometryDemo()
+            GlossaryPhaseAnimatorDemo()
+            GlossaryTransactionDemo()
+            GlossaryAccessibilityDemo(mode: .label)
+            GlossaryAccessibilityDemo(mode: .hint)
+            GlossarySystemPresentationDemo(mode: .scheme)
+            GlossaryIgnoresSafeAreaDemo()
+            GlossaryEnvironmentDemo(mode: .colorSchemeModifier)
+            GlossarySchemeReader()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

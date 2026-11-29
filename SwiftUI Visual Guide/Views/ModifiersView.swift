@@ -193,4 +193,5 @@ struct ModifierRow: View {
 
 #Preview {
     ModifiersView()
+        .previewStores()
 }

@@ -407,3 +407,38 @@ struct PlaygroundKindPicker: View {
         .accessibilityLabel("Container type")
     }
 }
+
+
+#Preview("Playground pieces") {
+    PlaygroundPiecesPreview()
+        .previewStores()
+}
+
+private struct PlaygroundPiecesPreview: View {
+    @StateObject private var store = PlaygroundStore()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                PlaygroundAddBar(store: store, stackID: store.document.root.id) { _ in }
+
+                PlaygroundStackList(store: store, stackID: store.document.root.id)
+
+                PlaygroundSliderRow(title: "Spacing", value: .constant(12), range: 0...40)
+
+                PlaygroundKindPicker(store: store, stackID: store.document.root.id)
+
+                HStack(spacing: 14) {
+                    ForEach(store.document.root.children.prefix(3)) { part in
+                        PlaygroundSwatch(part: part)
+                    }
+                }
+
+                if let part = store.document.root.children.first {
+                    PlaygroundPartRow(store: store, part: part)
+                }
+            }
+            .padding(20)
+        }
+    }
+}

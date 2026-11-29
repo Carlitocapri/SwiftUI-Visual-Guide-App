@@ -373,6 +373,6 @@ struct CodeLabView: View {
 #Preview {
     NavigationStack {
         CodeLabView()
-            .environmentObject(PlaygroundStore())
+            .previewStores()
     }
 }

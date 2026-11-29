@@ -533,3 +533,37 @@ struct GlossaryButtonBorderShapeView: View {
         }
     }
 }
+
+
+#Preview("Cheat sheet demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            GlossaryToggleView()
+            GlossarySliderView()
+            GlossaryListView()
+            GlossaryNavigationDemo()
+            GlossaryTabDemo()
+            GlossaryTaskView()
+            GlossaryEnvironmentView()
+            GlossaryStateObjectView()
+            GlossaryIdentityCounter()
+            GlossaryIDView()
+            GlossaryStepperView()
+            GlossarySecureFieldView()
+            GlossaryTextEditorView()
+            GlossaryDatePickerView()
+            GlossaryDragView()
+            GlossaryHitTestingView()
+            GlossaryObservedHost()
+            GlossaryEnvironmentObjectHost()
+            GlossaryObservableView()
+            GlossaryOnAppearView()
+            GlossaryOnChangeView()
+            GlossaryFocusView()
+            GlossaryPickerStyleView()
+            GlossaryButtonBorderShapeView()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

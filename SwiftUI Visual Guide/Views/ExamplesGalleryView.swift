@@ -106,5 +106,6 @@ struct ExampleGalleryCard: View {
 #Preview {
     NavigationStack {
         ExamplesGalleryView()
+            .previewStores()
     }
 }

@@ -427,5 +427,6 @@ struct FlashCardsView: View {
 #Preview {
     NavigationStack {
         FlashCardsView()
+            .previewStores()
     }
 }

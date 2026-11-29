@@ -671,6 +671,6 @@ struct MixedPracticeView: View {
 #Preview {
     NavigationStack {
         MixedPracticeView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

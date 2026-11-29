@@ -212,4 +212,5 @@ struct WelcomeTour: View {
 
 #Preview {
     WelcomeTour(onFinish: {})
+        .previewStores()
 }

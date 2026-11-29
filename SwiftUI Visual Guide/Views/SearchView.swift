@@ -538,8 +538,6 @@ struct SearchView: View {
 #Preview {
     NavigationStack {
         SearchView()
-            .environmentObject(NotesStore())
-            .environmentObject(ProgressStore())
-            .environmentObject(SessionSettings())
+            .previewStores()
     }
 }

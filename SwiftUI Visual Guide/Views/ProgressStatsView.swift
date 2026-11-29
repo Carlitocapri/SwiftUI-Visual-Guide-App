@@ -326,6 +326,6 @@ struct ProgressStatsView: View {
 #Preview {
     NavigationStack {
         ProgressStatsView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

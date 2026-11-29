@@ -112,4 +112,5 @@ struct DailyGoalCelebration: View {
         DailyGoalRing(count: 2, goal: 3)
         DailyGoalRing(count: 5, goal: 5)
     }
+    .previewStores()
 }

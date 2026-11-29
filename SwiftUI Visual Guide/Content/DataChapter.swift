@@ -286,3 +286,16 @@ enum DataChapter {
         }
     )
 }
+
+
+#Preview("Data demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            DataChapter.AsyncDemo()
+            DataChapter.ObservableDemo()
+            DataChapter.StorageDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

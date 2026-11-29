@@ -414,6 +414,6 @@ struct GlossaryDetailView: View {
 #Preview {
     NavigationStack {
         GlossaryDetailView(entry: Glossary.entries[14])
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

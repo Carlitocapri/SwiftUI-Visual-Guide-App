@@ -214,6 +214,6 @@ struct LessonRow: View {
 #Preview {
     NavigationStack {
         ChapterDetailView(chapter: FoundationsChapter.chapter)
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

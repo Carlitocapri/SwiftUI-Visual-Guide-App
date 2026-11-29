@@ -121,3 +121,18 @@ struct ProgressRing: View {
         .frame(width: size, height: size)
     }
 }
+
+
+#Preview {
+    VStack(spacing: 22) {
+        PreviewCanvas {
+            Text("A live view")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+        }
+
+        ProgressRing(progress: 0.42)
+    }
+    .padding()
+    .previewStores()
+}

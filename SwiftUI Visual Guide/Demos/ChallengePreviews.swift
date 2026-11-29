@@ -149,3 +149,20 @@ struct RollingNumberDemo: View {
             .repeatingAction(every: 1.0) { count += 1 }
     }
 }
+
+
+#Preview("Challenge previews") {
+    ScrollView {
+        VStack(spacing: 24) {
+            PulseWidthDemo()
+            BouncyCircleDemo()
+            ScaleFadeCardDemo()
+            SlideInCardDemo()
+            PulseRepeatCircleDemo()
+            BounceSymbolDemo()
+            RollingNumberDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

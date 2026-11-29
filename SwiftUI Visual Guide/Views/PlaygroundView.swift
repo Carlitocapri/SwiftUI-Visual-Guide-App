@@ -319,4 +319,5 @@ struct PlaygroundView: View {
 
 #Preview {
     PlaygroundView()
+        .previewStores()
 }

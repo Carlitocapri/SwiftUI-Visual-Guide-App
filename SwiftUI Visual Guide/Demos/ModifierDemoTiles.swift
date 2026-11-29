@@ -222,3 +222,22 @@ struct BounceTile: View {
         .onTapGesture { taps += 1 }
     }
 }
+
+
+#Preview("Effect tiles") {
+    ScrollView {
+        VStack(spacing: 24) {
+            TapGestureTile(active: false)
+            TapGestureTile(active: true)
+            LongPressTile(active: true)
+            SheetTile(presents: false)
+            AlertTile(presents: false)
+            AnimationTile(animated: true)
+            TransitionTile(animated: true)
+            NumericTile(animated: true)
+            BounceTile(active: true)
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

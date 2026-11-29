@@ -1037,5 +1037,5 @@ struct ProgressBar: View {
 
 #Preview {
     HomeView()
-        .environmentObject(ProgressStore())
+        .previewStores()
 }

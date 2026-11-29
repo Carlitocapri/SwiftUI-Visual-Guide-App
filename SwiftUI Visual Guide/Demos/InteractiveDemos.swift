@@ -783,3 +783,28 @@ struct ForEachDemo: View {
         }
     }
 }
+
+
+#Preview("Lesson demos") {
+    ScrollView {
+        VStack(spacing: 26) {
+            StackDemo(horizontal: true, spacing: 12)
+            StackDemo(horizontal: false, spacing: 12)
+            GridDemo(columns: 3, spacing: 8)
+            TintCard(index: 0)
+            ButtonDemo()
+            ToggleSliderDemo()
+            TextFieldDemo()
+            PickerDemo(styleIndex: 0)
+            AnimateDemo(values: DemoValues())
+            SpringDemo()
+            TransitionDemo()
+            StateDemo()
+            RatingStars(rating: .constant(3))
+            BindingDemo()
+            ForEachDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

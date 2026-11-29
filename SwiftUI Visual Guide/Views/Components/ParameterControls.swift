@@ -227,3 +227,18 @@ struct ParameterControls: View {
         )
     }
 }
+
+
+#Preview {
+    ParameterControls(
+        values: .constant(DemoValues()),
+        params: [
+            .slider("Corner radius", \DemoValues.radius, 0...40, 1),
+            .toggle("Shadow on the word", \DemoValues.isOn),
+            .choice("Shape", \DemoValues.choice, ["Rounded", "Capsule", "Circle", "Rectangle", "Star"]),
+            .menu("Size", \DemoValues.sizeIndex, ["Mini", "Small", "Regular", "Large"])
+        ]
+    )
+    .padding()
+    .previewStores()
+}

@@ -160,6 +160,6 @@ struct AchievementsView: View {
 #Preview {
     NavigationStack {
         AchievementsView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

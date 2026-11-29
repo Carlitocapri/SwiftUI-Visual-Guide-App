@@ -373,3 +373,27 @@ struct GlossarySignatureCard: View {
         }
     }
 }
+
+
+#Preview("Rendering demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            DrawingGroupDemo()
+            LayoutDirectionDemo()
+            VisualEffectDemo()
+            ContainerRelativeDemo()
+            ScrollAnchorDemo()
+            ScrollTransitionDemo()
+            ScrollPhaseDemo()
+            ToolbarBackgroundDemo()
+            PopoverDemo()
+            MatchedGeometryDemo()
+            ChartsDemo()
+            FrameMaxDemo()
+            TextFieldStyleDemo()
+            GlossarySignatureCard(entry: Glossary.entries[0])
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

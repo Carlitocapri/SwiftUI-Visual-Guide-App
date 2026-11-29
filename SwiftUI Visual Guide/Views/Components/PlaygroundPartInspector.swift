@@ -478,3 +478,20 @@ struct PlaygroundPartInspector: View {
         }
     }
 }
+
+
+#Preview("Part inspector") {
+    PlaygroundInspectorPreview()
+        .previewStores()
+}
+
+private struct PlaygroundInspectorPreview: View {
+    @StateObject private var store = PlaygroundStore()
+
+    var body: some View {
+        ScrollView {
+            PlaygroundPartInspector(store: store, partID: store.document.root.id) { }
+                .padding(20)
+        }
+    }
+}

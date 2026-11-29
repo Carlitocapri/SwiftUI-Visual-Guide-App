@@ -254,6 +254,6 @@ struct StreakView: View {
 #Preview {
     NavigationStack {
         StreakView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

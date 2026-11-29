@@ -541,3 +541,18 @@ enum ModifiersChapter {
         }
     )
 }
+
+
+#Preview("Hand-drawn shapes") {
+    VStack(spacing: 20) {
+        ModifiersChapter.StarShape()
+            .fill(.indigo)
+            .frame(width: 160, height: 160)
+
+        ModifiersChapter.StarShape(points: 8, innerRatio: 0.7)
+            .stroke(.pink, lineWidth: 3)
+            .frame(width: 160, height: 160)
+    }
+    .padding()
+    .previewStores()
+}

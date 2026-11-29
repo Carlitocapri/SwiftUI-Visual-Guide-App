@@ -217,3 +217,17 @@ struct ExampleMountainShape: Shape {
         return path
     }
 }
+
+
+#Preview("Example screens") {
+    ScrollView {
+        VStack(spacing: 24) {
+            ExampleProfileScreen()
+            ExampleSettingsScreen()
+            ExampleFeedScreen()
+            ExampleMountainScene()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

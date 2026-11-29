@@ -136,3 +136,19 @@ struct DrawOnSymbolDemo: View {
             .accessibilityLabel("A symbol drawing itself on")
     }
 }
+
+
+#Preview("More demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            GeometryReport()
+            StoredCounterDemo()
+            TimerDemo()
+            AsymmetricTransitionDemo()
+            StiffSpringDemo()
+            DrawOnSymbolDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

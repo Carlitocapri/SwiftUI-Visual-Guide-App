@@ -100,6 +100,8 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 
 There are no third-party dependencies, no packages to resolve and no keys to enter.
 
+Every view in the project previews on its own: every screen, component and demo carries a `#Preview` (the 115 demos are gathered file by file in one scrollable canvas each), and each preview calls `.previewStores()`, which hands it the progress, settings, notes and playground stores the app injects at launch, so nothing crashes in the preview canvas on a missing environment object.
+
 ## Project structure
 
 ```

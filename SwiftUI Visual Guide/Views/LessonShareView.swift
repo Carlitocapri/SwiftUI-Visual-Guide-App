@@ -224,4 +224,5 @@ struct ActivityView: UIViewControllerRepresentable {
 
 #Preview {
     LessonShareView(lesson: FoundationsChapter.textLesson, values: FoundationsChapter.textLesson.initial)
+        .previewStores()
 }

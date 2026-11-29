@@ -138,5 +138,6 @@ struct ExampleScreenViewer: View {
 #Preview {
     NavigationStack {
         ExampleScreenViewer(screen: ExampleScreens.all[0])
+            .previewStores()
     }
 }

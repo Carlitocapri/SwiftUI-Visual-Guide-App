@@ -166,5 +166,5 @@ struct SolutionDetailView: View {
 
 #Preview {
     SolutionDetailView(solution: Solutions.all[0])
-        .environmentObject(ProgressStore())
+        .previewStores()
 }

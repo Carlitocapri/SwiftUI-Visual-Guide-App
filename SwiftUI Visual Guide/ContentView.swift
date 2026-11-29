@@ -116,5 +116,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environmentObject(ProgressStore())
+        .previewStores()
 }

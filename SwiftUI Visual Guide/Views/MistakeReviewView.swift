@@ -310,8 +310,6 @@ struct MistakeReviewView: View {
             total: 10,
             isDrill: false
         )
-        .environmentObject(ProgressStore())
-        .environmentObject(SessionSettings())
-        .environmentObject(NotesStore())
+        .previewStores()
     }
 }

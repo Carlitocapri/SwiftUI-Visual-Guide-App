@@ -578,3 +578,18 @@ enum AdvancedChapter {
         }
     )
 }
+
+
+#Preview("Advanced demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            MeasuredCard()
+            CanvasRings(count: 9)
+            MatchedCard()
+            AdvancedChapter.AccessibilityDemo()
+            AdvancedChapter.ChartDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

@@ -223,5 +223,6 @@ struct ComparePickerSheet: View {
 #Preview {
     NavigationStack {
         CompareEntriesView()
+            .previewStores()
     }
 }

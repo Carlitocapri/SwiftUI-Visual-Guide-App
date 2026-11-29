@@ -303,3 +303,21 @@ struct PlaygroundLeafView: View {
         .frame(width: part.shapeSize.width, height: part.shapeSize.height)
     }
 }
+
+
+#Preview {
+    ScrollView {
+        VStack(spacing: 22) {
+            PlaygroundPreview(document: .starter)
+
+            PlaygroundStackView(part: PlaygroundDocument.starter.root, cornerRadius: 18)
+
+            PlaygroundLeafView(
+                part: PlaygroundPart(kind: .roundedRectangle, tint: .pink, strokeTint: .indigo, strokeWidth: 3),
+                cornerRadius: 18
+            )
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

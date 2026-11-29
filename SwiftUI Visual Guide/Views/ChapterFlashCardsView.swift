@@ -330,8 +330,6 @@ struct ChapterFlashCardsView: View {
 #Preview {
     NavigationStack {
         ChapterFlashCardsView(chapter: FoundationsChapter.chapter)
-            .environmentObject(ProgressStore())
-            .environmentObject(SessionSettings())
-            .environmentObject(NotesStore())
+            .previewStores()
     }
 }

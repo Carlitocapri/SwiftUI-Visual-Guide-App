@@ -54,3 +54,10 @@ struct OpenInPlaygroundButton: View {
         }
     }
 }
+
+
+#Preview {
+    OpenInPlaygroundButton(code: "Text(\"Hello, SwiftUI\")")
+        .padding()
+        .previewStores()
+}

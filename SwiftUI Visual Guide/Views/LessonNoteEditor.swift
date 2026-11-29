@@ -73,3 +73,9 @@ struct LessonNoteEditor: View {
             || notes.note(for: lesson.id) != nil
     }
 }
+
+
+#Preview {
+    LessonNoteEditor(lesson: FoundationsChapter.textLesson, initialText: "")
+        .previewStores()
+}

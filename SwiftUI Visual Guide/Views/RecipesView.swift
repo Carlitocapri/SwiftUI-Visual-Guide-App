@@ -414,7 +414,6 @@ struct RecipeCanvas: View {
 #Preview {
     NavigationStack {
         RecipesView()
-            .environmentObject(PlaygroundStore())
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

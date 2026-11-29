@@ -145,4 +145,5 @@ struct SymbolBrowserView: View {
 
 #Preview {
     SymbolBrowserView { _ in }
+        .previewStores()
 }

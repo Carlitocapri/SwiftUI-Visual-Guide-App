@@ -62,3 +62,18 @@ struct MiniEffectTile: View {
         }
     }
 }
+
+
+#Preview {
+    VStack(spacing: 20) {
+        ComparePair(
+            before: AnyView(Text("Before").font(.headline).padding()),
+            after: AnyView(Text("After").font(.headline).foregroundStyle(Theme.accent).padding()),
+            height: 130
+        )
+
+        MiniEffectTile(content: AnyView(Text("Tile").font(.subheadline)))
+    }
+    .padding()
+    .previewStores()
+}

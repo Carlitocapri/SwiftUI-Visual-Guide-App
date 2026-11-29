@@ -395,3 +395,17 @@ enum NavigationChapter {
         }
     )
 }
+
+
+#Preview("Navigation demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            NavigationChapter.PushValueDemo()
+            NavigationChapter.PresentDemo()
+            NavigationChapter.ListDemo()
+            NavigationChapter.FormDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

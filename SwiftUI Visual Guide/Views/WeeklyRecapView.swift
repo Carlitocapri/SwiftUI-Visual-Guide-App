@@ -293,6 +293,6 @@ private extension View {
 #Preview {
     NavigationStack {
         WeeklyRecapView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

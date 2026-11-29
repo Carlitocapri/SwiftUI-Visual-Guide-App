@@ -109,5 +109,6 @@ struct PlaygroundStackEditorView: View {
 #Preview {
     NavigationStack {
         PlaygroundStackEditorView(store: PlaygroundStore(), stackID: UUID())
+            .previewStores()
     }
 }

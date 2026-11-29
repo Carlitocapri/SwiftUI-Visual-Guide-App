@@ -184,6 +184,6 @@ struct SetupsView: View {
 #Preview {
     NavigationStack {
         SetupsView()
-            .environmentObject(PlaygroundStore())
+            .previewStores()
     }
 }

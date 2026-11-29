@@ -306,3 +306,25 @@ struct GlassIDDemo: View {
         }
     }
 }
+
+
+#Preview("Coverage demos") {
+    ScrollView {
+        VStack(spacing: 24) {
+            AccessibilityGapDemo(variant: 0)
+            NavigationChromeDemo(showsBackButtonHidden: false)
+            PresentationStyleDemo()
+            ScrollSnapDemo()
+            ScrollBounceDemo()
+            SearchSuggestionsDemo()
+            DisclosureGapDemo()
+            MenuStyleDemo()
+            ListSectionSeparatorDemo()
+            OnChangeInitialDemo()
+            DragDropDemo()
+            GlassIDDemo()
+        }
+        .padding(20)
+    }
+    .previewStores()
+}

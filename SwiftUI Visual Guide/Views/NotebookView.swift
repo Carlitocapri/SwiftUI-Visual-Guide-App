@@ -217,6 +217,6 @@ struct NotebookView: View {
 #Preview {
     NavigationStack {
         NotebookView()
-            .environmentObject(NotesStore())
+            .previewStores()
     }
 }

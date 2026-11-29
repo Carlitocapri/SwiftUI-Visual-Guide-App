@@ -154,6 +154,6 @@ struct SettingsView: View {
 #Preview {
     NavigationStack {
         SettingsView()
-            .environmentObject(ProgressStore())
+            .previewStores()
     }
 }

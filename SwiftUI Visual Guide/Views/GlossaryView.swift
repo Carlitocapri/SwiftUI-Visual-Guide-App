@@ -758,5 +758,5 @@ struct GlossaryInlineCard: View {
 
 #Preview {
     GlossaryView()
-        .environmentObject(ProgressStore())
+        .previewStores()
 }

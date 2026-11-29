@@ -70,3 +70,19 @@ struct LightDarkCanvas<Content: View>: View {
         return min(1, width / designWidth)
     }
 }
+
+
+#Preview {
+    LightDarkCanvas {
+        VStack(spacing: 8) {
+            Text("Light and dark")
+                .font(.headline)
+
+            Text("The same view, side by side.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+    .padding()
+    .previewStores()
+}
