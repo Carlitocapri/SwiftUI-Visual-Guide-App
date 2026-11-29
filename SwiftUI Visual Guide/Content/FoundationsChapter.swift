@@ -30,30 +30,54 @@ enum FoundationsChapter {
         bullets: [
             "`Text` is the simplest view: hand it a string and it draws it.",
             "Everything you chain after the dot is a modifier — `.font()` picks the typeface, `.foregroundStyle()` the colour.",
-            "`.system(size:weight:design:)` gives full control. Try `.rounded` for a softer look."
+            "`.system(size:weight:design:)` gives full control, and `design` has four cuts: `.default`, `.serif`, `.rounded` and `.monospaced`.",
+            "Tap a font button in the preview to switch between them: serif for editorial text, rounded for a friendlier feel, monospaced for code and digits that must line up."
         ],
-        tip: "Text wraps on its own. Add `.multilineTextAlignment(.center)` to centre each line.",
+        tip: "`.fontDesign(.serif)` changes an existing font's design without restating its size or weight.",
         params: [
             .text("Message", \DemoValues.text),
-            .slider("Font size", \DemoValues.fontSize, 14...40, 1)
+            .slider("Font size", \DemoValues.fontSize, 14...40, 1),
+            .choice("Font", \DemoValues.choice, fontDesignNames)
         ],
-        initial: DemoValues(text: "Hello, SwiftUI"),
+        initial: DemoValues(text: "Hello, SwiftUI", choice: 2),
         code: { v in
             """
             Text("\(v.text)")
-                .font(.system(size: \(Fmt.num(v.fontSize)), weight: .semibold, design: .rounded))
+                .font(.system(size: \(Fmt.num(v.fontSize)), weight: .semibold, design: \(fontDesignCode(v.choice))))
                 .multilineTextAlignment(.center)
             """
         },
         demo: { v in
             AnyView(
                 Text(v.text)
-                    .font(.system(size: v.fontSize, weight: .semibold, design: .rounded))
+                    .font(.system(size: v.fontSize, weight: .semibold, design: fontDesign(v.choice)))
                     .multilineTextAlignment(.center)
                     .padding(24)
+                    .animation(.snappy, value: v.choice)
             )
         }
     )
+
+    /// The four system font designs, in the order the Font control lists them.
+    static let fontDesignNames = ["Default", "Serif", "Rounded", "Monospaced"]
+
+    static func fontDesign(_ index: Int) -> Font.Design {
+        switch index {
+        case 1: return .serif
+        case 2: return .rounded
+        case 3: return .monospaced
+        default: return .default
+        }
+    }
+
+    static func fontDesignCode(_ index: Int) -> String {
+        switch index {
+        case 1: return ".serif"
+        case 2: return ".rounded"
+        case 3: return ".monospaced"
+        default: return ".default"
+        }
+    }
 
     // MARK: - SF Symbols
 
@@ -105,7 +129,7 @@ enum FoundationsChapter {
         ],
         tip: "Use `.frame(maxWidth: .infinity, alignment: .leading)` on a stack's children when you want them to stretch.",
         params: [
-            .toggle("Lay out horizontally", \DemoValues.isOn),
+            .switchToggle(on: "Use an HStack", off: "Use a VStack", \DemoValues.isOn),
             .slider("Spacing", \DemoValues.spacing, 0...40, 1)
         ],
         initial: DemoValues(spacing: 12, isOn: false),
@@ -134,21 +158,27 @@ enum FoundationsChapter {
         subtitle: "Pile views on top of each other, back to front.",
         bullets: [
             "ZStack layers its children along the z axis: the first view you list sits furthest back.",
+            "Both circles are children of the stack — the one written later draws on top of the one before it.",
             "It is the everyday tool for badges, avatars and text over a shape.",
             "The stack is only as big as its biggest child, so give shapes a frame."
         ],
         tip: "`.overlay` and `.background` are ZStacks that follow another view's size — try them in Layout.",
         params: [
-            .slider("Circle size", \DemoValues.radius, 120...240, 1),
+            .slider("Back circle", \DemoValues.radius, 120...240, 1),
+            .slider("Front circle", \DemoValues.innerSize, 40...240, 1),
             .slider("Text size", \DemoValues.fontSize, 16...44, 1)
         ],
-        initial: DemoValues(radius: 180, fontSize: 30),
+        initial: DemoValues(radius: 180, fontSize: 30, innerSize: 110),
         code: { v in
             """
             ZStack {
                 Circle()
                     .fill(.indigo.opacity(0.18))
                     .frame(width: \(Fmt.num(v.radius)), height: \(Fmt.num(v.radius)))
+
+                Circle()
+                    .fill(.pink.opacity(0.25))
+                    .frame(width: \(Fmt.num(v.innerSize)), height: \(Fmt.num(v.innerSize)))
 
                 Text("SwiftUI")
                     .font(.system(size: \(Fmt.num(v.fontSize)), weight: .bold, design: .rounded))
@@ -163,8 +193,8 @@ enum FoundationsChapter {
                         .frame(width: v.radius, height: v.radius)
 
                     Circle()
-                        .fill(.indigo.opacity(0.14))
-                        .frame(width: v.radius * 0.62, height: v.radius * 0.62)
+                        .fill(.pink.opacity(0.25))
+                        .frame(width: v.innerSize, height: v.innerSize)
 
                     Text("SwiftUI")
                         .font(.system(size: v.fontSize, weight: .bold, design: .rounded))

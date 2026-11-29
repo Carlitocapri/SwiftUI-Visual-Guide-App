@@ -68,12 +68,107 @@ enum NavigationChapter {
 
     // MARK: - Pushing values
 
+    /// A mini flow inside the preview: the list, then the screen for the value
+    /// you tapped, with its own back control. It never touches the lesson's own
+    /// navigation stack, so the back button can't throw you out of the lesson.
+    struct PushValueDemo: View {
+        @State private var selection: String?
+
+        private let fruits = ["Pears", "Plums"]
+
+        var body: some View {
+            ZStack {
+                if let selection {
+                    detail(selection)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    list
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(10)
+            .animation(.snappy, value: selection)
+        }
+
+        private var list: some View {
+            VStack(spacing: 0) {
+                ForEach(fruits, id: \.self) { name in
+                    Button {
+                        selection = name
+                    } label: {
+                        HStack {
+                            Text(name)
+                                .font(.body)
+                                .foregroundStyle(.primary)
+
+                            Spacer(minLength: 0)
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 14)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+
+                    if name != fruits.last {
+                        Divider()
+                            .padding(.leading, 14)
+                    }
+                }
+            }
+            .background(
+                Color(uiColor: .secondarySystemGroupedBackground),
+                in: .rect(cornerRadius: 18)
+            )
+        }
+
+        private func detail(_ name: String) -> some View {
+            VStack(spacing: 10) {
+                HStack {
+                    Button {
+                        selection = nil
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(width: 32, height: 32)
+                            .background(Theme.accent.opacity(0.12), in: .circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back to the list")
+
+                    Spacer(minLength: 0)
+                }
+
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: 34))
+                    .foregroundStyle(.green)
+
+                Text(name)
+                    .font(.title2.weight(.semibold))
+
+                Text("The screen the value “\(name)” maps to.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
     static let pushValueLesson = Lesson(
         id: "navigation.value",
         title: "Push a value",
         subtitle: "Links that carry data, and one place that maps a value to a screen.",
         bullets: [
             "`NavigationLink(value:)` pushes a value; `.navigationDestination(for:)` decides which screen that value opens.",
+            "In the preview, tap Pears or Plums and its own screen slides in; the back chevron returns to the list.",
             "The value has to be `Hashable` — a `String`, a model's `id`, or an enum.",
             "Keeping the mapping in one place means many links can reach the same screen."
         ],
@@ -92,25 +187,7 @@ enum NavigationChapter {
             """
         },
         demo: { _ in
-            AnyView(
-                NavigationStack {
-                    List {
-                        NavigationLink("Pears", value: "Pears")
-                        NavigationLink("Plums", value: "Plums")
-                    }
-                    .listStyle(.insetGrouped)
-                    .navigationDestination(for: String.self) { name in
-                        VStack(spacing: 6) {
-                            Image(systemName: "leaf.fill")
-                                .font(.system(size: 34))
-                                .foregroundStyle(.green)
-                            Text(name).font(.title2.weight(.semibold))
-                        }
-                        .navigationTitle(name)
-                    }
-                }
-                .frame(height: 190)
-            )
+            AnyView(PushValueDemo())
         }
     )
 
@@ -155,18 +232,32 @@ enum NavigationChapter {
         bullets: [
             "`.sheet(isPresented:)` slides a screen up over the current one. Swipe down to dismiss.",
             "`.presentationDetents([.medium])` makes it rest half way instead of covering the screen.",
-            "`.alert` is for a decision, with a button for each outcome — keep it to one question."
+            "`.alert` is for a decision: a title, one question in the message, and a button for each outcome.",
+            "Both are attached to a view and driven by a `@State` Bool — set it true and the sheet or alert appears."
         ],
         tip: "Prefer `.sheet(item:)` when the sheet shows a selected value: it opens only when the value exists.",
         code: { _ in
             """
             @State private var showingSheet = false
+            @State private var showingAlert = false
 
-            Button("Open a sheet") { showingSheet = true }
-                .sheet(isPresented: $showingSheet) {
-                    Text("A sheet")
-                        .presentationDetents([.medium])
-                }
+            VStack(spacing: 12) {
+                Button("Open a sheet") { showingSheet = true }
+                    .buttonStyle(.borderedProminent)
+
+                Button("Ask first") { showingAlert = true }
+                    .buttonStyle(.bordered)
+            }
+            .sheet(isPresented: $showingSheet) {
+                Text("A sheet")
+                    .presentationDetents([.medium])
+            }
+            .alert("Delete this row?", isPresented: $showingAlert) {
+                Button("Delete", role: .destructive) { }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This cannot be undone.")
+            }
             """
         },
         demo: { _ in
@@ -230,20 +321,34 @@ enum NavigationChapter {
         @State private var size = 12.0
 
         var body: some View {
-            Form {
-                Section("About you") {
-                    TextField("Name", text: $name)
-                    Toggle("Dark header", isOn: $dark)
-                }
+            VStack(spacing: 10) {
+                Text("Hello, \(name.isEmpty ? "there" : name)!")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(dark ? Color.white : Color.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(
+                        dark
+                            ? Color.black
+                            : Color(uiColor: .tertiarySystemGroupedBackground),
+                        in: .rect(cornerRadius: 14)
+                    )
+                    .animation(.snappy, value: dark)
+                    .animation(.snappy, value: size)
 
-                Section("Text size") {
-                    Slider(value: $size, in: 10...20, step: 1)
-                    Text("\(Int(size)) pt")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                Form {
+                    Section("About you") {
+                        TextField("Name", text: $name)
+                        Toggle("Dark header", isOn: $dark)
+                    }
+
+                    Section("Text size") {
+                        Slider(value: $size, in: 10...20, step: 1)
+                    }
                 }
+                .frame(height: 140)
             }
-            .frame(height: 230)
+            .padding(.horizontal, 8)
         }
     }
 
@@ -253,17 +358,34 @@ enum NavigationChapter {
         subtitle: "Settings and input, grouped with the platform's own row styling.",
         bullets: [
             "`Form` is a `List` tuned for input: rows are controls, grouped into sections.",
-            "Controls bind straight to state — a `TextField` to a `String`, a `Toggle` to a `Bool`.",
+            "Controls bind straight to state — a `TextField` to a `String`, a `Toggle` to a `Bool`, a `Slider` to a `Double`.",
+            "Both controls in the preview change the header above them, which is what binding to state looks like.",
             "Add a `Section` footer for the sentence that explains what a group of settings does."
         ],
         tip: "Wrap a submit button outside the form, or use `.safeAreaInset` so it stays reachable.",
         code: { _ in
             """
             @State private var name = "Ada"
+            @State private var dark = false
+            @State private var size = 12.0
 
-            Form {
-                Section("About you") {
-                    TextField("Name", text: $name)
+            VStack(spacing: 10) {
+                Text("Hello, \\(name)!")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(dark ? .white : .primary)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(dark ? Color.black : Color(.tertiarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+
+                Form {
+                    Section("About you") {
+                        TextField("Name", text: $name)
+                        Toggle("Dark header", isOn: $dark)
+                    }
+
+                    Section("Text size") {
+                        Slider(value: $size, in: 10...20, step: 1)
+                    }
                 }
             }
             """

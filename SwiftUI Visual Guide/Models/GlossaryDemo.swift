@@ -86,6 +86,25 @@ struct GlossaryDemo {
                     )
                 )
 
+            case let .menu(label, key, options):
+                guard options.count > 1 else { continue }
+
+                groups.append(
+                    GlossaryVariantGroup(
+                        title: label,
+                        variants: options.indices.map { index in
+                            var values = initial
+                            values[keyPath: key] = index
+                            return variant(
+                                group: label,
+                                label: options[index],
+                                values: values,
+                                apply: { $0[keyPath: key] = index }
+                            )
+                        }
+                    )
+                )
+
             case let .toggle(label, key):
                 groups.append(
                     GlossaryVariantGroup(
@@ -96,6 +115,23 @@ struct GlossaryDemo {
                             return variant(
                                 group: label,
                                 label: isOn ? "On" : "Off",
+                                values: values,
+                                apply: { $0[keyPath: key] = isOn }
+                            )
+                        }
+                    )
+                )
+
+            case let .switchToggle(on, off, key):
+                groups.append(
+                    GlossaryVariantGroup(
+                        title: "Toggle",
+                        variants: [(false, off), (true, on)].map { isOn, label in
+                            var values = initial
+                            values[keyPath: key] = isOn
+                            return variant(
+                                group: "Toggle",
+                                label: label,
                                 values: values,
                                 apply: { $0[keyPath: key] = isOn }
                             )

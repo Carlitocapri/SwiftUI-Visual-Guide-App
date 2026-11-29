@@ -29,8 +29,8 @@ struct LessonView: View {
             VStack(alignment: .leading, spacing: 18) {
                 previewSection
 
-                if !lesson.params.isEmpty {
-                    ParameterControls(values: $values, params: lesson.params)
+                if !lesson.visibleParams(values).isEmpty {
+                    ParameterControls(values: $values, params: lesson.visibleParams(values))
                 }
 
                 codeSection
@@ -177,19 +177,18 @@ struct LessonView: View {
                 }
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(CodeHighlighter.highlight(lesson.code(values), scheme: scheme))
-                    .font(.system(size: 13, weight: .regular, design: .monospaced))
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
-                    .padding(14)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.codeBackground(scheme), in: .rect(cornerRadius: 16))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
-            }
+            Text(CodeHighlighter.highlight(lesson.code(values), scheme: scheme))
+                .font(.system(size: 13, weight: .regular, design: .monospaced))
+                .lineSpacing(3)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(Theme.codeBackground(scheme), in: .rect(cornerRadius: 16))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
+                }
         }
     }
 

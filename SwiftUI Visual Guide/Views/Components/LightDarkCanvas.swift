@@ -43,10 +43,12 @@ struct LightDarkCanvas<Content: View>: View {
                 CanvasBackground()
 
                 content
-                    .frame(width: designWidth)
-                    .scaleEffect(scale(for: proxy.size.width))
+                    .frame(width: designWidth, height: proxy.size.height)
+                    .scaleEffect(scale(for: proxy.size.width), anchor: .center)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 3) {
                     Image(systemName: symbol)

@@ -276,8 +276,26 @@ struct PlaygroundLeafView: View {
     /// Fill or outline, whichever the reader chose for this shape.
     private func shapeView<S: InsettableShape>(_ shape: S, part: PlaygroundPart) -> some View {
         Group {
-            if let strokeTint = part.strokeTint {
-                shape.strokeBorder(strokeTint.color, lineWidth: CGFloat(part.strokeWidth))
+            if let strokeTint = part.strokeTint, part.outlineInside {
+                shape.strokeBorder(
+                    strokeTint.color,
+                    style: StrokeStyle(
+                        lineWidth: part.strokeWidth,
+                        lineCap: .round,
+                        lineJoin: .round,
+                        dash: part.outlineStyle.dash
+                    )
+                )
+            } else if let strokeTint = part.strokeTint {
+                shape.stroke(
+                    strokeTint.color,
+                    style: StrokeStyle(
+                        lineWidth: part.strokeWidth,
+                        lineCap: .round,
+                        lineJoin: .round,
+                        dash: part.outlineStyle.dash
+                    )
+                )
             } else {
                 shape.fill(part.tint.color)
             }

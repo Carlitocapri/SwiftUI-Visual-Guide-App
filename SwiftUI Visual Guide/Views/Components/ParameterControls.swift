@@ -67,6 +67,15 @@ struct ParameterControls: View {
                 .font(.subheadline.weight(.medium))
                 .tint(Theme.accent)
 
+        case let .switchToggle(on, off, key):
+            let isOn = values[keyPath: key]
+
+            Toggle(isOn ? on : off, isOn: binding(for: key))
+                .font(.subheadline.weight(.medium))
+                .tint(Theme.accent)
+                .contentTransition(.opacity)
+                .animation(.snappy, value: isOn)
+
         case let .stepper(label, key, range):
             Stepper(value: binding(for: key), in: range) {
                 HStack {
@@ -113,20 +122,102 @@ struct ParameterControls: View {
                     .textInputAutocapitalization(.never)
             }
 
+        case let .menu(label, key, options):
+            let selected = options.indices.contains(values[keyPath: key]) ? values[keyPath: key] : 0
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(label)
+                    .font(.subheadline.weight(.medium))
+
+                Menu {
+                    ForEach(options.indices, id: \.self) { index in
+                        Button {
+                            withAnimation(.snappy) { values[keyPath: key] = index }
+                        } label: {
+                            if index == selected {
+                                Label(options[index], systemImage: "checkmark")
+                            } else {
+                                Text(options[index])
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(options.isEmpty ? "—" : options[selected])
+                            .font(.subheadline.weight(.semibold))
+                            .contentTransition(.opacity)
+
+                        Spacer(minLength: 0)
+
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2.weight(.bold))
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .frame(maxWidth: .infinity)
+                    .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 12))
+                    .contentShape(.rect(cornerRadius: 12))
+                }
+                .accessibilityLabel(label)
+                .accessibilityValue(options.isEmpty ? "" : options[selected])
+            }
+
         case let .choice(label, key, options):
             VStack(alignment: .leading, spacing: 6) {
                 Text(label)
                     .font(.subheadline.weight(.medium))
 
-                Picker(label, selection: binding(for: key)) {
-                    ForEach(options.indices, id: \.self) { index in
-                        Text(options[index]).tag(index)
+                if options.count <= 4 {
+                    Picker(label, selection: binding(for: key)) {
+                        ForEach(options.indices, id: \.self) { index in
+                            Text(options[index]).tag(index)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                } else {
+                    // More options than a segmented control can hold: wrap them
+                    // as chips so every word stays readable.
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 92), spacing: 6)],
+                        alignment: .leading,
+                        spacing: 6
+                    ) {
+                        ForEach(options.indices, id: \.self) { index in
+                            choiceChip(
+                                options[index],
+                                selected: values[keyPath: key] == index
+                            ) {
+                                withAnimation(.snappy) {
+                                    values[keyPath: key] = index
+                                }
+                            }
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
         }
+    }
+
+    private func choiceChip(
+        _ title: String,
+        selected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(selected ? Color.white : Theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 7)
+                .padding(.horizontal, 6)
+                .background(selected ? Theme.accent : Theme.accent.opacity(0.12), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     private func binding<V>(for key: WritableKeyPath<DemoValues, V>) -> Binding<V> {

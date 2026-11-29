@@ -465,3 +465,71 @@ struct GlossaryFocusView: View {
         }
     }
 }
+
+struct GlossaryPickerStyleView: View {
+    @State private var shape = DemoShape.circle
+    @State private var style = 0
+
+    private let styles = ["Segmented", "Menu"]
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Picker("Style", selection: $style) {
+                ForEach(styles.indices, id: \.self) { index in
+                    Text(styles[index]).tag(index)
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 220)
+
+            Group {
+                if style == 1 {
+                    Picker("Shape", selection: $shape) {
+                        ForEach(DemoShape.allCases, id: \.self) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                } else {
+                    Picker("Shape", selection: $shape) {
+                        ForEach(DemoShape.allCases, id: \.self) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 240)
+                }
+            }
+            .tint(Theme.accent)
+
+            shape.shape
+                .fill(Theme.accent)
+                .frame(width: shape.size.width * 0.6, height: shape.size.height * 0.6)
+                .animation(.snappy, value: shape)
+        }
+    }
+}
+
+
+struct GlossaryButtonBorderShapeView: View {
+    @State private var shape = DemoBorderShape.rounded
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Picker("Shape", selection: $shape) {
+                ForEach(DemoBorderShape.allCases, id: \.self) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 240)
+
+            Button("Tap me") { }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(shape.borderShape(radius: 12))
+                .controlSize(.large)
+                .tint(Theme.accent)
+                .animation(.snappy, value: shape)
+        }
+    }
+}

@@ -70,6 +70,32 @@ enum PlaygroundPartKind: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// How a shape draws the line around it: as one solid stroke, or broken up.
+enum PlaygroundOutlineStyle: String, Codable, CaseIterable, Identifiable {
+    case solid
+    case dashed
+    case dotted
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .solid: return "Solid"
+        case .dashed: return "Dashed"
+        case .dotted: return "Dotted"
+        }
+    }
+
+    /// The gaps between the pieces of line; empty means one unbroken line.
+    var dash: [CGFloat] {
+        switch self {
+        case .solid: return []
+        case .dashed: return [7, 4]
+        case .dotted: return [1.5, 4]
+        }
+    }
+}
+
 /// A text style preset, or a custom size.
 enum PlaygroundTextStyle: String, Codable, CaseIterable, Identifiable {
     case largeTitle
@@ -345,6 +371,10 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
     /// When set, the shape is drawn as an outline in this tint instead of filled.
     var strokeTint: PlaygroundTint? = nil
     var strokeWidth: Double = 2
+    /// Solid, dashed or dotted: which kind of line an outline draws with.
+    var outlineStyle: PlaygroundOutlineStyle = .solid
+    /// Whether the outline sits inside the shape's bounds or straddles the edge.
+    var outlineInside: Bool = true
     /// A gradient part fades from its tint to this second colour.
     var gradientEnd: PlaygroundTint = .purple
     /// The direction a gradient runs in, in degrees.
@@ -454,7 +484,9 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         gradientEnd: PlaygroundTint = .purple,
         gradientAngle: Double = 45,
         shadowRadius: Double = 0,
-        blurRadius: Double = 0
+        blurRadius: Double = 0,
+        outlineStyle: PlaygroundOutlineStyle = .solid,
+        outlineInside: Bool = true
     ) {
         self.kind = kind
         self.text = text
@@ -486,6 +518,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         self.gradientAngle = gradientAngle
         self.shadowRadius = shadowRadius
         self.blurRadius = blurRadius
+        self.outlineStyle = outlineStyle
+        self.outlineInside = outlineInside
     }
 
     /// A deep copy with new identities, used when code repeats a view.
@@ -505,6 +539,7 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         case offsetX, offsetY
         case glass
         case cornerRadius, strokeTint, strokeWidth
+        case outlineStyle, outlineInside
         case gradientEnd, gradientAngle
         case shadowRadius, blurRadius
     }
@@ -539,6 +574,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         cornerRadius = try container.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 18
         strokeTint = try container.decodeIfPresent(PlaygroundTint.self, forKey: .strokeTint)
         strokeWidth = try container.decodeIfPresent(Double.self, forKey: .strokeWidth) ?? 2
+        outlineStyle = PlaygroundOutlineStyle(rawValue: try container.decodeIfPresent(String.self, forKey: .outlineStyle) ?? "") ?? .solid
+        outlineInside = try container.decodeIfPresent(Bool.self, forKey: .outlineInside) ?? true
         gradientEnd = try container.decodeIfPresent(PlaygroundTint.self, forKey: .gradientEnd) ?? .purple
         gradientAngle = try container.decodeIfPresent(Double.self, forKey: .gradientAngle) ?? 45
         shadowRadius = try container.decodeIfPresent(Double.self, forKey: .shadowRadius) ?? 0
@@ -574,6 +611,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         try container.encode(cornerRadius, forKey: .cornerRadius)
         try container.encodeIfPresent(strokeTint, forKey: .strokeTint)
         try container.encode(strokeWidth, forKey: .strokeWidth)
+        try container.encode(outlineStyle, forKey: .outlineStyle)
+        try container.encode(outlineInside, forKey: .outlineInside)
         try container.encode(gradientEnd, forKey: .gradientEnd)
         try container.encode(gradientAngle, forKey: .gradientAngle)
         try container.encode(shadowRadius, forKey: .shadowRadius)
@@ -679,7 +718,8 @@ struct PlaygroundDocument: Codable, Equatable {
             }
 
             if let strokeTint = part.strokeTint {
-                lines.append("\(modifierPadString).strokeBorder(.\(strokeTint.codeName), lineWidth: \(Fmt.num(part.strokeWidth)))")
+                let method = part.outlineInside ? "strokeBorder" : "stroke"
+                lines.append("\(modifierPadString).\(method)(.\(strokeTint.codeName), style: \(PlaygroundDocument.outlineStyleCode(part)))")
             } else {
                 lines.append("\(modifierPadString).fill(.\(part.tint.codeName))")
             }
@@ -727,6 +767,16 @@ struct PlaygroundDocument: Codable, Equatable {
         }
 
         appendExtras(for: part, pad: modifierPadString, into: &lines)
+    }
+
+    /// The `StrokeStyle` an outline draws with, written as code.
+    private static func outlineStyleCode(_ part: PlaygroundPart) -> String {
+        if part.outlineStyle.dash.isEmpty {
+            return "StrokeStyle(lineWidth: \(Fmt.num(part.strokeWidth)))"
+        }
+
+        let dash = part.outlineStyle.dash.map { Fmt.num($0) }.joined(separator: ", ")
+        return "StrokeStyle(lineWidth: \(Fmt.num(part.strokeWidth)), lineCap: .round, dash: [\(dash)])"
     }
 
     /// Thins a stroke down so the generated code stays readable.

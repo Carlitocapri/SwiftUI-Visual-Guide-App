@@ -21,7 +21,11 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 
 **Learn**
 - Eight chapters, from foundations through navigation and lists to a *Beyond the basics* chapter on custom layout, preferences, `Canvas`, matched geometry, `Gauge`, `ShareLink`, accessibility and Charts
-- Every lesson is one live example with sliders, toggles and text fields, plus code that rewrites itself
+- Every lesson is one live example with sliders, toggles, text fields and drop-down menus, plus code that rewrites itself
+- The Buttons lesson is a button lab: drop-downs for the style, the border shape, the size and the colour, a corner slider, and your own padding once you pick a custom size
+- The Strokes & Borders lesson is a stroke lab: drop-downs for the shape, the outline (border, edge or fill), the colour and the line (solid, dashed or dotted), a width and radius slider, and a toggle for a fill under the border
+- The Animation lesson is a curve lab: sixteen buttons in one grid — linear, the three easings, default, the five built-in springs, interactive and interpolating springs, a hand-written timing curve, and speed, delay and repeat — each one playing the moment it is tapped, buttons for what moves (a shape, a circle, text, an icon or a card), text buttons for the animations only text has (`numericText` rolling digits, `interpolate` morphing a word, `opacity` and `identity`), and the whole snippet printed below for every choice
+- The code block under a lesson wraps instead of scrolling sideways, so the entire snippet for the current choice is always in view
 - A light/dark split preview to see semantic colours adapt side by side
 - Bookmark lessons, keep per-lesson notes, and mark lessons learned
 - A Continue card that picks up at the next lesson, naming its chapter and progress, and switches to a practice prompt once everything is learned
@@ -47,9 +51,9 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 - Open any entry live, expand it in place, tap an effect tile to try it and see its code, or study the sheet as flash cards with multiple-choice answers
 
 **Playground**
-- Build a view from parts — stacks, shapes, text, images, photos, gradients, spacers, drawings — nested as deep as you like
+- Build a view from parts — stacks, shapes, text, images, photos, gradients and spacers — nested as deep as you like, added with a tap and reordered with a drag
 - Style each part: text style, weight, design, italics, size, colour, background, padding, rotation, scale, offset, opacity, shadow, blur, animation, and Liquid Glass
-- Shapes take their own corner radius and can be filled or drawn as outlines; gradients pick their two colours, angle and rounding
+- Shapes take their own corner radius and are either filled or drawn as an outline — solid, dashed or dotted, inside their bounds or over the edge — and gradients pick their two colours, angle and rounding; the generated code names all of it
 - Read, copy and keep the generated SwiftUI
 - Undo and redo through your edits, save named setups to a shelf, and follow build-along recipes (23 of them) step by step
 - A small code lab: write a supported slice of SwiftUI — stacks, containers, shapes, gradients, labels and buttons with their modifiers — see it render, and add it to the playground

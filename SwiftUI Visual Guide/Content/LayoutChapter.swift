@@ -22,6 +22,30 @@ enum LayoutChapter {
 
     // MARK: - Frames
 
+    private static func frameAlignment(_ index: Int) -> Alignment {
+        switch index {
+        case 1: return .top
+        case 2: return .bottom
+        case 3: return .leading
+        case 4: return .trailing
+        case 5: return .topLeading
+        case 6: return .bottomTrailing
+        default: return .center
+        }
+    }
+
+    private static func frameAlignmentCode(_ index: Int) -> String {
+        switch index {
+        case 1: return ".top"
+        case 2: return ".bottom"
+        case 3: return ".leading"
+        case 4: return ".trailing"
+        case 5: return ".topLeading"
+        case 6: return ".bottomTrailing"
+        default: return ".center"
+        }
+    }
+
     static let frameLesson = Lesson(
         id: "layout.frame",
         title: "Frames",
@@ -29,18 +53,24 @@ enum LayoutChapter {
         bullets: [
             "`.frame(width:height:)` fixes a size in points.",
             "`.frame(maxWidth: .infinity)` instead lets the view grow to fill its parent.",
-            "`.frame(alignment:)` decides where a smaller view sits inside the bigger frame."
+            "`.frame(width:height:alignment:)` decides where a smaller view sits inside the bigger frame.",
+            "The alignment only moves the content inside the frame — the box itself stays where the layout put it."
         ],
         tip: "A frame does not stretch the content — it wraps it. The tint here is on the frame's background, so it fills the whole box.",
         params: [
             .slider("Width", \DemoValues.padding, 60...300, 1),
-            .slider("Height", \DemoValues.radius, 40...180, 1)
+            .slider("Height", \DemoValues.radius, 40...180, 1),
+            .choice(
+                "Alignment",
+                \DemoValues.choice,
+                ["Centre", "Top", "Bottom", "Leading", "Trailing", "Top leading", "Bottom trailing"]
+            )
         ],
         initial: DemoValues(radius: 110, padding: 210),
         code: { v in
             """
             Text("SwiftUI")
-                .frame(width: \(Fmt.num(v.padding)), height: \(Fmt.num(v.radius)))
+                .frame(width: \(Fmt.num(v.padding)), height: \(Fmt.num(v.radius)), alignment: \(frameAlignmentCode(v.choice)))
                 .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 16))
             """
         },
@@ -48,12 +78,17 @@ enum LayoutChapter {
             AnyView(
                 Text("SwiftUI")
                     .font(.headline)
-                    .frame(width: v.padding, height: v.radius)
+                    .frame(
+                        width: v.padding,
+                        height: v.radius,
+                        alignment: frameAlignment(v.choice)
+                    )
                     .background(.indigo.opacity(0.15), in: .rect(cornerRadius: 16))
                     .overlay {
                         RoundedRectangle(cornerRadius: 16)
                             .strokeBorder(.indigo.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                     }
+                    .animation(.snappy, value: v.choice)
             )
         }
     )

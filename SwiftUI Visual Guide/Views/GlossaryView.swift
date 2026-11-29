@@ -53,7 +53,7 @@ enum Glossary {
     static let entries: [GlossaryEntry] = [
         // MARK: Views
         e("Text", "Text(\"Hello\")", "Draws a string. `.font()`, `.foregroundStyle()` and the text modifiers below shape it.", catViews),
-        e("Label", "Label(\"Favourite\", systemImage: \"heart.fill\")", "An icon and a title as one view; `.labelStyle` decides which of the two shows.", catViews),
+        e("Label", "Label(\"Favourite\", systemImage: \"heart.fill\")", "An icon and a title as one view. `.labelStyle` decides which of the two shows — try the Style control.", catViews),
         e("Image", "Image(systemName: \"star.fill\")", "An SF Symbol or an asset from the catalog. Symbols take their size from `.font()`.", catViews),
         e("Button", "Button(\"Tap\") { }", "A tappable view with an action closure. Its label can be any view you like.", catViews),
         e("Toggle", "Toggle(\"On\", isOn: $on)", "A switch bound to a Bool, with the label reading as its title.", catViews),
@@ -177,6 +177,7 @@ enum Glossary {
         e(".allowsHitTesting", ".allowsHitTesting(false)", "Lets taps pass straight through to whatever is behind.", catInteraction),
         e(".disabled", ".disabled(true)", "Stops the view from responding at all, and dims it so people can see that.", catInteraction),
         e(".buttonStyle", ".buttonStyle(.borderedProminent)", "Changes how a button draws itself without changing what it does.", catInteraction),
+        e(".buttonBorderShape", ".buttonBorderShape(.capsule)", "Decides the outline a bordered, prominent or glass button takes: rounded, capsule or a radius of your own.", catInteraction),
         e(".labelStyle", ".labelStyle(.iconOnly)", "Decides whether a Label draws its icon, its title or both.", catInteraction),
         e(".contentShape", ".contentShape(Rectangle())", "Sets the tappable area, so the gaps in a stack still respond.", catInteraction),
         e(".contextMenu", ".contextMenu { Button(\"Copy\") { } }", "A menu revealed by a long press, with a preview of the view above it.", catInteraction),

@@ -10,7 +10,6 @@ struct PlaygroundView: View {
     @EnvironmentObject private var store: PlaygroundStore
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedPartID: UUID?
-    @State private var showingDrawPad = false
     @State private var copied = false
 
     private var isWide: Bool { horizontalSizeClass == .regular }
@@ -46,20 +45,6 @@ struct PlaygroundView: View {
 
             if let id = selectedPartID, store.part(id: id) == nil {
                 withAnimation(.snappy) { selectedPartID = nil }
-            }
-        }
-        .sheet(isPresented: $showingDrawPad) {
-            PlaygroundDrawingPad { strokes, colour, lineWidth in
-                withAnimation(.snappy) {
-                    if let id = store.addDrawing(
-                        strokes,
-                        colour: colour,
-                        lineWidth: lineWidth,
-                        to: store.document.root.id
-                    ) {
-                        selectedPartID = id
-                    }
-                }
             }
         }
     }
@@ -172,7 +157,6 @@ struct PlaygroundView: View {
                     Spacer(minLength: 8)
                     undoButton
                     redoButton
-                    drawButton
                     resetButton
                 }
                 Spacer(minLength: 0)
@@ -248,20 +232,6 @@ struct PlaygroundView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Reset the stack")
-    }
-
-    private var drawButton: some View {
-        Button {
-            showingDrawPad = true
-        } label: {
-            Image(systemName: "pencil.tip")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 32, height: 32)
-                .background(Theme.accent.opacity(0.10), in: .circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Draw a shape")
     }
 
     // MARK: - Your stack

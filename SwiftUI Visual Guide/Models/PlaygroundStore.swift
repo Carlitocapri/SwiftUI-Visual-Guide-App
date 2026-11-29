@@ -119,30 +119,6 @@ final class PlaygroundStore: ObservableObject {
         return newID
     }
 
-    @discardableResult
-    func addDrawing(
-        _ strokes: [PlaygroundStroke],
-        colour: PlaygroundTint,
-        lineWidth: Double,
-        to stackID: UUID
-    ) -> UUID? {
-        var newID: UUID?
-
-        update(id: stackID) { stack in
-            guard stack.isStack else { return }
-
-            var part = PlaygroundPart(kind: .drawing, tint: colour)
-            part.strokes = strokes
-            part.lineWidth = lineWidth
-            part.size = 190
-
-            stack.children.append(part)
-            newID = part.id
-        }
-
-        return newID
-    }
-
     /// Adds a coded creation as one part of the stack.
     func addCreation(_ part: PlaygroundPart, to stackID: UUID) {
         update(id: stackID) { stack in

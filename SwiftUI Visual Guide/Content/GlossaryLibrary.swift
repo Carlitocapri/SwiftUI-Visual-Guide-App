@@ -65,11 +65,28 @@ enum GlossaryLibrary {
             }
 
         case "Label":
-            return d([.slider("Icon size", \DemoValues.fontSize, 14...34, 1)], DemoValues(fontSize: 24)) { v in
+            return d(
+                [
+                    .choice("Style", \DemoValues.choice, ["Both", "Icon only", "Title only"]),
+                    .slider("Icon size", \DemoValues.fontSize, 14...34, 1)
+                ],
+                DemoValues(fontSize: 24)
+            ) { v in
                 AnyView(
-                    Label("Favourite", systemImage: "heart.fill")
-                        .font(.system(size: v.fontSize, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
+                    Group {
+                        switch v.choice {
+                        case 1:
+                            Label("Favourite", systemImage: "heart.fill")
+                                .labelStyle(.iconOnly)
+                        case 2:
+                            Label("Favourite", systemImage: "heart.fill")
+                                .labelStyle(.titleOnly)
+                        default:
+                            Label("Favourite", systemImage: "heart.fill")
+                        }
+                    }
+                    .font(.system(size: v.fontSize, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
                 )
             }
 
@@ -88,8 +105,16 @@ enum GlossaryLibrary {
             }
 
         case "Button":
-            return d([.slider("Corner radius", \DemoValues.radius, 0...30, 1)], DemoValues(radius: 14), lesson: "controls.button") { v in
-                AnyView(ButtonDemo(cornerRadius: v.radius))
+            return d(
+                [
+                    .menu("Style", \DemoValues.choice, DemoButtonStyle.allCases.map(\.title)),
+                    .slider("Corner radius", \DemoValues.radius, 0...30, 1),
+                    .menu("Colour", \DemoValues.tintIndex, DemoButtonTint.allCases.map(\.title))
+                ],
+                DemoValues(radius: 14, choice: 1),
+                lesson: "controls.button"
+            ) { v in
+                AnyView(ButtonDemo(values: v))
             }
 
         case "Toggle":
@@ -1003,6 +1028,9 @@ enum GlossaryLibrary {
                 }
             }
 
+        case ".buttonBorderShape":
+            return d(lesson: "controls.button") { _ in AnyView(GlossaryButtonBorderShapeView()) }
+
         case ".labelStyle":
             return d([.choice("Show", \DemoValues.choice, ["Both", "Title", "Icon"])]) { v in
                 let label = Label("Favourite", systemImage: "heart.fill")
@@ -1803,17 +1831,7 @@ enum GlossaryLibrary {
 
         // MARK: - Styles
         case ".pickerStyle":
-            return d { _ in
-                AnyView(
-                    Picker("Shape", selection: .constant(DemoShape.circle)) {
-                        Text("Circle").tag(DemoShape.circle)
-                        Text("Square").tag(DemoShape.square)
-                        Text("Capsule").tag(DemoShape.capsule)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 250)
-                )
-            }
+            return d { _ in AnyView(GlossaryPickerStyleView()) }
 
         case ".progressViewStyle":
             return d { _ in

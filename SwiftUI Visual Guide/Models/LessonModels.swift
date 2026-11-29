@@ -32,6 +32,30 @@ struct DemoValues: Equatable {
     var offsetY: Double = 0
     var choice: Int = 0
     var priority: Double = 1
+    /// A second shape's own size, for lessons that compare two.
+    var innerSize: Double = 110
+    /// The tint picked for a shadow, as an index into the lesson's list.
+    var shadowHue: Int = 0
+    /// A size preset for a control, as an index into the lesson's list.
+    var sizeIndex: Int = 2
+    /// A colour from the lesson's palette, as an index into its list.
+    var tintIndex: Int = 0
+    /// The shape of a control's border or background, as an index into its list.
+    var borderShape: Int = 0
+    /// Side padding for a control the reader sizes themselves.
+    var widthPadding: Double = 24
+    /// Top and bottom padding for a control the reader sizes themselves.
+    var heightPadding: Double = 14
+    /// The outline a shape is traced with, as an index into the lesson's list.
+    var borderStyle: Int = 0
+    /// Solid, dashed or dotted, as an index into the lesson's list.
+    var lineStyle: Int = 0
+    /// The curve an animation travels on, as an index into the lesson's list.
+    var animationStyle: Int = 0
+    /// What an animation moves, as an index into the lesson's list.
+    var previewSubject: Int = 0
+    /// Which text animation runs, as an index into the lesson's list.
+    var textTransition: Int = 0
 }
 
 /// A control the reader can move, wired to a value in `DemoValues`.
@@ -39,8 +63,12 @@ enum ParamSpec {
     case text(String, WritableKeyPath<DemoValues, String>)
     case slider(String, WritableKeyPath<DemoValues, Double>, ClosedRange<Double>, Double)
     case toggle(String, WritableKeyPath<DemoValues, Bool>)
+    /// A toggle whose label names the state it is in: on title and off title.
+    case switchToggle(on: String, off: String, WritableKeyPath<DemoValues, Bool>)
     case stepper(String, WritableKeyPath<DemoValues, Int>, ClosedRange<Int>)
     case choice(String, WritableKeyPath<DemoValues, Int>, [String])
+    /// A drop-down menu for a list too long to show all at once.
+    case menu(String, WritableKeyPath<DemoValues, Int>, [String])
 }
 
 struct Lesson: Identifiable {
@@ -51,6 +79,11 @@ struct Lesson: Identifiable {
     let tip: String?
     let params: [ParamSpec]
     let initial: DemoValues
+
+    /// The controls that make sense right now: a size slider appears only once
+    /// the reader picks a custom size, and a corner slider only once the shape
+    /// has corners to round.
+    let visibleParams: (DemoValues) -> [ParamSpec]
 
     /// The snippet shown under the preview. It is generated from the same values,
     /// so the code rewrites itself as the reader drags a control.
@@ -66,6 +99,7 @@ struct Lesson: Identifiable {
         bullets: [String],
         tip: String? = nil,
         params: [ParamSpec] = [],
+        visibleParams: ((DemoValues) -> [ParamSpec])? = nil,
         initial: DemoValues = DemoValues(),
         code: @escaping (DemoValues) -> String,
         demo: @escaping (DemoValues) -> AnyView
@@ -76,6 +110,7 @@ struct Lesson: Identifiable {
         self.bullets = bullets
         self.tip = tip
         self.params = params
+        self.visibleParams = visibleParams ?? { _ in params }
         self.initial = initial
         self.code = code
         self.demo = demo

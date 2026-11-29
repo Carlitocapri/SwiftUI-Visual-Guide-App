@@ -185,6 +185,24 @@ struct PlaygroundPartInspector: View {
             }
 
             if part.strokeTint != nil {
+                HStack(spacing: 6) {
+                    chip("Inside", selected: part.outlineInside) {
+                        store.update(id: part.id) { $0.outlineInside = true }
+                    }
+
+                    chip("On the edge", selected: !part.outlineInside) {
+                        store.update(id: part.id) { $0.outlineInside = false }
+                    }
+                }
+
+                HStack(spacing: 6) {
+                    ForEach(PlaygroundOutlineStyle.allCases) { style in
+                        chip(style.title, selected: part.outlineStyle == style) {
+                            store.update(id: part.id) { $0.outlineStyle = style }
+                        }
+                    }
+                }
+
                 slider(title: "Outline width", value: doubleBinding(\.strokeWidth), range: 1...12)
             }
         }
