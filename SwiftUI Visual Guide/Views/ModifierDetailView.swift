@@ -20,9 +20,9 @@ struct ModifierDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                ComparePair(before: entry.before(values), after: entry.after(values), height: 152)
+                ComparePair(after: entry.after(values), height: 232)
 
-                Text("The left tile is the plain view. The right one is the same view with \(entry.name) applied.")
+                Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -53,6 +53,11 @@ struct ModifierDetailView: View {
                 }
             }
         }
+    }
+
+    private var caption: String {
+        let base = "The tile above is the view with \(entry.name) applied."
+        return entry.isAdjustable ? base + " Move a control to watch it change." : base
     }
 
     private var header: some View {

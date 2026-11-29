@@ -36,7 +36,7 @@ struct WelcomeTour: View {
         case 1:
             return "Six chapters, and every lesson is one live example you can change. Keep notes, bookmark what matters, and mark lessons learned as you go."
         case 2:
-            return "Modifiers shows the same view before and after one change, so the effect is obvious. The cheat sheet is the full index: every entry, its signature, and a live example."
+            return "Modifiers shows one view with a single change applied, live, so the effect is obvious. The cheat sheet is the full index: every entry, its signature, and a live example."
         case 3:
             return "Add parts, nest stacks, style them and read the SwiftUI it writes. Follow a recipe when you want a starting point, or save a setup to come back to."
         default:
@@ -80,7 +80,7 @@ struct WelcomeTour: View {
                                     symbol: "wand.and.stars",
                                     tint: .teal,
                                     title: "Modifiers",
-                                    copy: "\(ModifierLibrary.entries.count) before-and-after effects side by side."
+                                    copy: "\(ModifierLibrary.entries.count) effects, each shown live."
                                 )
                                 tourRow(
                                     symbol: "square.stack.3d.up.fill",

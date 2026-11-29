@@ -37,7 +37,7 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 - Open any generated code block in the playground, or in the code lab when the snippet is beyond what it reads
 
 **Modifiers**
-- 66 modifiers shown before and after, side by side, every one with a control to move or something to tap
+- 66 modifiers, each with a live preview and a control to move or something to tap
 - Every modifier's page links straight to its cheat sheet entry, the lesson that teaches it, and the playground, so the snippet can be tried at once
 - The rest of SwiftUI's modifiers — 234 in all — are listed in the cheat sheet, and each of those that has a side-by-side page links to it
 - Filter by category or search the library

@@ -191,7 +191,7 @@ enum ModifierLibrary {
           after: { v in AnyView(demoText("SwiftUI").foregroundStyle(foregroundOption(v.choice))) }),
 
         m("background", ".background", ".background(_ style: S, in shape: S)", "Colour & fill",
-          "Paints a layer behind the view, sized to it. Give it a shape to round the corners.",
+          "Paints a flat layer behind the view, sized to it. Give it a shape to round the corners; the material entry blurs the backdrop instead.",
           "Text(\"SwiftUI\")\n    .padding(12)\n    .background(.indigo.opacity(0.18), in: .rect(cornerRadius: 12))",
           params: [.slider("Corner radius", \DemoValues.radius, 0...30, 1)],
           initial: DemoValues(radius: 12),
@@ -206,8 +206,8 @@ enum ModifierLibrary {
               )
           }),
 
-        m("background-material", ".background", ".background(.thinMaterial, in: shape)", "Colour & fill",
-          "A material blurs whatever is behind it, so a panel stays legible over any backdrop.",
+        m("background-material", ".background(.thinMaterial)", ".background(.thinMaterial, in: shape)", "Colour & fill",
+          "The same call with a material: it blurs whatever is behind the view, so a panel stays legible over any backdrop.",
           "Text(\"SwiftUI\")\n    .padding(10)\n    .background(.thinMaterial, in: .rect(cornerRadius: 10))",
           params: [.slider("Corner radius", \DemoValues.radius, 0...20, 1)],
           initial: DemoValues(radius: 10),

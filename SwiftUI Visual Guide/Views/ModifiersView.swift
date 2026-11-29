@@ -69,7 +69,7 @@ struct ModifiersView: View {
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(.primary)
 
-                Text("\(ModifierLibrary.entries.count) modifiers, each shown before and after — tap one to compare and tune it. The rest of the modifiers are in the cheat sheet.")
+                Text("\(ModifierLibrary.entries.count) modifiers, each with a live preview — tap one to tune it. The rest of the modifiers are in the cheat sheet.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -158,6 +158,8 @@ struct ModifierRow: View {
                 Text(entry.name)
                     .font(.system(size: 15, weight: .semibold, design: .monospaced))
                     .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
 
                 Text(entry.signature)
                     .font(.system(size: 11, design: .monospaced))

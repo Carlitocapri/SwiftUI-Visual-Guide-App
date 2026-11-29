@@ -179,18 +179,18 @@ struct GlossaryDetailView: View {
             ModifierDetailView(entry: modifier)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "rectangle.split.3x1.fill")
+                Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 17))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 34, height: 34)
                     .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("See it side by side")
+                    Text("Tune it live")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
 
-                    Text("Before and after, with controls")
+                    Text("A live preview, with controls")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

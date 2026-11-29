@@ -5,20 +5,25 @@
 
 import SwiftUI
 
-/// Two live tiles: the plain view and the same view with a modifier applied.
+/// The live preview of a modifier: the changed view on its own, or beside the
+/// plain one when a `before` view is handed in.
 struct ComparePair: View {
-    let before: AnyView
+    var before: AnyView?
     let after: AnyView
     var height: CGFloat = 148
 
     var body: some View {
-        HStack(spacing: 10) {
-            tile(title: "Before", content: before, highlighted: false)
-            tile(title: "After", content: after, highlighted: true)
+        if let before {
+            HStack(spacing: 10) {
+                tile(title: "Before", content: before, highlighted: false)
+                tile(title: "After", content: after, highlighted: true)
+            }
+        } else {
+            tile(title: nil, content: after, highlighted: true)
         }
     }
 
-    private func tile(title: String, content: AnyView, highlighted: Bool) -> some View {
+    private func tile(title: String?, content: AnyView, highlighted: Bool) -> some View {
         VStack(spacing: 6) {
             ZStack {
                 CanvasBackground()
@@ -36,9 +41,11 @@ struct ComparePair: View {
                     )
             }
 
-            Text(title)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(highlighted ? Theme.accent : Color.secondary)
+            if let title {
+                Text(title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(highlighted ? Theme.accent : Color.secondary)
+            }
         }
     }
 }
