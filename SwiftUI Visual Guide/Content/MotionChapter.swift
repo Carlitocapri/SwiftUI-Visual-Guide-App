@@ -22,7 +22,7 @@ enum MotionChapter {
     // MARK: - Animations
 
     /// Every animation SwiftUI ships, in the order the buttons list them.
-    private static let animationNames = [
+    static let animationNames = [
         "Linear", "Ease in", "Ease out", "Ease in out", "Default",
         "Spring", "Spring bounce", "Bouncy", "Snappy", "Smooth",
         "Interactive", "Interpolating", "Custom curve",
@@ -54,7 +54,7 @@ enum MotionChapter {
         }
     }
 
-    private static func animationCode(_ index: Int) -> String {
+    static func animationCode(_ index: Int) -> String {
         switch index {
         case 1: return ".easeIn(duration: 0.6)"
         case 2: return ".easeOut(duration: 0.6)"

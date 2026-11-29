@@ -1097,7 +1097,18 @@ enum GlossaryLibrary {
 
         // MARK: - Animation
         case ".animation":
-            return d(lesson: "motion.animate") { _ in AnyView(AnimationTile(animated: true)) }
+            return d(
+                [.choice("Curve", \DemoValues.choice, MotionChapter.animationNames)],
+                DemoValues(choice: 8),
+                lesson: "motion.animate"
+            ) { v in
+                AnyView(
+                    GlossaryAnimationDemo(
+                        curve: MotionChapter.motionCurve(v.choice),
+                        name: glPick(MotionChapter.animationNames, v.choice)
+                    )
+                )
+            }
 
         case "withAnimation":
             return d { _ in AnyView(GlossaryWithAnimationDemo()) }
@@ -1143,12 +1154,13 @@ enum GlossaryLibrary {
             }
 
         case ".controlSize":
-            return d([.choice("Size", \DemoValues.choice, ["Small", "Regular", "Large"])]) { v in
+            return d([.choice("Size", \DemoValues.choice, ["Small", "Regular", "Large", "Extra large"])]) { v in
                 AnyView(
                     Button("Continue") { }
                         .buttonStyle(.bordered)
                         .tint(Theme.accent)
-                        .controlSize(glPick([ControlSize.small, .regular, .large], v.choice))
+                        .controlSize(glPick([ControlSize.small, .regular, .large, .extraLarge], v.choice))
+                        .scaleEffect(v.choice == 3 ? 1.12 : 1)
                 )
             }
 

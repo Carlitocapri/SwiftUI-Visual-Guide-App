@@ -66,6 +66,93 @@ enum GlossaryCode {
                 """
             }
 
+        case "Toggle":
+            return { _ in
+                """
+                HStack(spacing: 14) {
+                    Image(systemName: on ? "sun.max.fill" : "moon.fill")
+                        .font(.title2)
+                        .foregroundStyle(on ? .orange : .indigo)
+
+                    Toggle("Lights", isOn: $on)
+                        .labelsHidden()
+                        .tint(.orange)
+                }
+                """
+            }
+
+        case "Slider":
+            return { _ in
+                """
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(.indigo)
+                    .frame(width: 210 * level, height: 12)
+                    .frame(width: 210, alignment: .leading)
+
+                Slider(value: $level)
+                    .tint(.indigo)
+
+                Text(level.formatted(.percent.precision(.fractionLength(0))))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                """
+            }
+
+        case "Stepper":
+            return { _ in
+                """
+                Stepper("Guests: \\(count)", value: $count, in: 0...10)
+                    .font(.subheadline)
+                    .fixedSize()
+                """
+            }
+
+        case "TextField":
+            return { _ in
+                """
+                TextField("Your name", text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .frame(width: 240)
+
+                Text(name.isEmpty ? "Start typing…" : "Hello, \\(name)!")
+                    .font(.title3.weight(.semibold))
+                """
+            }
+
+        case "SecureField":
+            return { _ in
+                """
+                SecureField("Password", text: $secret)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 230)
+                """
+            }
+
+        case "Menu":
+            return { _ in
+                """
+                Menu("Options") {
+                    Button("Rename") { }
+                    Button("Duplicate") { }
+                    Button("Delete", role: .destructive) { }
+                }
+                .buttonStyle(.bordered)
+                .tint(.indigo)
+                """
+            }
+
+        case "Link":
+            return { _ in
+                """
+                Link("Open the Apple developer site",
+                     destination: URL(string: "https://developer.apple.com")!)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(10)
+                    .background(.indigo.opacity(0.1), in: .rect(cornerRadius: 12))
+                """
+            }
+
         // MARK: - Text & typography
         case ".font":
             return { v in
@@ -663,6 +750,73 @@ enum GlossaryCode {
                 """
             }
 
+        // MARK: - Animation
+        case ".transition":
+            return { _ in
+                """
+                ZStack {
+                    if shown {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(.purple)
+                            .frame(width: 66, height: 44)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .frame(height: 46)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    withAnimation(.snappy) { shown.toggle() }
+                }
+                """
+            }
+
+        case ".contentTransition":
+            return { _ in
+                """
+                VStack(spacing: 10) {
+                    Text("\\(value)")
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+
+                    Text("Tap to add one")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    withAnimation(.snappy) { value += 1 }
+                }
+                """
+            }
+
+        case ".symbolEffect":
+            return { _ in
+                """
+                VStack(spacing: 10) {
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 38))
+                        .foregroundStyle(.indigo)
+                        .symbolEffect(.bounce, value: taps)
+
+                    Text("Tap the bell")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { taps += 1 }
+                """
+            }
+
+        case ".animation":
+            return { v in
+                """
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.indigo)
+                    .frame(width: wide ? 96 : 44, height: 40)
+                    .animation(\(MotionChapter.animationCode(v.choice)), value: wide)
+                """
+            }
+
         // MARK: - Colour & appearance
         case "Color":
             return { v in
@@ -794,6 +948,165 @@ enum GlossaryCode {
             }
 
         // MARK: - Lists & navigation
+        case ".toolbar":
+            return { _ in
+                """
+                NavigationStack {
+                    Text("Toolbar button tapped \\(taps) times")
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .navigationTitle("Toolbar")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button {
+                                    taps += 1
+                                } label: {
+                                    Image(systemName: "plus")
+                                }
+                            }
+                        }
+                }
+                """
+            }
+
+        case ".alert":
+            return { _ in
+                """
+                VStack(spacing: 10) {
+                    Button("Show alert") {
+                        showing = true
+                    }
+                    .buttonStyle(.bordered)
+
+                    Text("An alert asks first")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .alert("Delete it?", isPresented: $showing) {
+                    Button("Cancel", role: .cancel) { }
+                    Button("Delete", role: .destructive) { }
+                } message: {
+                    Text("An alert stops everything until someone chooses.")
+                }
+                """
+            }
+
+        case "Form":
+            return { _ in
+                """
+                Form {
+                    TextField("Name", text: $name)
+                    Toggle("Notifications", isOn: $notifications)
+                }
+                .scrollContentBackground(.hidden)
+                """
+            }
+
+        case "Section":
+            return { _ in
+                """
+                List {
+                    Section("First") {
+                        ForEach(0..<3, id: \\.self) { index in
+                            Text("Row \\(index + 1)")
+                        }
+                    }
+                    Section("Second") {
+                        Text("A single row")
+                    }
+                }
+                .listStyle(.insetGrouped)
+                """
+            }
+
+        case "List":
+            return { _ in
+                """
+                List(items, id: \\.self) { item in
+                    Button {
+                        selection = item
+                    } label: {
+                        HStack {
+                            Text(item)
+                            Spacer()
+                            if selection == item {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.indigo)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                .listStyle(.plain)
+                """
+            }
+
+        case "NavigationStack":
+            return { _ in
+                """
+                NavigationStack {
+                    List {
+                        NavigationLink("Open lesson") {
+                            VStack(spacing: 10) {
+                                Image(systemName: "book.pages")
+                                    .font(.title)
+                                    .foregroundStyle(.indigo)
+                                Text("Pushed screen")
+                                    .font(.headline)
+                            }
+                            .navigationTitle("Lesson")
+                            .navigationBarTitleDisplayMode(.inline)
+                        }
+                    }
+                }
+                """
+            }
+
+        case "NavigationLink":
+            return { _ in
+                """
+                NavigationLink("Open lesson") {
+                    VStack(spacing: 10) {
+                        Image(systemName: "book.pages")
+                            .font(.title)
+                            .foregroundStyle(.indigo)
+                        Text("Pushed screen")
+                            .font(.headline)
+                    }
+                    .navigationTitle("Lesson")
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+                """
+            }
+
+        case "TabView":
+            return { _ in
+                """
+                TabView(selection: $page) {
+                    Text("First").tag(0)
+                    Text("Second").tag(1)
+                    Text("Third").tag(2)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .always))
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                """
+            }
+
+        case ".sheet":
+            return { _ in
+                """
+                Button("Show sheet") {
+                    showing = true
+                }
+                .buttonStyle(.bordered)
+                .sheet(isPresented: $showing) {
+                    Text("Sheets are modifiers")
+                        .font(.headline)
+                }
+                """
+            }
+
         case "ScrollView":
             return { v in
                 """
@@ -841,6 +1154,81 @@ enum GlossaryCode {
             }
 
         // MARK: - Interaction
+        case ".onTapGesture":
+            return { _ in
+                """
+                VStack(spacing: 8) {
+                    Image(systemName: "hand.tap")
+                        .font(.title2)
+                        .foregroundStyle(.indigo)
+
+                    Text(taps == 0 ? "Tap me" : "Tapped \\(taps)×")
+                        .font(.subheadline.weight(.semibold))
+                        .contentTransition(.numericText())
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(.indigo.opacity(0.1), in: .rect(cornerRadius: 12))
+                .onTapGesture {
+                    withAnimation(.snappy) { taps += 1 }
+                }
+                """
+            }
+
+        case ".onLongPressGesture":
+            return { _ in
+                """
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(pressed ? Color.indigo : Color.indigo.opacity(0.12))
+
+                    Text(pressed ? "Held" : "Hold me")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(pressed ? Color.white : Color.indigo)
+                }
+                .frame(width: 96, height: 66)
+                .onLongPressGesture(
+                    minimumDuration: 0.35,
+                    perform: { withAnimation(.snappy) { pressed = true } },
+                    onPressingChanged: { isPressing in
+                        withAnimation(.snappy) { pressed = isPressing }
+                    }
+                )
+                """
+            }
+
+        case ".contentShape":
+            return { _ in
+                """
+                HStack {
+                    Image(systemName: "hand.tap")
+                    Text("Tap anywhere on this row")
+                }
+                .font(.subheadline)
+                .padding()
+                .contentShape(Rectangle())
+                .onTapGesture { taps += 1 }
+                .background(.indigo.opacity(0.1), in: .rect(cornerRadius: 12))
+                """
+            }
+
+        case ".onAppear":
+            return { _ in
+                """
+                VStack(spacing: 6) {
+                    Text("Appeared \\(appearances) times")
+                        .font(.subheadline.weight(.semibold))
+
+                    Text("Leave this entry and come back to watch it count again")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 200)
+                }
+                .onAppear { appearances += 1 }
+                """
+            }
+
         case ".disabled":
             return { v in
                 """
@@ -890,7 +1278,7 @@ enum GlossaryCode {
                 Button("Continue") { }
                     .buttonStyle(.bordered)
                     .tint(.indigo)
-                    .controlSize(.\(pick(["small", "regular", "large"], v.choice)))
+                    .controlSize(.\(pick(["small", "regular", "large", "extraLarge"], v.choice)))\(v.choice == 3 ? "\n    .scaleEffect(1.12)" : "")
                 """
             }
 

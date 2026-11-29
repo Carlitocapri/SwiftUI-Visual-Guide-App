@@ -540,6 +540,39 @@ struct GlossaryTransactionDemo: View {
     }
 }
 
+/// One of the animations from the list, played along a track so its speed and
+/// its bounce can be compared with the rest. Tap the tile to play it again.
+struct GlossaryAnimationDemo: View {
+    let curve: Animation
+    let name: String
+
+    @State private var moved = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ZStack {
+                Capsule()
+                    .fill(Color.primary.opacity(0.07))
+                    .frame(width: 214, height: 46)
+
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Theme.accent)
+                    .frame(width: 46, height: 34)
+                    .offset(x: moved ? 84 : -84)
+                    .animation(curve, value: moved)
+            }
+            .frame(height: 46)
+
+            Text(name)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { moved.toggle() }
+    }
+}
+
 // MARK: - Accessibility & system
 
 struct GlossaryAccessibilityDemo: View {
@@ -746,6 +779,7 @@ struct GlossarySchemeReader: View {
             GlossaryContentShapeDemo()
             GlossaryContextMenuDemo()
             GlossaryWithAnimationDemo()
+            GlossaryAnimationDemo(curve: .snappy, name: "Snappy")
             GlossaryMatchedGeometryDemo()
             GlossaryPhaseAnimatorDemo()
             GlossaryTransactionDemo()

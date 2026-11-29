@@ -56,6 +56,10 @@ struct DemoValues: Equatable {
     var previewSubject: Int = 0
     /// Which text animation runs, as an index into the lesson's list.
     var textTransition: Int = 0
+    /// The weight picked in the font lab, as an index into its list.
+    var weightIndex: Int = 0
+    /// The font design picked in the font lab, as an index into its list.
+    var designIndex: Int = 0
 }
 
 /// A control the reader can move, wired to a value in `DemoValues`.

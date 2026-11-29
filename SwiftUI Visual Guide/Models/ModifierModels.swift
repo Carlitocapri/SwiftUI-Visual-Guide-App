@@ -16,6 +16,9 @@ struct ModifierEntry: Identifiable {
     let code: String
     let params: [ParamSpec]
     let initial: DemoValues
+    /// The snippet rewritten for the values a control is set to, when the
+    /// entry has more in it than the one line its signature shows.
+    var codeFor: ((DemoValues) -> String)? = nil
     let before: (DemoValues) -> AnyView
     let after: (DemoValues) -> AnyView
 

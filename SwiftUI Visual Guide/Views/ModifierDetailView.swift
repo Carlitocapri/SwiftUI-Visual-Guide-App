@@ -60,6 +60,10 @@ struct ModifierDetailView: View {
         return entry.isAdjustable ? base + " Move a control to watch it change." : base
     }
 
+    private var code: String {
+        entry.codeFor?(values) ?? entry.code
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(entry.name)
@@ -92,7 +96,7 @@ struct ModifierDetailView: View {
                 .foregroundStyle(.secondary)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(CodeHighlighter.highlight(entry.code, scheme: scheme))
+                Text(CodeHighlighter.highlight(code, scheme: scheme))
                     .font(.system(size: 13, weight: .regular, design: .monospaced))
                     .lineSpacing(3)
                     .textSelection(.enabled)
@@ -147,7 +151,7 @@ struct ModifierDetailView: View {
             }
 
             HStack(spacing: 10) {
-                OpenInPlaygroundButton(code: entry.code)
+                OpenInPlaygroundButton(code: code)
 
                 Text("Try the modifier yourself.")
                     .font(.caption2)
