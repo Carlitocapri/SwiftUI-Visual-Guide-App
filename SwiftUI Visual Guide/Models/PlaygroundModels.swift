@@ -337,6 +337,79 @@ struct PlaygroundStroke: Codable, Equatable {
     var points: [PlaygroundPoint]
 }
 
+/// Where a stack lines its children up: at the start, the middle or the end of
+/// its cross axis.
+enum PlaygroundStackAlignment: String, Codable, CaseIterable, Identifiable {
+    case start
+    case center
+    case end
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .start: return "Start"
+        case .center: return "Centre"
+        case .end: return "End"
+        }
+    }
+
+    /// The alignment, written as the code a stack of this kind takes.
+    func code(for kind: PlaygroundPartKind) -> String {
+        switch (kind, self) {
+        case (.hStack, .start): return ".top"
+        case (.hStack, .end): return ".bottom"
+        case (.vStack, .start): return ".leading"
+        case (.vStack, .end): return ".trailing"
+        default: return ".center"
+        }
+    }
+
+    /// The alignment a stack of this kind uses, so a row lines up on its
+    /// vertical axis and a column on its horizontal one.
+    func alignment(for kind: PlaygroundPartKind) -> Alignment {
+        switch (kind, self) {
+        case (.hStack, .start): return .top
+        case (.hStack, .end): return .bottom
+        case (.vStack, .start): return .leading
+        case (.vStack, .end): return .trailing
+        default: return .center
+        }
+    }
+}
+
+/// How a stack spreads its children along its own axis.
+enum PlaygroundDistribution: String, Codable, CaseIterable, Identifiable {
+    /// The spacing you set, and nothing more.
+    case spacing
+    /// Pushes the children to the two ends.
+    case between
+    /// Equal gaps between and around the children.
+    case around
+    /// Equal gaps between the children only.
+    case evenly
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .spacing: return "Spacing"
+        case .between: return "Between"
+        case .around: return "Around"
+        case .evenly: return "Evenly"
+        }
+    }
+
+    /// Whether a `Spacer()` goes in front of the first child.
+    var needsLeadingSpacer: Bool { self == .around }
+
+    /// Whether a `Spacer()` goes between two children.
+    var needsInnerSpacers: Bool { self != .spacing }
+
+    /// Whether a `Spacer()` goes after the last child.
+    var needsTrailingSpacer: Bool { self == .around || self == .evenly }
+}
+
 struct PlaygroundPart: Identifiable, Codable, Equatable {
     var id: UUID = UUID()
     var kind: PlaygroundPartKind
@@ -383,6 +456,24 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
     var shadowRadius: Double = 0
     /// How much a part is blurred; 0 keeps it sharp.
     var blurRadius: Double = 0
+    /// Where a stack lines its children up on the cross axis.
+    var alignment: PlaygroundStackAlignment = .center
+    /// How a stack spreads its children along its own axis.
+    var distribution: PlaygroundDistribution = .spacing
+    /// A fixed width for any part; 0 lets it size itself.
+    var frameWidth: Double = 0
+    /// A fixed height for any part; 0 lets it size itself.
+    var frameHeight: Double = 0
+    /// Grow to fill the space the parent offers, the way `.frame(maxWidth:)` does.
+    var fillsWidth: Bool = false
+    /// Grow to fill the height the parent offers, so a stack can be a whole screen.
+    var fillsHeight: Bool = false
+    /// A second colour blended into the part's tint.
+    var mixTint: PlaygroundTint? = nil
+    /// How much of that second colour goes in, from none to all of it.
+    var mixAmount: Double = 0.5
+    /// Positive mixes the colour toward white, negative toward black.
+    var lighten: Double = 0
 
     var isStack: Bool { kind.isStack }
 
@@ -426,6 +517,41 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         }
 
         return font
+    }
+
+    /// The part's colour with its mix and its lightness applied, which is what
+    /// every fill, stroke and gradient actually draws.
+    var tintColor: Color {
+        var color = tint.color
+
+        if let mixTint {
+            color = color.mix(with: mixTint.color, by: min(max(mixAmount, 0), 1))
+        }
+
+        if lighten > 0.01 {
+            color = color.mix(with: .white, by: min(lighten, 1))
+        } else if lighten < -0.01 {
+            color = color.mix(with: .black, by: min(-lighten, 1))
+        }
+
+        return color
+    }
+
+    /// That same colour, written as the code that makes it.
+    var tintCode: String {
+        var code = ".\(tint.codeName)"
+
+        if let mixTint {
+            code += ".mix(with: .\(mixTint.codeName), by: \(Fmt.num(min(max(mixAmount, 0), 1))))"
+        }
+
+        if lighten > 0.01 {
+            code += ".mix(with: .white, by: \(Fmt.num(min(lighten, 1))))"
+        } else if lighten < -0.01 {
+            code += ".mix(with: .black, by: \(Fmt.num(min(-lighten, 1))))"
+        }
+
+        return code
     }
 
     var name: String {
@@ -486,7 +612,16 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         shadowRadius: Double = 0,
         blurRadius: Double = 0,
         outlineStyle: PlaygroundOutlineStyle = .solid,
-        outlineInside: Bool = true
+        outlineInside: Bool = true,
+        alignment: PlaygroundStackAlignment = .center,
+        distribution: PlaygroundDistribution = .spacing,
+        frameWidth: Double = 0,
+        frameHeight: Double = 0,
+        fillsWidth: Bool = false,
+        fillsHeight: Bool = false,
+        mixTint: PlaygroundTint? = nil,
+        mixAmount: Double = 0.5,
+        lighten: Double = 0
     ) {
         self.kind = kind
         self.text = text
@@ -520,6 +655,15 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         self.blurRadius = blurRadius
         self.outlineStyle = outlineStyle
         self.outlineInside = outlineInside
+        self.alignment = alignment
+        self.distribution = distribution
+        self.frameWidth = frameWidth
+        self.frameHeight = frameHeight
+        self.fillsWidth = fillsWidth
+        self.fillsHeight = fillsHeight
+        self.mixTint = mixTint
+        self.mixAmount = mixAmount
+        self.lighten = lighten
     }
 
     /// A deep copy with new identities, used when code repeats a view.
@@ -542,6 +686,8 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         case outlineStyle, outlineInside
         case gradientEnd, gradientAngle
         case shadowRadius, blurRadius
+        case alignment, distribution, frameWidth, frameHeight, fillsWidth, fillsHeight
+        case mixTint, mixAmount, lighten
     }
 
     /// Tolerant decoding so documents saved before parts could be styled still load.
@@ -580,6 +726,15 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         gradientAngle = try container.decodeIfPresent(Double.self, forKey: .gradientAngle) ?? 45
         shadowRadius = try container.decodeIfPresent(Double.self, forKey: .shadowRadius) ?? 0
         blurRadius = try container.decodeIfPresent(Double.self, forKey: .blurRadius) ?? 0
+        alignment = PlaygroundStackAlignment(rawValue: try container.decodeIfPresent(String.self, forKey: .alignment) ?? "") ?? .center
+        distribution = PlaygroundDistribution(rawValue: try container.decodeIfPresent(String.self, forKey: .distribution) ?? "") ?? .spacing
+        frameWidth = try container.decodeIfPresent(Double.self, forKey: .frameWidth) ?? 0
+        frameHeight = try container.decodeIfPresent(Double.self, forKey: .frameHeight) ?? 0
+        fillsWidth = try container.decodeIfPresent(Bool.self, forKey: .fillsWidth) ?? false
+        fillsHeight = try container.decodeIfPresent(Bool.self, forKey: .fillsHeight) ?? false
+        mixTint = try container.decodeIfPresent(PlaygroundTint.self, forKey: .mixTint)
+        mixAmount = try container.decodeIfPresent(Double.self, forKey: .mixAmount) ?? 0.5
+        lighten = try container.decodeIfPresent(Double.self, forKey: .lighten) ?? 0
     }
 
     func encode(to encoder: Encoder) throws {
@@ -617,6 +772,15 @@ struct PlaygroundPart: Identifiable, Codable, Equatable {
         try container.encode(gradientAngle, forKey: .gradientAngle)
         try container.encode(shadowRadius, forKey: .shadowRadius)
         try container.encode(blurRadius, forKey: .blurRadius)
+        try container.encode(alignment, forKey: .alignment)
+        try container.encode(distribution, forKey: .distribution)
+        try container.encode(frameWidth, forKey: .frameWidth)
+        try container.encode(frameHeight, forKey: .frameHeight)
+        try container.encode(fillsWidth, forKey: .fillsWidth)
+        try container.encode(fillsHeight, forKey: .fillsHeight)
+        try container.encodeIfPresent(mixTint, forKey: .mixTint)
+        try container.encode(mixAmount, forKey: .mixAmount)
+        try container.encode(lighten, forKey: .lighten)
     }
 }
 
@@ -659,18 +823,19 @@ struct PlaygroundDocument: Codable, Equatable {
         let modifierPadString = String(repeating: "    ", count: modifierPad)
 
         if part.isStack {
+            let spacing = part.distribution == .spacing ? Fmt.num(part.spacing) : "0"
+            let alignment = part.alignment.code(for: part.kind)
+
             switch part.kind {
             case .vStack:
-                lines.append("\(pad)VStack(spacing: \(Fmt.num(part.spacing))) {")
+                lines.append("\(pad)VStack(alignment: \(alignment), spacing: \(spacing)) {")
             case .zStack:
-                lines.append("\(pad)ZStack {")
+                lines.append("\(pad)ZStack(alignment: \(alignment)) {")
             default:
-                lines.append("\(pad)HStack(spacing: \(Fmt.num(part.spacing))) {")
+                lines.append("\(pad)HStack(alignment: \(alignment), spacing: \(spacing)) {")
             }
 
-            for child in part.children {
-                appendCode(for: child, indent: modifierPad, into: &lines)
-            }
+            appendChildren(of: part, indent: modifierPad, into: &lines)
             lines.append("\(pad)}")
 
             appendExtras(for: part, pad: modifierPadString, into: &lines)
@@ -702,7 +867,7 @@ struct PlaygroundDocument: Codable, Equatable {
         case .image:
             lines.append("\(pad)Image(systemName: \"\(part.symbol)\")")
             lines.append("\(modifierPadString).font(.system(size: \(Fmt.num(part.size))))")
-            lines.append("\(modifierPadString).foregroundStyle(.\(part.tint.codeName))")
+            lines.append("\(modifierPadString).foregroundStyle(\(part.tintCode))")
         case .circle, .roundedRectangle, .capsule, .rectangle, .ellipse:
             switch part.kind {
             case .circle:
@@ -721,21 +886,21 @@ struct PlaygroundDocument: Codable, Equatable {
                 let method = part.outlineInside ? "strokeBorder" : "stroke"
                 lines.append("\(modifierPadString).\(method)(.\(strokeTint.codeName), style: \(PlaygroundDocument.outlineStyleCode(part)))")
             } else {
-                lines.append("\(modifierPadString).fill(.\(part.tint.codeName))")
+                lines.append("\(modifierPadString).fill(\(part.tintCode))")
             }
-            lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
+            lines.append("\(modifierPadString)\(shapeFrameCode(for: part))")
         case .spacer:
             lines.append("\(pad)Spacer()")
         case .gradient:
             lines.append("\(pad)RoundedRectangle(cornerRadius: \(Fmt.num(part.cornerRadius)))")
-            lines.append("\(modifierPadString).fill(.linearGradient(colors: [.\(part.tint.codeName), .\(part.gradientEnd.codeName)], startPoint: \(part.gradientStartCode), endPoint: \(part.gradientEndCode)))")
-            lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
+            lines.append("\(modifierPadString).fill(.linearGradient(colors: [\(part.tintCode), .\(part.gradientEnd.codeName)], startPoint: \(part.gradientStartCode), endPoint: \(part.gradientEndCode)))")
+            lines.append("\(modifierPadString)\(shapeFrameCode(for: part))")
         case .photo:
             lines.append("\(pad)Image(systemName: \"\(part.symbol)\")")
             lines.append("\(modifierPadString).font(.system(size: \(Fmt.num(part.size * 0.34))))")
-            lines.append("\(modifierPadString).foregroundStyle(.\(part.tint.codeName))")
-            lines.append("\(modifierPadString).frame(width: \(Fmt.num(part.shapeSize.width)), height: \(Fmt.num(part.shapeSize.height)))")
-            lines.append("\(modifierPadString).background(.\(part.tint.codeName).opacity(0.15), in: .rect(cornerRadius: \(Fmt.num(part.cornerRadius))))")
+            lines.append("\(modifierPadString).foregroundStyle(\(part.tintCode))")
+            lines.append("\(modifierPadString)\(shapeFrameCode(for: part))")
+            lines.append("\(modifierPadString).background(\(part.tintCode).opacity(0.15), in: .rect(cornerRadius: \(Fmt.num(part.cornerRadius))))")
         case .drawing:
             let size = part.drawingSize
 
@@ -760,7 +925,7 @@ struct PlaygroundDocument: Codable, Equatable {
             }
 
             lines.append("\(pad)}")
-            lines.append("\(modifierPadString).stroke(.\(part.tint.codeName), style: StrokeStyle(lineWidth: \(Fmt.num(part.lineWidth)), lineCap: .round, lineJoin: .round))")
+            lines.append("\(modifierPadString).stroke(\(part.tintCode), style: StrokeStyle(lineWidth: \(Fmt.num(part.lineWidth)), lineCap: .round, lineJoin: .round))")
             lines.append("\(modifierPadString).frame(width: \(Fmt.num(size.width)), height: \(Fmt.num(size.height)))")
         case .hStack, .vStack, .zStack:
             break
@@ -794,7 +959,105 @@ struct PlaygroundDocument: Codable, Equatable {
         return result
     }
 
+    /// The frame a shape, gradient or photo draws with: its own size, or the
+    /// space it is offered when it fills.
+    private func shapeFrameCode(for part: PlaygroundPart) -> String {
+        frameLines(
+            sizedWidth: part.frameWidth > 0.5 ? part.frameWidth : nil,
+            sizedHeight: part.frameHeight > 0.5 ? part.frameHeight : nil,
+            fillsWidth: part.fillsWidth,
+            fillsHeight: part.fillsHeight,
+            natural: part.shapeSize
+        )
+    }
+
+    /// The frame a part draws with, one axis at a time: a size you set wins,
+    /// a fill stretches that axis, and anything left over keeps its natural size.
+    private func frameLines(
+        sizedWidth: Double?,
+        sizedHeight: Double?,
+        fillsWidth: Bool,
+        fillsHeight: Bool,
+        natural: CGSize?
+    ) -> String {
+        if let sizedWidth, let sizedHeight {
+            return ".frame(width: \(Fmt.num(sizedWidth)), height: \(Fmt.num(sizedHeight)))"
+        }
+
+        if let sizedWidth {
+            let tail = fillsHeight ? "\n    .frame(maxHeight: .infinity)" : ""
+            return ".frame(width: \(Fmt.num(sizedWidth)))" + tail
+        }
+
+        if let sizedHeight {
+            let tail = fillsWidth ? "\n    .frame(maxWidth: .infinity)" : ""
+            return ".frame(height: \(Fmt.num(sizedHeight)))" + tail
+        }
+
+        if fillsWidth && fillsHeight {
+            return ".frame(maxWidth: .infinity, maxHeight: .infinity)"
+        }
+
+        if fillsWidth {
+            return ".frame(maxWidth: .infinity)"
+        }
+
+        if fillsHeight {
+            return ".frame(maxHeight: .infinity)"
+        }
+
+        guard let natural else { return "" }
+        return ".frame(width: \(Fmt.num(natural.width)), height: \(Fmt.num(natural.height)))"
+    }
+
+    /// The `.frame` a part asks for, or nothing when it sizes itself.
+    private func frameCode(for part: PlaygroundPart) -> String? {
+        // A shape, gradient or photo already carries its own frame above.
+        if part.kind.isShape || part.kind == .gradient || part.kind == .photo {
+            return nil
+        }
+
+        if part.frameWidth > 0.5 || part.frameHeight > 0.5 || part.fillsWidth || part.fillsHeight {
+            return frameLines(
+                sizedWidth: part.frameWidth > 0.5 ? part.frameWidth : nil,
+                sizedHeight: part.frameHeight > 0.5 ? part.frameHeight : nil,
+                fillsWidth: part.fillsWidth,
+                fillsHeight: part.fillsHeight,
+                natural: nil
+            )
+        }
+
+        return nil
+    }
+
+    /// The children of a stack, written as code, with the spacers a
+    /// distribution needs between them.
+    private func appendChildren(of part: PlaygroundPart, indent: Int, into lines: inout [String]) {
+        let pad = String(repeating: "    ", count: indent)
+        let needsSpacers = part.distribution.needsInnerSpacers
+
+        if part.distribution.needsLeadingSpacer {
+            lines.append("\(pad)Spacer()")
+        }
+
+        for (index, child) in part.children.enumerated() {
+            appendCode(for: child, indent: indent, into: &lines)
+
+            if needsSpacers, index < part.children.count - 1 {
+                lines.append("\(pad)Spacer()")
+            }
+        }
+
+        if part.distribution.needsTrailingSpacer {
+            lines.append("\(pad)Spacer()")
+        }
+    }
+
     private func appendExtras(for part: PlaygroundPart, pad: String, into lines: inout [String]) {
+        if let frame = frameCode(for: part) {
+            lines.append("\(pad)\(frame)")
+        }
+
         if part.padding > 0.5 {
             lines.append("\(pad).padding(\(Fmt.num(part.padding)))")
         }

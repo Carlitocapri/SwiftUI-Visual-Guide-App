@@ -51,11 +51,16 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 - Open any entry live, expand it in place, tap an effect tile to try it and see its code, or study the sheet as flash cards with multiple-choice answers
 
 **Playground**
-- Build a view from parts — stacks, shapes, text, images, photos, gradients and spacers — nested as deep as you like, added with a tap and reordered with a drag
+- Build a view from parts — stacks, shapes, text, images, photos, gradients and spacers — nested as deep as you like, added with a tap, duplicated in one, and reordered with a drag
+- Lay a stack out properly: alignment at the start, centre or end, and distribution by spacing, between, around or evenly, with the spacers written into the generated code
+- Give any part a fixed width and height, or let it fill the width or height offered — a size you set wins over the fill on that side, so a filling stack keeps the size you chose
+- Mix a part's colour with another from the palette, and take it lighter or darker, with the resulting colour chain written into the code
 - Style each part: text style, weight, design, italics, size, colour, background, padding, rotation, scale, offset, opacity, shadow, blur, animation, and Liquid Glass
 - Shapes take their own corner radius and are either filled or drawn as an outline — solid, dashed or dotted, inside their bounds or over the edge — and gradients pick their two colours, angle and rounding; the generated code names all of it
 - Read, copy and keep the generated SwiftUI
-- Undo and redo through your edits, save named setups to a shelf, and follow build-along recipes (23 of them) step by step
+- Undo and redo through your edits, save named setups to a shelf, and follow build-along recipes (28 of them) step by step
+- Check a build in light, dark or the system appearance, and at four text sizes, without leaving the screen
+- Fill the preview with the build: one tap makes the root stack take the whole canvas, the way a screen does, instead of hugging its content in the middle
 - A small code lab: write a supported slice of SwiftUI — stacks, containers, shapes, gradients, labels and buttons with their modifiers — see it render, and add it to the playground
 - The code lab also says what the code makes, in a sentence, and names the modifiers it had to skip
 - Save named snippets in the code lab, reopen, rename or delete them, and the last one you opened is there when you come back

@@ -62,7 +62,12 @@ enum Recipes {
         emptyState,
         priceTag,
         messageBubble,
-        signal
+        signal,
+        appBar,
+        centredHero,
+        statCells,
+        listRows,
+        equalTiles
     ]
 
     // MARK: - Helpers
@@ -91,6 +96,204 @@ enum Recipes {
 
         return PlaygroundStroke(points: points)
     }
+
+    // MARK: - Layout: alignment, distribution and frames
+
+    private static let appBar = Recipe(
+        id: "app-bar",
+        name: "App bar",
+        base: emptyDocument(.hStack, spacing: 12),
+        steps: [
+            step(1, "A row, filled",
+                 "A bar spans the screen, so the row fills the width offered instead of hugging its children.") { document in
+                document.root.fillsWidth = true
+                document.root.alignment = .center
+            },
+            step(2, "Put the title at the start",
+                 "With the row set to start, the first child sits against the leading edge.") { document in
+                document.root.alignment = .start
+                document.root.children.append(
+                    PlaygroundPart(kind: .text, text: "Inbox", textStyle: .title3, fontWeight: .bold)
+                )
+            },
+            step(3, "Push the rest away",
+                 "A Spacer eats the free space, which is the only thing that moves the next part to the far end.") { document in
+                document.root.children.append(PlaygroundPart(kind: .spacer))
+            },
+            step(4, "Add the trailing action",
+                 "An icon at the end of the row is the action a navigation bar carries.") { document in
+                document.root.children.append(
+                    PlaygroundPart(kind: .image, symbol: "plus.circle.fill", tint: .indigo, size: 26)
+                )
+            },
+            step(5, "Give it a background",
+                 "A background behind the row separates the bar from the content that will scroll under it.") { document in
+                document.root.padding = 12
+                document.root.background = .indigo
+            }
+        ]
+    )
+
+    private static let centredHero = Recipe(
+        id: "centred-hero",
+        name: "Centred hero",
+        base: emptyDocument(.vStack),
+        steps: [
+            step(1, "Fill the space",
+                 "A hero block takes the whole width and a set height, so it reads as a banner rather than a line.") { document in
+                document.root.fillsWidth = true
+                document.root.frameHeight = 170
+            },
+            step(2, "Centre everything",
+                 "Alignment centre on both axes puts each part in the middle of the block.") { document in
+                document.root.alignment = .center
+                document.root.distribution = .evenly
+            },
+            step(3, "The headline",
+                 "The largest text in the block is what the reader sees first.") { document in
+                document.root.children.append(
+                    PlaygroundPart(kind: .text, text: "Build it live", textStyle: .title, fontWeight: .bold)
+                )
+            },
+            step(4, "The line under it",
+                 "One quieter sentence explains the headline without competing with it.") { document in
+                document.root.children.append(
+                    PlaygroundPart(kind: .text, text: "Every part you add writes its own code.", textStyle: .subheadline)
+                )
+            },
+            step(5, "A gradient behind it",
+                 "A background tint and generous padding turn the block into a card.") { document in
+                document.root.padding = 18
+                document.root.background = .purple
+                document.root.cornerRadius = 24
+            }
+        ]
+    )
+
+    private static let statCells = Recipe(
+        id: "stat-cells",
+        name: "Stat cells",
+        base: emptyDocument(.hStack, spacing: 0),
+        steps: [
+            step(1, "Spread them evenly",
+                 "Distribution evenly puts equal gaps between the cells, so three of them share the row without arithmetic.") { document in
+                document.root.distribution = .evenly
+                document.root.fillsWidth = true
+            },
+            step(2, "The first cell",
+                 "Each cell is a column of its own: a number, then the label under it.") { document in
+                var cell = PlaygroundPart(kind: .vStack, spacing: 2)
+                cell.alignment = .center
+                cell.children = [
+                    PlaygroundPart(kind: .text, text: "12", textStyle: .title2, fontWeight: .bold),
+                    PlaygroundPart(kind: .text, text: "Streak", textStyle: .caption)
+                ]
+                document.root.children.append(cell)
+            },
+            step(3, "Two more cells",
+                 "Copy the shape of the first cell so the row reads as one set of numbers.") { document in
+                for (number, label) in [("48", "Lessons"), ("9", "Badges")] {
+                    var cell = PlaygroundPart(kind: .vStack, spacing: 2)
+                    cell.alignment = .center
+                    cell.children = [
+                        PlaygroundPart(kind: .text, text: number, textStyle: .title2, fontWeight: .bold),
+                        PlaygroundPart(kind: .text, text: label, textStyle: .caption)
+                    ]
+                    document.root.children.append(cell)
+                }
+            },
+            step(4, "A card around them",
+                 "Padding and a background give the row the shape of a summary card.") { document in
+                document.root.padding = 16
+                document.root.background = .indigo
+                document.root.cornerRadius = 20
+            }
+        ]
+    )
+
+    private static let listRows = Recipe(
+        id: "list-rows",
+        name: "List rows",
+        base: emptyDocument(.vStack, spacing: 8),
+        steps: [
+            step(1, "A leading column",
+                 "Rows line up on their leading edge, so the column is set to start rather than centre.") { document in
+                document.root.alignment = .start
+                document.root.fillsWidth = true
+            },
+            step(2, "The first row",
+                 "A row fills the width so its background reads as a band, not a label.") { document in
+                var row = PlaygroundPart(kind: .hStack, spacing: 10)
+                row.fillsWidth = true
+                row.padding = 12
+                row.background = .indigo
+                row.cornerRadius = 14
+                row.children = [
+                    PlaygroundPart(kind: .image, symbol: "tray.fill", tint: .indigo, size: 20),
+                    PlaygroundPart(kind: .text, text: "Inbox", textStyle: .body),
+                    PlaygroundPart(kind: .spacer),
+                    PlaygroundPart(kind: .text, text: "3", tint: .pink, textStyle: .caption)
+                ]
+                document.root.children.append(row)
+            },
+            step(3, "Two more rows",
+                 "Repeating the row keeps the rhythm, and only the icon and label change.") { document in
+                for (symbol, label) in [("paperplane.fill", "Sent"), ("doc.fill", "Drafts")] {
+                    var row = PlaygroundPart(kind: .hStack, spacing: 10)
+                    row.fillsWidth = true
+                    row.padding = 12
+                    row.background = .indigo
+                    row.cornerRadius = 14
+                    row.children = [
+                        PlaygroundPart(kind: .image, symbol: symbol, tint: .indigo, size: 20),
+                        PlaygroundPart(kind: .text, text: label, textStyle: .body),
+                        PlaygroundPart(kind: .spacer)
+                    ]
+                    document.root.children.append(row)
+                }
+            },
+            step(4, "Space them out",
+                 "A little spacing between the bands is what turns them into separate rows.") { document in
+                document.root.spacing = 8
+                document.root.padding = 12
+            }
+        ]
+    )
+
+    private static let equalTiles = Recipe(
+        id: "equal-tiles",
+        name: "Equal tiles",
+        base: emptyDocument(.hStack, spacing: 10),
+        steps: [
+            step(1, "Fix the width",
+                 "Giving every tile the same fixed width is the simplest way to make a row of equals.") { document in
+                document.root.children.append(
+                    PlaygroundPart(kind: .roundedRectangle, tint: .indigo, frameWidth: 72, frameHeight: 72)
+                )
+            },
+            step(2, "Match it twice",
+                 "The same frame on the next two tiles lines all three up without a grid.") { document in
+                document.root.children.append(
+                    PlaygroundPart(kind: .roundedRectangle, tint: .pink, frameWidth: 72, frameHeight: 72)
+                )
+                document.root.children.append(
+                    PlaygroundPart(kind: .roundedRectangle, tint: .teal, frameWidth: 72, frameHeight: 72)
+                )
+            },
+            step(3, "Round them",
+                 "A corner radius softens the tiles, and a shadow lifts them off the page.") { document in
+                for index in document.root.children.indices {
+                    document.root.children[index].cornerRadius = 18
+                    document.root.children[index].shadowRadius = 8
+                }
+            },
+            step(4, "Centre the row",
+                 "With the tiles fixed, the row's alignment only decides how it sits in the canvas.") { document in
+                document.root.alignment = .center
+                document.root.padding = 16
+            }
+        ]
+    )
 
     // MARK: - Profile card
 

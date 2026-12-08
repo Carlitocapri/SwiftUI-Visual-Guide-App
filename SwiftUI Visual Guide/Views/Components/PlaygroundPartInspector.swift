@@ -67,7 +67,11 @@ struct PlaygroundPartInspector: View {
                 Text("\(part.children.count) parts inside")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                layoutControls(part)
             }
+
+            sizeControls(part)
 
             if part.kind != .spacer && !part.kind.isStack {
                 colourControls(part)
@@ -337,11 +341,45 @@ struct PlaygroundPartInspector: View {
     // MARK: - Colour and background
 
     private func colourControls(_ part: PlaygroundPart) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             label(part.kind == .gradient ? "From colour" : "Colour")
             swatches(selection: part.tint, allowsNone: false) { tint in
                 guard let tint else { return }
                 store.update(id: part.id) { $0.tint = tint }
+            }
+
+            mixControls(part)
+
+            slider(title: "Lighter / darker", value: doubleBinding(\.lighten), range: -1...1, step: 0.05)
+
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(part.tintColor)
+                    .frame(width: 26, height: 26)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6)
+                            .strokeBorder(Color.primary.opacity(0.12))
+                    }
+
+                Text(part.tintCode)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+    }
+
+    /// A second colour to blend in, and how much of it.
+    private func mixControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            label("Mix with")
+            swatches(selection: part.mixTint, allowsNone: true) { tint in
+                store.update(id: part.id) { $0.mixTint = tint }
+            }
+
+            if part.mixTint != nil {
+                slider(title: "Mix amount", value: doubleBinding(\.mixAmount), range: 0...1, step: 0.05)
             }
         }
     }
@@ -401,6 +439,76 @@ struct PlaygroundPartInspector: View {
                 Spacer(minLength: 0)
             }
         }
+    }
+
+    // MARK: - Layout and size
+
+    /// How a stack lines its children up and spreads them out.
+    private func layoutControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            label("Alignment")
+
+            HStack(spacing: 6) {
+                ForEach(PlaygroundStackAlignment.allCases) { option in
+                    chip(
+                        option.title,
+                        selected: part.alignment == option
+                    ) {
+                        store.update(id: partID) { $0.alignment = option }
+                    }
+                }
+            }
+
+            label("Distribution")
+
+            HStack(spacing: 6) {
+                ForEach(PlaygroundDistribution.allCases) { option in
+                    chip(
+                        option.title,
+                        selected: part.distribution == option
+                    ) {
+                        store.update(id: partID) { $0.distribution = option }
+                    }
+                }
+            }
+
+            if part.distribution != .spacing {
+                Text("Spacers spread the children out; the spacing slider is ignored.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// A fixed width and height, or a fill of the space offered.
+    private func sizeControls(_ part: PlaygroundPart) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            label("Size")
+
+            slider(title: "Width", value: doubleBinding(\.frameWidth), range: 0...320)
+            slider(title: "Height", value: doubleBinding(\.frameHeight), range: 0...320)
+
+            Toggle("Fill the width offered", isOn: boolBinding(\.fillsWidth))
+                .font(.subheadline)
+                .tint(Theme.accent)
+
+            Toggle("Fill the height offered", isOn: boolBinding(\.fillsHeight))
+                .font(.subheadline)
+                .tint(Theme.accent)
+
+            Text("0 lets the part size itself. A width or height you set wins over filling on that side, so a filling stack can still be a size you choose.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func boolBinding(_ key: WritableKeyPath<PlaygroundPart, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { store.part(id: partID)?[keyPath: key] ?? false },
+            set: { value in store.update(id: partID) { $0[keyPath: key] = value } }
+        )
     }
 
     // MARK: - Animation

@@ -11,6 +11,8 @@ struct PlaygroundView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedPartID: UUID?
     @State private var copied = false
+    @State private var previewScheme: AppearanceMode = .system
+    @State private var previewType: PreviewTypeSize = .regular
 
     private var isWide: Bool { horizontalSizeClass == .regular }
 
@@ -143,18 +145,29 @@ struct PlaygroundView: View {
 
     // MARK: - Preview
 
+    /// A filling build runs to the card's edges; one that hugs its content keeps
+    /// a margin so it does not touch them.
+    private var previewInset: CGFloat {
+        let root = store.document.root
+        return root.fillsWidth && root.fillsHeight ? 0 : 20
+    }
+
     private var previewCard: some View {
         ZStack {
             CanvasBackground()
 
             PlaygroundPreview(document: store.document)
-                .padding(20)
+                .padding(previewInset)
                 .animation(.snappy, value: store.document)
+                .colorScheme(previewScheme.colorScheme ?? .light)
+                .dynamicTypeSize(previewType.size)
 
             VStack {
                 HStack(alignment: .top, spacing: 6) {
                     liveBadge
                     Spacer(minLength: 8)
+                    fillCanvasButton
+                    environmentMenu
                     undoButton
                     redoButton
                     resetButton
@@ -170,6 +183,64 @@ struct PlaygroundView: View {
             RoundedRectangle(cornerRadius: 24)
                 .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
         }
+    }
+
+    /// Lets the root stack fill the canvas, the way a screen does, instead of
+    /// hugging its content in the middle.
+    private var fillCanvasButton: some View {
+        let fills = store.document.root.fillsWidth && store.document.root.fillsHeight
+
+        return Button {
+            withAnimation(.snappy) {
+                store.update(id: store.document.root.id) { root in
+                    root.fillsWidth = !fills
+                    root.fillsHeight = !fills
+
+                    // In a ZStack the children are layers, so a coloured block
+                    // behind the content fills with it — that is what makes a
+                    // background a background.
+                    if root.kind == .zStack {
+                        for index in root.children.indices {
+                            root.children[index].fillsWidth = !fills
+                            root.children[index].fillsHeight = !fills
+                        }
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: fills ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 32, height: 32)
+                .background(Theme.accent.opacity(fills ? 0.22 : 0.10), in: .circle)
+        }
+        .accessibilityLabel(fills ? "Fit the build to its content" : "Fill the preview with the build")
+    }
+
+    /// Checks the build as it would look in another appearance or text size.
+    private var environmentMenu: some View {
+        Menu {
+            Picker("Appearance", selection: $previewScheme) {
+                ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+
+            Picker("Text size", selection: $previewType) {
+                ForEach(PreviewTypeSize.allCases) { size in
+                    Text(size.title).tag(size)
+                }
+            }
+        } label: {
+            Image(systemName: previewScheme == .system && previewType == .regular
+                  ? "circle.lefthalf.filled"
+                  : "circle.lefthalf.filled.inverse")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 32, height: 32)
+                .background(Theme.accent.opacity(0.10), in: .circle)
+        }
+        .accessibilityLabel("Preview appearance and text size")
     }
 
     private var liveBadge: some View {
@@ -320,4 +391,32 @@ struct PlaygroundView: View {
 #Preview {
     PlaygroundView()
         .previewStores()
+}
+
+/// The text sizes the preview can be checked at, from small to the largest.
+enum PreviewTypeSize: String, CaseIterable, Identifiable {
+    case small
+    case regular
+    case large
+    case accessibility
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .small: return "Small"
+        case .regular: return "Regular"
+        case .large: return "Large"
+        case .accessibility: return "Accessibility"
+        }
+    }
+
+    var size: DynamicTypeSize {
+        switch self {
+        case .small: return .small
+        case .regular: return .large
+        case .large: return .xxLarge
+        case .accessibility: return .accessibility3
+        }
+    }
 }

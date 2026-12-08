@@ -247,6 +247,12 @@ struct PlaygroundPartRow: View {
             }
             .disabled(isLast)
 
+            Button {
+                store.duplicate(part.id)
+            } label: {
+                Label("Duplicate", systemImage: "plus.square.on.square")
+            }
+
             Divider()
 
             Button(role: .destructive) {

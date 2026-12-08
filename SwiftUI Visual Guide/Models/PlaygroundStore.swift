@@ -127,6 +127,34 @@ final class PlaygroundStore: ObservableObject {
         }
     }
 
+    /// Copies a part — and everything inside it — and puts the copy right
+    /// after it, with fresh identities so both can be edited apart.
+    func duplicate(_ id: UUID) {
+        guard id != document.root.id else { return }
+
+        var root = document.root
+        guard PlaygroundStore.duplicate(id, in: &root) else { return }
+
+        record()
+        document.root = root
+    }
+
+    private static func duplicate(_ id: UUID, in part: inout PlaygroundPart) -> Bool {
+        if let index = part.children.firstIndex(where: { $0.id == id }) {
+            var copy = part.children[index].freshCopy()
+            copy.offsetX += 12
+            copy.offsetY += 12
+            part.children.insert(copy, at: index + 1)
+            return true
+        }
+
+        for index in part.children.indices {
+            if duplicate(id, in: &part.children[index]) { return true }
+        }
+
+        return false
+    }
+
     func remove(_ id: UUID) {
         guard id != document.root.id else { return }
         var root = document.root

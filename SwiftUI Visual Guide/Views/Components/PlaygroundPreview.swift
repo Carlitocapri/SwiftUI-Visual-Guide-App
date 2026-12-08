@@ -96,6 +96,10 @@ struct PartEffects: ViewModifier {
 struct PlaygroundPreview: View {
     let document: PlaygroundDocument
 
+    private var fills: Bool {
+        document.root.fillsWidth || document.root.fillsHeight
+    }
+
     var body: some View {
         Group {
             if document.root.children.isEmpty {
@@ -104,7 +108,23 @@ struct PlaygroundPreview: View {
                     .foregroundStyle(.secondary)
             } else {
                 PlaygroundStackView(part: document.root, cornerRadius: document.cornerRadius)
-                    .frame(maxWidth: .infinity)
+                    .frame(
+                        maxWidth: document.root.fillsWidth ? .infinity : nil,
+                        maxHeight: document.root.fillsHeight ? .infinity : nil
+                    )
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
+            // With the stack filling the canvas, its bounds are drawn, so the
+            // space it takes is visible even when it has no colour of its own.
+            if fills {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(
+                        Theme.accent.opacity(0.45),
+                        style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])
+                    )
+                    .allowsHitTesting(false)
             }
         }
     }
@@ -125,13 +145,18 @@ struct PlaygroundStackView: View {
         Group {
             switch part.kind {
             case .vStack:
-                VStack(spacing: CGFloat(part.spacing)) { children }
+                VStack(alignment: part.alignment.alignment(for: part.kind).horizontal, spacing: spacing) {
+                    children
+                }
             case .zStack:
                 ZStack { children }
             default:
-                HStack(spacing: CGFloat(part.spacing)) { children }
+                HStack(alignment: part.alignment.alignment(for: part.kind).vertical, spacing: spacing) {
+                    children
+                }
             }
         }
+        .modifier(PlaygroundFrame(part: part))
         .padding(CGFloat(part.padding))
         .padding(part.background == nil ? 0 : 8)
         .background(
@@ -146,9 +171,28 @@ struct PlaygroundStackView: View {
         .opacity(part.opacity)
     }
 
+    /// A stack that spreads its children uses no spacing of its own; the
+    /// spacers below do the work instead.
+    private var spacing: CGFloat {
+        part.distribution == .spacing ? CGFloat(part.spacing) : 0
+    }
+
+    @ViewBuilder
     private var children: some View {
-        ForEach(part.children) { child in
+        if part.distribution.needsLeadingSpacer {
+            Spacer()
+        }
+
+        ForEach(Array(part.children.enumerated()), id: \.element.id) { index, child in
             childView(child)
+
+            if part.distribution.needsInnerSpacers, index < part.children.count - 1 {
+                Spacer()
+            }
+        }
+
+        if part.distribution.needsTrailingSpacer {
+            Spacer()
         }
     }
 
@@ -183,7 +227,7 @@ struct PlaygroundLeafView: View {
             case .image:
                 Image(systemName: part.symbol)
                     .font(.system(size: part.size))
-                    .foregroundStyle(part.tint.color)
+                    .foregroundStyle(part.tintColor)
 
             case .circle:
                 shapeView(Circle(), part: part)
@@ -201,25 +245,28 @@ struct PlaygroundLeafView: View {
                 shapeView(RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius)), part: part)
 
             case .gradient:
-                RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius))
-                    .fill(
-                        LinearGradient(
-                            colors: [part.tint.color, part.gradientEnd.color],
-                            startPoint: part.gradientStart,
-                            endPoint: part.gradientEndPoint
+                sized(
+                    RoundedRectangle(cornerRadius: CGFloat(part.cornerRadius))
+                        .fill(
+                            LinearGradient(
+                                colors: [part.tintColor, part.gradientEnd.color],
+                                startPoint: part.gradientStart,
+                                endPoint: part.gradientEndPoint
+                            )
                         )
-                    )
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+                )
 
             case .photo:
-                Image(systemName: part.symbol)
-                    .font(.system(size: part.size * 0.34))
-                    .foregroundStyle(part.tint.color)
-                    .frame(width: part.shapeSize.width, height: part.shapeSize.height)
-                    .background(
-                        part.tint.color.opacity(0.15),
-                        in: .rect(cornerRadius: CGFloat(part.cornerRadius))
-                    )
+                sized(
+                    Image(systemName: part.symbol)
+                        .font(.system(size: part.size * 0.34))
+                        .foregroundStyle(part.tintColor)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                )
+                .background(
+                    part.tintColor.opacity(0.15),
+                    in: .rect(cornerRadius: CGFloat(part.cornerRadius))
+                )
 
             case .spacer:
                 Spacer()
@@ -238,7 +285,7 @@ struct PlaygroundLeafView: View {
 
                         context.stroke(
                             path,
-                            with: .color(part.tint.color),
+                            with: .color(part.tintColor),
                             style: StrokeStyle(lineWidth: part.lineWidth, lineCap: .round, lineJoin: .round)
                         )
 
@@ -249,7 +296,7 @@ struct PlaygroundLeafView: View {
                                 width: part.lineWidth,
                                 height: part.lineWidth
                             )
-                            context.fill(Path(ellipseIn: dot), with: .color(part.tint.color))
+                            context.fill(Path(ellipseIn: dot), with: .color(part.tintColor))
                         }
                     }
                 }
@@ -259,6 +306,7 @@ struct PlaygroundLeafView: View {
                 EmptyView()
             }
         }
+        .modifier(PlaygroundFrame(part: part))
         .padding(CGFloat(part.padding))
         .padding(part.background == nil ? 0 : 8)
         .background(
@@ -297,13 +345,64 @@ struct PlaygroundLeafView: View {
                     )
                 )
             } else {
-                shape.fill(part.tint.color)
+                shape.fill(part.tintColor)
             }
         }
-        .frame(width: part.shapeSize.width, height: part.shapeSize.height)
+        .modifier(ShapeFrame(part: part))
+    }
+
+    /// A shape's frame: its own size, or the space it is offered when it fills.
+    private func sized<Content: View>(_ content: Content) -> some View {
+        content.modifier(ShapeFrame(part: part))
     }
 }
 
+/// Sizes a shape by its own width and height, or stretches it to fill the space
+/// it is offered, so a coloured block can be a whole screen.
+struct ShapeFrame: ViewModifier {
+    let part: PlaygroundPart
+
+    /// A fixed width or height wins over a fill, so a sized block stays sized.
+    private var sizedWidth: Double { part.frameWidth > 0.5 ? part.frameWidth : 0 }
+    private var sizedHeight: Double { part.frameHeight > 0.5 ? part.frameHeight : 0 }
+
+    func body(content: Content) -> some View {
+        if sizedWidth > 0 || sizedHeight > 0 || part.fillsWidth || part.fillsHeight {
+            content.frame(
+                minWidth: sizedWidth > 0 ? nil : (part.fillsWidth ? part.shapeSize.width : nil),
+                maxWidth: sizedWidth > 0 ? CGFloat(sizedWidth) : (part.fillsWidth ? .infinity : nil),
+                minHeight: sizedHeight > 0 ? nil : (part.fillsHeight ? part.shapeSize.height : nil),
+                maxHeight: sizedHeight > 0 ? CGFloat(sizedHeight) : (part.fillsHeight ? .infinity : nil)
+            )
+        } else {
+            content.frame(width: part.shapeSize.width, height: part.shapeSize.height)
+        }
+    }
+}
+
+
+/// The width and height a part asks for: a fixed size, a fill, or neither.
+struct PlaygroundFrame: ViewModifier {
+    let part: PlaygroundPart
+
+    /// A fixed width or height wins over a fill, so a stack you have sized
+    /// keeps that size even while it is filling the canvas.
+    private var sizedWidth: Bool { part.frameWidth > 0.5 }
+    private var sizedHeight: Bool { part.frameHeight > 0.5 }
+
+    func body(content: Content) -> some View {
+        if sizedWidth || sizedHeight || part.fillsWidth || part.fillsHeight {
+            content.frame(
+                minWidth: part.fillsWidth && !sizedWidth ? 0 : nil,
+                maxWidth: sizedWidth ? CGFloat(part.frameWidth) : (part.fillsWidth ? .infinity : nil),
+                minHeight: part.fillsHeight && !sizedHeight ? 0 : nil,
+                maxHeight: sizedHeight ? CGFloat(part.frameHeight) : (part.fillsHeight ? .infinity : nil)
+            )
+        } else {
+            content
+        }
+    }
+}
 
 #Preview {
     ScrollView {
