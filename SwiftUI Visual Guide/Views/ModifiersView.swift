@@ -8,6 +8,7 @@ import SwiftUI
 struct ModifiersView: View {
     @State private var query = ""
     @State private var category = "All"
+    @FocusState private var typing: Bool
 
     private var allCategories: [String] {
         ["All"] + ModifierLibrary.categories
@@ -21,7 +22,9 @@ struct ModifiersView: View {
             guard matchesCategory else { return false }
             guard !trimmed.isEmpty else { return true }
 
-            return SearchTerms.matches(trimmed, in: [entry.name, entry.signature, entry.summary])
+            let fields = [entry.name, entry.signature, entry.summary]
+            return SearchTerms.matches(trimmed, in: fields)
+                || SearchTerms.matchesLoosely(trimmed, in: fields)
         }
     }
 
@@ -45,19 +48,36 @@ struct ModifiersView: View {
                     }
 
                     if filtered.isEmpty {
-                        ContentUnavailableView(
-                            "Nothing matches",
-                            systemImage: "magnifyingglass",
-                            description: Text("Try \"shadow\", \"frame\" or \"animation\".")
-                        )
-                        .padding(.top, 40)
+                        VStack(spacing: 14) {
+                            ContentUnavailableView(
+                                "Not a page here yet",
+                                systemImage: "magnifyingglass",
+                                description: Text("The library has \(ModifierLibrary.entries.count) pages; the cheat sheet lists all \(modifierCount) modifiers.")
+                            )
+
+                            Button {
+                                AppRouter.shared.tab = AppRouter.cheatSheetTab
+                            } label: {
+                                Label("Search the cheat sheet", systemImage: "text.book.closed")
+                                    .font(.subheadline.weight(.semibold))
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 10)
+                                    .background(Theme.accent.opacity(0.12), in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Theme.accent)
+                        }
+                        .padding(.top, 30)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 40)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(Color(uiColor: .systemGroupedBackground))
+            .contentShape(Rectangle())
+            .onTapGesture { typing = false }
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -106,6 +126,7 @@ struct ModifiersView: View {
             TextField("Search a modifier", text: $query)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused($typing)
 
             if !query.isEmpty {
                 Button {

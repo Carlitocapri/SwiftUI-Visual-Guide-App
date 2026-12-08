@@ -59,11 +59,12 @@ struct AccessibilityGapDemo: View {
 
 struct NavigationChromeDemo: View {
     var showsBackButtonHidden: Bool
+    var largeTitle = false
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 8) {
-                Text(showsBackButtonHidden ? "Back button hidden" : "Inline title")
+                Text(showsBackButtonHidden ? "Back button hidden" : (largeTitle ? "Large title" : "Inline title"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -77,7 +78,7 @@ struct NavigationChromeDemo: View {
             }
             .frame(maxWidth: .infinity)
             .navigationTitle("Title")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(largeTitle ? .large : .inline)
         }
         .frame(height: 180)
     }

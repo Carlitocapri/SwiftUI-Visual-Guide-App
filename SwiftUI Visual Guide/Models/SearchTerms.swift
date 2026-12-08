@@ -46,4 +46,53 @@ enum SearchTerms {
             lowered.contains { $0.contains(word) }
         }
     }
+
+    /// A word close enough to a field's word to count as the same: one letter
+    /// out, or a letter missing, as in "sacer" for "Spacer".
+    private static func isClose(_ word: String, to candidate: String) -> Bool {
+        guard word.count >= 4, abs(word.count - candidate.count) <= 1 else { return false }
+        return distance(word, candidate) <= 1
+    }
+
+    /// Levenshtein distance: how many insertions, deletions or substitutions
+    /// turn one word into the other.
+    private static func distance(_ left: String, _ right: String) -> Int {
+        let a = Array(left)
+        let b = Array(right)
+
+        var previous = Array(0...b.count)
+
+        for i in 1...max(a.count, 1) where !a.isEmpty {
+            var current = [i]
+
+            for j in 1...max(b.count, 1) where !b.isEmpty {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost))
+            }
+
+            previous = current
+        }
+
+        return previous.last ?? max(a.count, b.count)
+    }
+
+    /// True when every word is found in the fields, exactly or one letter out,
+    /// so a small typo still finds its entry.
+    static func matchesLoosely(_ query: String, in fields: [String]) -> Bool {
+        let words = terms(query)
+        guard !words.isEmpty else { return false }
+
+        let lowered = fields.map { $0.lowercased() }
+
+        return words.allSatisfy { word in
+            if lowered.contains(where: { $0.contains(word) }) { return true }
+
+            return lowered.contains { field in
+                field
+                    .split { !$0.isLetter && !$0.isNumber }
+                    .map(String.init)
+                    .contains { isClose(word, to: $0) }
+            }
+        }
+    }
 }

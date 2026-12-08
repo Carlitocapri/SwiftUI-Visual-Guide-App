@@ -149,6 +149,67 @@ private func safeAreaInsetDemo(_ edge: Int) -> some View {
     .frame(height: 192)
 }
 
+/// A mock screen: a strong colour behind the content, a status strip above and a
+/// home-indicator strip below. With `.ignoresSafeArea` the colour runs under both
+/// strips and fills the whole preview; without it, it stops behind the content.
+private func ignoresSafeAreaDemo(_ edges: Int) -> some View {
+    let ignoring = edges != 2
+
+    return ZStack {
+        if ignoring {
+            // Runs under the status and home strips, right to the preview's edge.
+            Color.orange
+                .ignoresSafeArea(edges: edges == 1 ? .bottom : .all)
+        } else {
+            // Stays behind the content only: the strips keep the tile's own colour.
+            Color.orange
+                .padding(.top, 26)
+                .padding(.bottom, 22)
+        }
+
+        VStack(spacing: 6) {
+            Text("Content")
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(.white)
+            Text(ignoring ? "The colour runs to every edge" : "The colour stops at the bars")
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .frame(width: 190)
+        }
+    }
+    .frame(height: 190)
+    .clipShape(.rect(cornerRadius: 16))
+    .overlay {
+        VStack(spacing: 0) {
+            strip("9:41")
+            Spacer(minLength: 0)
+            strip(nil)
+        }
+        .clipShape(.rect(cornerRadius: 16))
+    }
+}
+
+/// One of the mock screen's system strips, drawn over whatever is behind it.
+private func strip(_ title: String?) -> some View {
+    HStack {
+        if let title {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+        }
+        Spacer(minLength: 0)
+        if title != nil {
+            Image(systemName: "wifi")
+                .font(.caption2)
+        }
+    }
+    .foregroundStyle(.white)
+    .padding(.horizontal, 10)
+    .frame(height: title == nil ? 22 : 26)
+    .frame(maxWidth: .infinity)
+    .background(Color.black.opacity(0.28))
+}
+
 /// A ratio written the way a person would type it: 1.6, not 1.60.
 private func ratioText(_ value: Double) -> String {
     let rounded = (value * 10).rounded() / 10
@@ -1377,6 +1438,21 @@ enum ModifierLibrary {
               )
           },
           after: { v in AnyView(aspectDemo(ratio: v.scale, filling: v.choice == 1)) }),
+
+        m("ignoresSafeArea", ".ignoresSafeArea", ".ignoresSafeArea(_ regions: SafeAreaRegions, edges: Edge.Set)", "Size & placement",
+          "Lets a view run past the safe area — under the status bar, the home indicator or the keyboard — instead of being inset by it. Watch the orange fill the whole preview, then fall back behind the content.",
+          "Color.orange\n    .ignoresSafeArea()",
+          params: [.choice("Edges", \DemoValues.choice, ["All", "Bottom", "None"])],
+          initial: DemoValues(choice: 0),
+          codeFor: { v in
+              switch v.choice {
+              case 1: return "Color.orange\n    .ignoresSafeArea(edges: .bottom)"
+              case 2: return "Color.orange"
+              default: return "Color.orange\n    .ignoresSafeArea()"
+              }
+          },
+          before: { _ in AnyView(ignoresSafeAreaDemo(2)) },
+          after: { v in AnyView(ignoresSafeAreaDemo(v.choice)) }),
 
         m("safeAreaInset", ".safeAreaInset", ".safeAreaInset(edge:content:)", "Size & placement",
           "Pins a bar against one edge of the view and insets the content behind it, so nothing ever scrolls under the bar.",

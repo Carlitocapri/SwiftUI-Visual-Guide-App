@@ -25,8 +25,33 @@ enum MotionChapter {
     static let animationNames = [
         "Linear", "Ease in", "Ease out", "Ease in out", "Default",
         "Spring", "Spring bounce", "Bouncy", "Snappy", "Smooth",
-        "Interactive", "Interpolating", "Custom curve",
-        "Slow motion", "Delayed", "Repeats"
+        "Interactive", "Interpolating", "Spring blend", "Custom curve",
+        "Slow motion", "Delayed", "Repeats", "Repeat forever",
+        "Classic spring", "Slow spring"
+    ]
+
+    /// One plain sentence per curve, for the preview under the track.
+    static let animationNotes = [
+        "Constant speed from start to finish.",
+        "Starts slowly, then accelerates.",
+        "Starts quickly, then eases in.",
+        "Slow at both ends, quickest in the middle.",
+        "The system's own default: a short, smooth spring.",
+        "A classic spring, with the response and damping you name.",
+        "A spring that overshoots and settles back.",
+        "A spring with a livelier overshoot.",
+        "Quick and slightly springy — the system's usual choice.",
+        "No overshoot, just a soft stop.",
+        "Follows a drag, for gestures you are still making.",
+        "A spring you shape by stiffness and damping.",
+        "Blends from the current animation into the new spring.",
+        "A curve of your own, through two control points.",
+        "The same ease, played at a fraction of its speed.",
+        "The same ease, held back for a moment before it starts.",
+        "Three passes, there and back each time.",
+        "Never stops: it keeps going back and forth.",
+        "A spring described the old way, by mass, stiffness and damping.",
+        "The same spring stretched out, for a slower, softer settle."
     ]
 
     /// What the animation moves.
@@ -67,10 +92,14 @@ enum MotionChapter {
         case 9: return ".smooth(duration: 0.6)"
         case 10: return ".interactiveSpring(response: 0.45, dampingFraction: 0.6)"
         case 11: return ".interpolatingSpring(stiffness: 120, damping: 12)"
-        case 12: return ".timingCurve(0.2, 0.9, 0.1, 1, duration: 0.6)"
-        case 13: return ".easeInOut(duration: 0.6).speed(0.35)"
-        case 14: return ".easeInOut(duration: 0.5).delay(0.35)"
-        case 15: return ".easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)"
+        case 12: return ".spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0.4)"
+        case 13: return ".timingCurve(0.2, 0.9, 0.1, 1, duration: 0.6)"
+        case 14: return ".easeInOut(duration: 0.6).speed(0.35)"
+        case 15: return ".easeInOut(duration: 0.5).delay(0.35)"
+        case 16: return ".easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)"
+        case 17: return ".easeInOut(duration: 0.6).repeatForever(autoreverses: true)"
+        case 18: return ".interpolatingSpring(mass: 1, stiffness: 120, damping: 12)"
+        case 19: return ".spring(duration: 1.4, bounce: 0.2)"
         default: return ".linear(duration: 0.6)"
         }
     }
@@ -89,10 +118,14 @@ enum MotionChapter {
         case 9: return .smooth(duration: 0.6)
         case 10: return .interactiveSpring(response: 0.45, dampingFraction: 0.6)
         case 11: return .interpolatingSpring(stiffness: 120, damping: 12)
-        case 12: return .timingCurve(0.2, 0.9, 0.1, 1, duration: 0.6)
-        case 13: return .easeInOut(duration: 0.6).speed(0.35)
-        case 14: return .easeInOut(duration: 0.5).delay(0.35)
-        case 15: return .easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)
+        case 12: return .spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0.4)
+        case 13: return .timingCurve(0.2, 0.9, 0.1, 1, duration: 0.6)
+        case 14: return .easeInOut(duration: 0.6).speed(0.35)
+        case 15: return .easeInOut(duration: 0.5).delay(0.35)
+        case 16: return .easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)
+        case 17: return .easeInOut(duration: 0.6).repeatForever(autoreverses: true)
+        case 18: return .interpolatingSpring(mass: 1, stiffness: 120, damping: 12)
+        case 19: return .spring(duration: 1.4, bounce: 0.2)
         default: return .linear(duration: 0.6)
         }
     }

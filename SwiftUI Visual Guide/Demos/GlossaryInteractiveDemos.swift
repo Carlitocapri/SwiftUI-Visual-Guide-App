@@ -540,36 +540,149 @@ struct GlossaryTransactionDemo: View {
     }
 }
 
-/// One of the animations from the list, played along a track so its speed and
-/// its bounce can be compared with the rest. Tap the tile to play it again.
+/// What a curve moves, so the eighteen curves are not all the same slide.
+enum GlossaryMotion: Int {
+    case slide, scale, rotate, fade, corner, pop, blur, flip, stretch, drift
+
+    /// The motion that suits a curve's index, so neighbouring curves look and
+    /// feel different while each one still shows its own timing.
+    static func forCurve(_ index: Int) -> GlossaryMotion {
+        let all: [GlossaryMotion] = [.slide, .scale, .rotate, .fade, .corner, .pop, .blur, .flip, .stretch, .drift]
+        return all[abs(index) % all.count]
+    }
+
+    var title: String {
+        switch self {
+        case .slide: return "Slide"
+        case .scale: return "Scale"
+        case .rotate: return "Rotate"
+        case .fade: return "Fade"
+        case .corner: return "Round the corners"
+        case .pop: return "Pop"
+        case .blur: return "Blur"
+        case .flip: return "Flip"
+        case .stretch: return "Stretch"
+        case .drift: return "Drift"
+        }
+    }
+}
+
+/// One of the animations from the list, playing the motion that suits it: the
+/// same block, the same stage, so the curve is the only thing that differs.
 struct GlossaryAnimationDemo: View {
     let curve: Animation
     let name: String
+    let detail: String
+    var motion: GlossaryMotion = .slide
 
     @State private var moved = false
 
     var body: some View {
         VStack(spacing: 12) {
-            ZStack {
-                Capsule()
-                    .fill(Color.primary.opacity(0.07))
-                    .frame(width: 214, height: 46)
+            stage
 
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.accent)
-                    .frame(width: 46, height: 34)
-                    .offset(x: moved ? 84 : -84)
-                    .animation(curve, value: moved)
+            HStack(spacing: 10) {
+                Button(moved ? "Back" : "Play") {
+                    moved.toggle()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .tint(Theme.accent)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(name)
+                        .font(.caption.weight(.semibold))
+                    Text("\(motion.title) · \(detail)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 0)
             }
-            .frame(height: 46)
-
-            Text(name)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
+            .frame(width: 250)
         }
         .frame(maxWidth: .infinity)
+        .onChange(of: name) { _, _ in
+            // Replaying the new curve the moment it is picked makes the
+            // comparison immediate.
+            moved = false
+            withAnimation(curve) { moved = true }
+        }
+    }
+
+    private var stage: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.primary.opacity(0.06))
+                .frame(width: 250, height: 130)
+
+            switch motion {
+            case .slide:
+                block
+                    .offset(x: moved ? 74 : -74)
+                    .animation(curve, value: moved)
+
+            case .scale:
+                block
+                    .scaleEffect(moved ? 1.5 : 0.5)
+                    .animation(curve, value: moved)
+
+            case .rotate:
+                block
+                    .rotationEffect(.degrees(moved ? 180 : 0))
+                    .animation(curve, value: moved)
+
+            case .fade:
+                block
+                    .opacity(moved ? 0.15 : 1)
+                    .animation(curve, value: moved)
+
+            case .corner:
+                RoundedRectangle(cornerRadius: moved ? 26 : 4)
+                    .fill(Theme.accent)
+                    .frame(width: 74, height: 74)
+                    .shadow(color: Theme.accent.opacity(0.3), radius: 6, y: 3)
+                    .animation(curve, value: moved)
+
+            case .pop:
+                block
+                    .scaleEffect(moved ? 1.35 : 0.8)
+                    .rotationEffect(.degrees(moved ? 8 : -8))
+                    .animation(curve, value: moved)
+
+            case .blur:
+                block
+                    .blur(radius: moved ? 6 : 0)
+                    .animation(curve, value: moved)
+
+            case .flip:
+                block
+                    .rotation3DEffect(.degrees(moved ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+                    .animation(curve, value: moved)
+
+            case .stretch:
+                block
+                    .frame(width: moved ? 130 : 54, height: moved ? 40 : 74)
+                    .animation(curve, value: moved)
+
+            case .drift:
+                block
+                    .offset(x: moved ? 60 : -60, y: moved ? -22 : 22)
+                    .rotationEffect(.degrees(moved ? 12 : -12))
+                    .animation(curve, value: moved)
+            }
+        }
+        .frame(height: 130)
         .contentShape(Rectangle())
         .onTapGesture { moved.toggle() }
+    }
+
+    private var block: some View {
+        RoundedRectangle(cornerRadius: 14)
+            .fill(Theme.accent)
+            .frame(width: 74, height: 74)
+            .shadow(color: Theme.accent.opacity(0.3), radius: 6, y: 3)
     }
 }
 
@@ -690,31 +803,62 @@ struct GlossaryIgnoresSafeAreaDemo: View {
     @State private var ignore = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack(alignment: .bottom) {
-                if ignore {
-                    Color.indigo.opacity(0.28).ignoresSafeArea()
-                } else {
-                    Color.indigo.opacity(0.28)
-                }
+        VStack(spacing: 12) {
+            GeometryReader { proxy in
+                ZStack {
+                    // The screen the content sits on.
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.primary.opacity(0.06))
 
-                Text("Content")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.bottom, 30)
+                    // The coloured layer: a strip behind the word while the
+                    // modifier is off, the whole screen the moment it is on.
+                    RoundedRectangle(cornerRadius: ignore ? 16 : 12)
+                        .fill(.orange)
+                        .frame(
+                            width: ignore ? proxy.size.width : 160,
+                            height: ignore ? proxy.size.height : 46
+                        )
+
+                    // The system's own strips, drawn over whatever is behind them.
+                    VStack(spacing: 0) {
+                        screenStrip("9:41", showsGlyphs: true)
+                        Spacer(minLength: 0)
+                        screenStrip(nil, showsGlyphs: false)
+                    }
+                    .clipShape(.rect(cornerRadius: 16))
+
+                    Text("Content")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(ignore ? .white : .primary)
+                }
+                .clipShape(.rect(cornerRadius: 16))
             }
-            .frame(height: 170)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Text("Bar")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(.indigo)
-            }
+            .frame(height: 150)
 
             Toggle("ignoresSafeArea", isOn: $ignore)
+                .font(.caption.weight(.semibold))
+                .tint(Theme.accent)
                 .fixedSize()
         }
+        .animation(.snappy, value: ignore)
+    }
+
+    private func screenStrip(_ title: String?, showsGlyphs: Bool) -> some View {
+        HStack(spacing: 6) {
+            if let title {
+                Text(title).font(.caption2.weight(.semibold))
+            }
+            Spacer(minLength: 0)
+            if showsGlyphs {
+                Image(systemName: "wifi").font(.caption2)
+                Image(systemName: "battery.100").font(.caption2)
+            }
+        }
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 10)
+        .frame(height: title == nil ? 18 : 22)
+        .frame(maxWidth: .infinity)
+        .background(Color.primary.opacity(0.05))
     }
 }
 
@@ -779,7 +923,7 @@ struct GlossarySchemeReader: View {
             GlossaryContentShapeDemo()
             GlossaryContextMenuDemo()
             GlossaryWithAnimationDemo()
-            GlossaryAnimationDemo(curve: .snappy, name: "Snappy")
+            GlossaryAnimationDemo(curve: .snappy, name: "Snappy", detail: "Quick and slightly springy.", motion: .pop)
             GlossaryMatchedGeometryDemo()
             GlossaryPhaseAnimatorDemo()
             GlossaryTransactionDemo()

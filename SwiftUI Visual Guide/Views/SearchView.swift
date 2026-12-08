@@ -23,6 +23,7 @@ struct SearchView: View {
 
     @State private var query = ""
     @State private var activeSheet: SearchSheet?
+    @FocusState private var typing: Bool
 
     private let suggestions = [
         "put text in the background",
@@ -187,6 +188,9 @@ struct SearchView: View {
             .padding(.bottom, 40)
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .scrollDismissesKeyboard(.immediately)
+        .contentShape(Rectangle())
+        .onTapGesture { typing = false }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $activeSheet) { sheet in
@@ -214,6 +218,8 @@ struct SearchView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($typing)
+                .onSubmit { typing = false }
 
             if !query.isEmpty {
                 Button {

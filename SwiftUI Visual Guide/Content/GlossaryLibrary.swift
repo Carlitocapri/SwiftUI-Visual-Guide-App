@@ -1105,7 +1105,9 @@ enum GlossaryLibrary {
                 AnyView(
                     GlossaryAnimationDemo(
                         curve: MotionChapter.motionCurve(v.choice),
-                        name: glPick(MotionChapter.animationNames, v.choice)
+                        name: glPick(MotionChapter.animationNames, v.choice),
+                        detail: glPick(MotionChapter.animationNotes, v.choice),
+                        motion: GlossaryMotion.forCurve(v.choice)
                     )
                 )
             }
@@ -1172,33 +1174,62 @@ enum GlossaryLibrary {
 
         // MARK: - iOS 26 & newer
         case ".glassEffect":
-            return d { _ in
+            return d(
+                [.choice("Glass", \DemoValues.choice, ["Regular", "Clear", "Tinted"])],
+                DemoValues(choice: 0)
+            ) { v in
                 AnyView(
-                    Text("Liquid Glass")
+                    ZStack {
+                        LinearGradient(
+                            colors: [.indigo, .pink, .orange],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        .frame(width: 260, height: 150)
+                        .clipShape(.rect(cornerRadius: 20))
+
+                        HStack(spacing: 10) {
+                            Image(systemName: "sparkles")
+                            Text("Liquid Glass")
+                        }
                         .font(.headline)
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 14)
-                        .glassEffect(.regular, in: .capsule)
-                        .padding(20)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .glassEffect(
+                            v.choice == 1 ? .clear : (v.choice == 2 ? .regular.tint(.indigo) : .regular),
+                            in: .capsule
+                        )
+                    }
                 )
             }
 
         case "GlassEffectContainer":
             return d { _ in
                 AnyView(
-                    GlassEffectContainer(spacing: 16) {
-                        HStack(spacing: 16) {
-                            Image(systemName: "square.and.pencil")
-                                .font(.title2)
-                                .padding(16)
-                                .glassEffect(.regular, in: .circle)
+                    ZStack {
+                        LinearGradient(
+                            colors: [.teal, .indigo, .purple],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(width: 250, height: 140)
+                        .clipShape(.rect(cornerRadius: 20))
 
-                            Image(systemName: "heart.fill")
-                                .font(.title2)
-                                .foregroundStyle(.pink)
-                                .padding(16)
-                                .glassEffect(.regular, in: .circle)
+                        GlassEffectContainer(spacing: 16) {
+                            HStack(spacing: 16) {
+                                Image(systemName: "square.and.pencil")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                                    .padding(16)
+                                    .glassEffect(.regular, in: .circle)
+
+                                Image(systemName: "heart.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.pink)
+                                    .padding(16)
+                                    .glassEffect(.regular, in: .circle)
+                            }
                         }
                     }
                 )
@@ -1207,33 +1238,43 @@ enum GlossaryLibrary {
         case ".buttonStyle(.glass)":
             return d { _ in
                 AnyView(
-                    Button("Glass button") { }
-                        .font(.headline)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .buttonStyle(.glass)
+                    ZStack {
+                        LinearGradient(
+                            colors: [.pink, .indigo, .teal],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        .frame(width: 250, height: 120)
+                        .clipShape(.rect(cornerRadius: 20))
+
+                        Button("Glass button") { }
+                            .font(.headline)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 12)
+                            .buttonStyle(.glass)
+                    }
                 )
             }
 
         case ".buttonStyle(.glassProminent)":
             return d { _ in
                 AnyView(
-                    Button("Continue") { }
-                        .font(.headline)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .buttonStyle(.glassProminent)
-                        .tint(Theme.accent)
-                )
-            }
+                    ZStack {
+                        LinearGradient(
+                            colors: [.orange, .pink, .purple],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        .frame(width: 250, height: 120)
+                        .clipShape(.rect(cornerRadius: 20))
 
-        case ".symbolEffect":
-            return d { _ in
-                AnyView(
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 64))
-                        .foregroundStyle(.purple)
-                        .symbolEffect(.pulse)
+                        Button("Continue") { }
+                            .font(.headline)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 12)
+                            .buttonStyle(.glassProminent)
+                            .tint(Theme.accent)
+                    }
                 )
             }
 
@@ -1477,13 +1518,20 @@ enum GlossaryLibrary {
             }
 
         case ".textSelection":
-            return d { _ in
+            return d([.toggle("Selectable", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
                 AnyView(
                     VStack(spacing: 8) {
-                        Text("Press and hold to copy this line.")
-                            .font(.subheadline)
-                            .textSelection(.enabled)
-                        Text("Text is selectable without a TextEditor.")
+                        if v.isOn {
+                            Text("Press and hold to copy this line.")
+                                .font(.subheadline)
+                                .textSelection(.enabled)
+                        } else {
+                            Text("Press and hold to copy this line.")
+                                .font(.subheadline)
+                                .textSelection(.disabled)
+                        }
+
+                        Text(v.isOn ? "Selectable" : "Not selectable")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -1529,75 +1577,83 @@ enum GlossaryLibrary {
             }
 
         case ".allowsTightening":
-            return d { _ in
+            return d(
+                [
+                    .slider("Width", \DemoValues.padding, 90...220, 1),
+                    .toggle("Allows tightening", \DemoValues.isOn)
+                ],
+                DemoValues(padding: 150, isOn: true)
+            ) { v in
                 AnyView(
                     Text("A long line that has to fit")
                         .font(.system(size: 17, weight: .semibold))
                         .lineLimit(1)
-                        .allowsTightening(true)
-                        .frame(width: 150)
+                        .allowsTightening(v.isOn)
+                        .frame(width: v.padding)
                 )
             }
 
         case ".monospaced":
-            return d { _ in
+            return d([.toggle("Monospaced", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
                 AnyView(
-                    Text("1,204.56")
-                        .font(.system(size: 26))
-                        .monospaced()
+                    Group {
+                        if v.isOn {
+                            Text("1,204.56").font(.system(size: 26)).monospaced()
+                        } else {
+                            Text("1,204.56").font(.system(size: 26))
+                        }
+                    }
                 )
             }
 
         case ".flipsForRightToLeftLayoutDirection":
-            return d { _ in
+            return d([.toggle("Mirror it", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
                 AnyView(
                     HStack(spacing: 8) {
                         Text("Next").font(.headline)
                         Image(systemName: "chevron.right")
                     }
                     .foregroundStyle(Theme.accent)
-                    .flipsForRightToLeftLayoutDirection(true)
+                    .flipsForRightToLeftLayoutDirection(v.isOn)
                 )
             }
 
         case ".lineLimit(reservesSpace:)":
-            return d { _ in
+            return d([.stepper("Lines reserved", \DemoValues.count, 1...3)], DemoValues(count: 2)) { v in
                 AnyView(
-                    VStack(spacing: 10) {
-                        Text("Two lines reserved")
-                            .font(.subheadline)
-                            .lineLimit(2, reservesSpace: true)
-                            .frame(width: 180, alignment: .leading)
-                            .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 8))
-                    }
+                    Text("Two lines reserved")
+                        .font(.subheadline)
+                        .lineLimit(v.count, reservesSpace: true)
+                        .frame(width: 180, alignment: .leading)
+                        .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 8))
                 )
             }
 
         // MARK: - More layout
         case ".frame(minIdealMax)":
-            return d { _ in
+            return d([.slider("Ideal width", \DemoValues.padding, 100...260, 1)], DemoValues(padding: 200)) { v in
                 AnyView(
                     Text("Fills the width")
                         .font(.subheadline)
                         .padding(.vertical, 10)
-                        .frame(minWidth: 100, idealWidth: 200, maxWidth: .infinity)
+                        .frame(minWidth: 100, idealWidth: v.padding, maxWidth: .infinity)
                         .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
                         .padding(.horizontal, 30)
                 )
             }
 
         case ".padding(edges)":
-            return d { _ in
+            return d([.slider("Horizontal padding", \DemoValues.padding, 0...44, 1)], DemoValues(padding: 26)) { v in
                 AnyView(
                     Text("Horizontal only")
                         .font(.subheadline)
-                        .padding(.horizontal, 26)
+                        .padding(.horizontal, v.padding)
                         .background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 10))
                 )
             }
 
         case ".contentMargins":
-            return d { _ in
+            return d([.slider("Margins", \DemoValues.padding, 0...40, 1)], DemoValues(padding: 26)) { v in
                 AnyView(
                     ScrollView {
                         VStack(spacing: 8) {
@@ -1610,27 +1666,27 @@ enum GlossaryLibrary {
                             }
                         }
                     }
-                    .contentMargins(.horizontal, 26, for: .scrollContent)
-                    .frame(height: 190)
+                    .contentMargins(.horizontal, v.padding, for: .scrollContent)
+                    .frame(height: 180)
                 )
             }
 
         case ".safeAreaPadding":
-            return d { _ in
+            return d([.slider("Padding", \DemoValues.padding, 0...40, 1)], DemoValues(padding: 26)) { v in
                 AnyView(
                     VStack {
                         Text("Padded from the safe area")
                             .font(.subheadline)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .safeAreaPadding(.horizontal, 26)
-                    .frame(height: 120)
+                    .safeAreaPadding(.horizontal, v.padding)
+                    .frame(height: 110)
                     .background(Theme.accent.opacity(0.10))
                 )
             }
 
         case ".scrollIndicators":
-            return d { _ in
+            return d([.choice("Indicators", \DemoValues.choice, ["Automatic", "Hidden"])], DemoValues(choice: 1)) { v in
                 AnyView(
                     ScrollView {
                         VStack(spacing: 8) {
@@ -1640,13 +1696,13 @@ enum GlossaryLibrary {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .scrollIndicators(.hidden)
-                    .frame(height: 180)
+                    .scrollIndicators(v.choice == 1 ? .hidden : .automatic)
+                    .frame(height: 170)
                 )
             }
 
         case ".scrollClipDisabled":
-            return d { _ in
+            return d([.toggle("Clip the scroll view", \DemoValues.isOn)], DemoValues(isOn: false)) { v in
                 AnyView(
                     ScrollView {
                         HStack(spacing: 10) {
@@ -1659,8 +1715,8 @@ enum GlossaryLibrary {
                         }
                         .padding(.vertical, 14)
                     }
-                    .scrollClipDisabled()
-                    .frame(height: 130)
+                    .scrollClipDisabled(!v.isOn)
+                    .frame(height: 120)
                 )
             }
 
@@ -1684,7 +1740,7 @@ enum GlossaryLibrary {
             }
 
         case ".containerShape":
-            return d { _ in
+            return d([.slider("Corner radius", \DemoValues.radius, 0...30, 1)], DemoValues(radius: 18)) { v in
                 AnyView(
                     HStack(spacing: 10) {
                         Image(systemName: "heart.fill")
@@ -1695,7 +1751,7 @@ enum GlossaryLibrary {
                     .padding(14)
                     .frame(maxWidth: .infinity)
                     .background(.pink)
-                    .containerShape(.rect(cornerRadius: 18))
+                    .containerShape(.rect(cornerRadius: v.radius))
                     .padding(.horizontal, 20)
                 )
             }
@@ -1760,11 +1816,11 @@ enum GlossaryLibrary {
             }
 
         case ".mask(alignment:)":
-            return d { _ in
+            return d([.choice("Aligned", \DemoValues.choice, ["Top", "Centre", "Bottom"])], DemoValues(choice: 2)) { v in
                 AnyView(
                     LinearGradient(colors: [.indigo, .pink], startPoint: .top, endPoint: .bottom)
                         .frame(width: 160, height: 120)
-                        .mask(alignment: .bottom) {
+                        .mask(alignment: glPick([Alignment.top, .center, .bottom], v.choice)) {
                             RoundedRectangle(cornerRadius: 20).frame(height: 70)
                         }
                 )
@@ -1779,22 +1835,27 @@ enum GlossaryLibrary {
             }
 
         case ".symbolVariant":
-            return d { _ in
+            return d(
+                [.choice("Variant", \DemoValues.choice, ["None", "Fill", "Circle", "Square"])],
+                DemoValues(choice: 1)
+            ) { v in
                 AnyView(
                     HStack(spacing: 18) {
                         Image(systemName: "heart").font(.system(size: 34))
-                        Image(systemName: "heart").font(.system(size: 34)).symbolVariant(.fill)
+                        Image(systemName: "heart")
+                            .font(.system(size: 34))
+                            .symbolVariant(glPick([SymbolVariants.none, .fill, .circle, .square], v.choice))
                     }
                     .foregroundStyle(.pink)
                 )
             }
 
         case ".imageScale":
-            return d { _ in
+            return d([.choice("Scale", \DemoValues.choice, ["Small", "Medium", "Large"])], DemoValues(choice: 2)) { v in
                 AnyView(
-                    Label("Large icon", systemImage: "star.fill")
+                    Label("An icon and its title", systemImage: "star.fill")
                         .font(.headline)
-                        .imageScale(.large)
+                        .imageScale(glPick([.small, .medium, .large], v.choice))
                         .foregroundStyle(Theme.accent)
                 )
             }
@@ -1846,11 +1907,26 @@ enum GlossaryLibrary {
             return d { _ in AnyView(GlossaryPickerStyleView()) }
 
         case ".progressViewStyle":
-            return d { _ in
+            return d(
+                [
+                    .choice("Style", \DemoValues.choice, ["Linear", "Circular"]),
+                    .slider("Progress", \DemoValues.opacity, 0...1, 0.05)
+                ],
+                DemoValues(opacity: 0.6, choice: 0)
+            ) { v in
                 AnyView(
-                    ProgressView(value: 0.6)
-                        .progressViewStyle(.linear)
-                        .frame(width: 210)
+                    Group {
+                        if v.choice == 1 {
+                            ProgressView(value: v.opacity)
+                                .progressViewStyle(.circular)
+                                .tint(Theme.accent)
+                        } else {
+                            ProgressView(value: v.opacity)
+                                .progressViewStyle(.linear)
+                                .tint(Theme.accent)
+                                .frame(width: 210)
+                        }
+                    }
                 )
             }
 
@@ -1886,21 +1962,28 @@ enum GlossaryLibrary {
             }
 
         case ".listStyle":
-            return d { _ in
-                AnyView(
-                    List {
-                        ForEach(0..<3, id: \.self) { index in
-                            Text("Row \(index + 1)")
-                        }
+            return d(
+                [.choice("Style", \DemoValues.choice, ["Plain", "Inset grouped", "Sidebar"])],
+                DemoValues(choice: 1)
+            ) { v in
+                let rows = List {
+                    ForEach(0..<3, id: \.self) { index in
+                        Text("Row \(index + 1)")
                     }
-                    .listStyle(.insetGrouped)
-                    .scrollContentBackground(.hidden)
-                    .frame(height: 180)
-                )
+                }
+
+                switch v.choice {
+                case 0:
+                    return AnyView(rows.listStyle(.plain).frame(height: 170))
+                case 2:
+                    return AnyView(rows.listStyle(.sidebar).frame(height: 170))
+                default:
+                    return AnyView(rows.listStyle(.insetGrouped).frame(height: 170))
+                }
             }
 
         case ".tabViewStyle":
-            return d { _ in
+            return d([.toggle("Show the page dots", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
                 AnyView(
                     TabView {
                         ForEach(0..<3, id: \.self) { index in
@@ -1909,7 +1992,7 @@ enum GlossaryLibrary {
                                 .padding(14)
                         }
                     }
-                    .tabViewStyle(.page(indexDisplayMode: .always))
+                    .tabViewStyle(.page(indexDisplayMode: v.isOn ? .always : .never))
                     .frame(height: 170)
                 )
             }
@@ -1929,31 +2012,28 @@ enum GlossaryLibrary {
             }
 
         case ".badge":
-            return d { _ in
+            return d([.choice("Badge", \DemoValues.choice, ["Count", "Text", "None"])], DemoValues(choice: 0)) { v in
                 AnyView(
                     List {
                         Label("Inbox", systemImage: "tray.fill")
-                            .badge(3)
+                            .badge(v.choice == 0 ? Text("3") : (v.choice == 1 ? Text("New") : Text("")))
                         Label("Drafts", systemImage: "doc.fill")
-                            .badge("New")
                     }
                     .listStyle(.insetGrouped)
-                    .scrollContentBackground(.hidden)
-                    .frame(height: 160)
+                    .frame(height: 140)
                 )
             }
 
         case ".listRowSeparator":
-            return d { _ in
+            return d([.choice("Separator", \DemoValues.choice, ["Shown", "Hidden"])], DemoValues(choice: 1)) { v in
                 AnyView(
                     List {
-                        Text("No separator")
-                            .listRowSeparator(.hidden)
-                        Text("Separator")
+                        Text("The first row")
+                            .listRowSeparator(v.choice == 1 ? .hidden : .visible)
+                        Text("The second row")
                     }
                     .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .frame(height: 150)
+                    .frame(height: 120)
                 )
             }
 
@@ -2004,9 +2084,9 @@ enum GlossaryLibrary {
             }
 
         case ".spring(duration:bounce:)":
-            return d { _ in
+            return d([.slider("Bounce", \DemoValues.scale, 0...0.8, 0.05)], DemoValues(scale: 0.45)) { v in
                 AnyView(
-                    StiffSpringDemo()
+                    StiffSpringDemo(bounce: v.scale)
                 )
             }
 
@@ -2034,9 +2114,6 @@ enum GlossaryLibrary {
         case ".accessibilitySortPriority":
             return d { _ in AnyView(AccessibilityGapDemo(variant: 3)) }
 
-        case ".accessibilityValue":
-            return d { _ in AnyView(AccessibilityGapDemo(variant: 2)) }
-
         case ".accessibilityRepresentation":
             return d { _ in AnyView(AccessibilityGapDemo(variant: 2)) }
 
@@ -2047,10 +2124,18 @@ enum GlossaryLibrary {
             return d { _ in AnyView(AccessibilityGapDemo(variant: 3)) }
 
         case ".navigationBarBackButtonHidden":
-            return d { _ in AnyView(NavigationChromeDemo(showsBackButtonHidden: true)) }
+            return d([.toggle("Hide the back button", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
+                AnyView(
+                    NavigationChromeDemo(showsBackButtonHidden: v.isOn)
+                )
+            }
 
         case ".navigationBarTitleDisplayMode":
-            return d { _ in AnyView(NavigationChromeDemo(showsBackButtonHidden: false)) }
+            return d([.choice("Mode", \DemoValues.choice, ["Inline", "Large"])], DemoValues(choice: 0)) { v in
+                AnyView(
+                    NavigationChromeDemo(showsBackButtonHidden: false, largeTitle: v.choice == 1)
+                )
+            }
 
         case ".presentationDetents":
             return d { _ in AnyView(PresentationStyleDemo()) }
@@ -2099,7 +2184,11 @@ enum GlossaryLibrary {
 
         // MARK: - Effects that used to be code-only
         case ".drawingGroup":
-            return d { _ in AnyView(DrawingGroupDemo()) }
+            return d([.toggle("Draw in one layer", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
+                AnyView(
+                    GlossaryDrawingGroupDemo(flattened: v.isOn)
+                )
+            }
 
         case ".layoutDirectionBehavior":
             return d { _ in AnyView(LayoutDirectionDemo()) }
@@ -2132,10 +2221,303 @@ enum GlossaryLibrary {
             return d { _ in AnyView(ChartsDemo()) }
 
         case ".frame(maxWidth:)":
-            return d { _ in AnyView(FrameMaxDemo()) }
+            return d([.slider("Space offered", \DemoValues.padding, 90...250, 1)], DemoValues(padding: 150)) { v in
+                AnyView(
+                    VStack(spacing: 8) {
+                        Text("Hugs its text")
+                            .font(.subheadline.weight(.medium))
+                            .padding(10)
+                            .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
+
+                        Text("Fills the width")
+                            .font(.subheadline.weight(.medium))
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
+                    }
+                    .frame(width: v.padding)
+                )
+            }
 
         case ".textFieldStyle":
             return d { _ in AnyView(TextFieldStyleDemo()) }
+
+        case ".onDisappear":
+            return d { _ in AnyView(GlossaryOnDisappearDemo()) }
+
+        case ".task(id:)":
+            return d { _ in AnyView(GlossaryTaskIDDemo()) }
+
+        case ".toolbarTitleMenu":
+            return d { _ in AnyView(GlossaryToolbarTitleMenuDemo()) }
+
+        case "@Animatable":
+            return d { _ in AnyView(GlossaryAnimatableDemo()) }
+
+        case "@Entry":
+            return d { _ in AnyView(GlossaryEntryDemo()) }
+
+        case ".contentTransition(.numericText())":
+            return d { _ in AnyView(GlossaryNumericTransitionDemo()) }
+
+        case "KeyframeAnimator":
+            return d { _ in AnyView(GlossaryKeyframeDemo()) }
+
+        case ".keyframeAnimator":
+            return d { _ in AnyView(GlossaryKeyframeModifierDemo()) }
+
+        case "Layout":
+            return d { _ in AnyView(GlossaryLayoutDemo()) }
+
+        case "sizeThatFits":
+            return d { _ in AnyView(GlossaryLayoutDemo()) }
+
+        case "placeSubviews":
+            return d { _ in AnyView(GlossaryLayoutDemo()) }
+
+        case "PreferenceKey":
+            return d { _ in AnyView(GlossaryPreferenceDemo()) }
+
+        case ".onPreferenceChange":
+            return d { _ in AnyView(GlossaryPreferenceDemo()) }
+
+        case "AlignmentGuide":
+            return d { _ in AnyView(GlossaryAlignmentGuideDemo()) }
+
+        case "Table":
+            return d { _ in AnyView(GlossaryTableDemo()) }
+
+        case ".tableStyle":
+            return d { _ in AnyView(GlossaryTableDemo()) }
+
+        case "ScrollViewReader":
+            return d { _ in AnyView(GlossaryScrollReaderDemo()) }
+
+        case ".geometryGroup":
+            return d { _ in AnyView(GlossaryGeometryGroupDemo()) }
+
+        case ".projectionEffect":
+            return d { _ in AnyView(GlossaryProjectionDemo()) }
+
+        case ".transformEffect":
+            return d { _ in AnyView(GlossaryTransformDemo()) }
+
+        case ".backgroundStyle":
+            return d { _ in AnyView(GlossaryBackgroundStyleDemo()) }
+
+        case ".selectionDisabled":
+            return d { _ in AnyView(GlossarySelectionDisabledDemo()) }
+
+        case ".glassEffectTransition":
+            return d { _ in AnyView(GlossaryGlassTransitionDemo()) }
+
+        case ".scenePadding":
+            return d { _ in AnyView(GlossaryScenePaddingDemo()) }
+
+        case ".containerBackground":
+            return d { _ in AnyView(GlossaryContainerBackgroundDemo()) }
+
+        case ".coordinateSpace":
+            return d { _ in AnyView(GlossaryCoordinateSpaceDemo()) }
+
+        case ".textRenderer":
+            return d { _ in AnyView(GlossaryTextRendererDemo()) }
+
+        case ".interpolation":
+            return d { _ in AnyView(GlossaryInterpolationDemo()) }
+
+        case ".antialiased":
+            return d { _ in AnyView(GlossaryAntialiasedDemo()) }
+
+        case "NavigationSplitView":
+            return d { _ in AnyView(GlossarySplitViewDemo()) }
+
+        case "AsyncImage":
+            return d { _ in AnyView(GlossaryAsyncImageDemo()) }
+
+        case ".inspector":
+            return d { _ in AnyView(GlossaryInspectorDemo()) }
+
+        case ".presentationBackgroundInteraction":
+            return d { _ in AnyView(GlossaryBackgroundInteractionDemo()) }
+
+        case ".interactiveDismissDisabled":
+            return d { _ in AnyView(GlossaryDismissDisabledDemo()) }
+
+        case ".exclusively(before:)":
+            return d { _ in AnyView(GlossaryExclusiveGestureDemo()) }
+
+        case ".sequenced(before:)":
+            return d { _ in AnyView(GlossarySequencedGestureDemo()) }
+
+        case ".highPriorityGesture":
+            return d { _ in AnyView(GlossaryHighPriorityGestureDemo()) }
+
+        case ".environmentObject":
+            return d { _ in AnyView(GlossaryEnvironmentObjectHostDemo()) }
+
+        case "@Bindable":
+            return d { _ in AnyView(GlossaryBindableDemo()) }
+
+        case "@SceneStorage":
+            return d { _ in AnyView(GlossarySceneStorageDemo()) }
+
+        case ".searchToolbarBehavior":
+            return d { _ in AnyView(GlossarySearchToolbarDemo()) }
+
+        case ".toolbarVisibility":
+            return d { _ in AnyView(GlossaryToolbarVisibilityDemo()) }
+
+        case ".tabBarMinimizeBehavior":
+            return d { _ in AnyView(GlossaryTabBarMinimizeDemo()) }
+
+        case ".navigationTransition":
+            return d { _ in AnyView(GlossaryZoomTransitionDemo()) }
+
+        case ".matchedTransitionSource":
+            return d { _ in AnyView(GlossaryZoomTransitionDemo()) }
+
+        case ".backgroundExtensionEffect":
+            return d { _ in AnyView(GlossaryBackgroundExtensionDemo()) }
+
+        case ".scrollEdgeEffectStyle":
+            return d { _ in AnyView(GlossaryScrollEdgeDemo()) }
+
+        case ".resizable":
+            return d { _ in AnyView(GlossaryImageScalingDemo(mode: .resizable)) }
+
+        case ".scaledToFit":
+            return d { _ in AnyView(GlossaryImageScalingDemo(mode: .fit)) }
+
+        case ".scaledToFill":
+            return d { _ in AnyView(GlossaryImageScalingDemo(mode: .fill)) }
+
+        case ".tag":
+            return d { _ in AnyView(GlossaryTagDemo()) }
+
+        case ".labelsHidden":
+            return d { _ in AnyView(GlossaryLabelsHiddenDemo()) }
+
+        case ".accentColor":
+            return d { _ in AnyView(GlossaryAccentColorDemo()) }
+
+        case ".cornerRadius":
+            return d { _ in AnyView(GlossaryCornerRadiusDemo()) }
+
+        case ".scrollContentBackground":
+            return d { _ in AnyView(GlossaryScrollContentBackgroundDemo()) }
+
+        case ".scrollDismissesKeyboard":
+            return d { _ in AnyView(GlossaryScrollDismissDemo()) }
+
+        case ".listSectionSpacing":
+            return d { _ in AnyView(GlossaryListSectionSpacingDemo()) }
+
+        case ".listRowSeparatorTint":
+            return d { _ in AnyView(GlossaryRowSeparatorTintDemo()) }
+
+        case ".headerProminence":
+            return d { _ in AnyView(GlossaryHeaderProminenceDemo()) }
+
+        case ".presentationDragIndicator":
+            return d { _ in AnyView(GlossaryDragIndicatorDemo()) }
+
+        case ".presentationCompactAdaptation":
+            return d { _ in AnyView(GlossaryCompactAdaptationDemo()) }
+
+        case ".toolbarColorScheme":
+            return d { _ in AnyView(GlossaryToolbarColorSchemeDemo()) }
+
+        case ".focused":
+            return d { _ in AnyView(GlossaryFocusedDemo()) }
+
+        case ".controlGroup":
+            return d { _ in AnyView(GlossaryControlGroupDemo()) }
+
+        case ".preference":
+            return d { _ in AnyView(GlossaryPreferenceDemo()) }
+
+        case ".unredacted":
+            return d { _ in AnyView(GlossaryUnredactedDemo()) }
+
+        case ".textScale":
+            return d { _ in AnyView(GlossaryTextScaleDemo()) }
+
+        case ".symbolEffectsRemoved":
+            return d { _ in AnyView(GlossarySymbolEffectsRemovedDemo()) }
+
+        case ".equatable":
+            return d { _ in AnyView(GlossaryEquatableDemo()) }
+
+        case ".onDrag":
+            return d { _ in AnyView(GlossaryOnDragDemo()) }
+
+        case ".onDrop":
+            return d { _ in AnyView(GlossaryOnDragDemo()) }
+
+        case ".onScrollGeometryChange":
+            return d { _ in AnyView(GlossaryScrollGeometryDemo()) }
+
+        case ".formStyle":
+            return d { _ in AnyView(GlossaryFormStyleDemo()) }
+
+        case ".groupBoxStyle":
+            return d { _ in AnyView(GlossaryGroupBoxDemo()) }
+
+        case ".labeledContentStyle":
+            return d { _ in AnyView(GlossaryLabeledContentStyleDemo()) }
+
+        case ".listSectionIndexVisibility":
+            return d([.toggle("Show the index", \DemoValues.isOn)], DemoValues(isOn: true)) { v in
+                AnyView(
+                    GlossarySectionIndexDemo(shown: v.isOn)
+                )
+            }
+
+        case ".navigationSplitViewColumnWidth":
+            return d { _ in AnyView(GlossarySplitColumnDemo()) }
+
+        case ".spring":
+            return d { _ in AnyView(GlossarySpringDemo()) }
+
+        case ".transformEnvironment":
+            return d { _ in AnyView(GlossaryTransformEnvironmentDemo()) }
+
+        case ".focusEffectDisabled":
+            return d { _ in AnyView(GlossaryFocusEffectDemo()) }
+
+        case ".gridCellColumns":
+            return d { _ in AnyView(GlossaryGridCellsDemo()) }
+
+        case ".gridCellAnchor":
+            return d { _ in AnyView(GlossaryGridCellsDemo()) }
+
+        case ".gridCellUnsizedAxes":
+            return d { _ in AnyView(GlossaryGridCellsDemo()) }
+
+        case ".gridColumnAlignment":
+            return d { _ in AnyView(GlossaryGridCellsDemo()) }
+
+        case ".menuOrder":
+            return d { _ in AnyView(GlossaryMenuOrderDemo()) }
+
+        case ".menuIndicator":
+            return d { _ in AnyView(GlossaryMenuIndicatorDemo()) }
+
+        case ".listItemTint":
+            return d { _ in AnyView(GlossaryListItemTintDemo()) }
+
+        case ".navigationSplitViewStyle":
+            return d { _ in AnyView(GlossarySplitColumnWidthDemo()) }
+
+        case ".toolbarRole":
+            return d { _ in AnyView(GlossaryToolbarRoleDemo()) }
+
+        case ".buttonRepeatBehavior":
+            return d { _ in AnyView(GlossaryButtonRepeatDemo()) }
+
+        case ".persistentSystemOverlays":
+            return d { _ in AnyView(GlossaryPersistentOverlaysDemo()) }
 
         default:
             return nil

@@ -24,7 +24,7 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 - Every lesson is one live example with sliders, toggles, text fields and drop-down menus, plus code that rewrites itself
 - The Buttons lesson is a button lab: drop-downs for the style, the border shape, the size and the colour, a corner slider, and your own padding once you pick a custom size
 - The Strokes & Borders lesson is a stroke lab: drop-downs for the shape, the outline (border, edge or fill), the colour and the line (solid, dashed or dotted), a width and radius slider, and a toggle for a fill under the border
-- The Animation lesson is a curve lab: sixteen buttons in one grid — linear, the three easings, default, the five built-in springs, interactive and interpolating springs, a hand-written timing curve, and speed, delay and repeat — each one playing the moment it is tapped, buttons for what moves (a shape, a circle, text, an icon or a card), text buttons for the animations only text has (`numericText` rolling digits, `interpolate` morphing a word, `opacity` and `identity`), and the whole snippet printed below for every choice
+- The Animation lesson is a curve lab: twenty curves in one grid — linear, the three easings, default, the built-in springs, interactive and interpolating springs, a hand-written timing curve, speed, delay, repeats and a forever loop — each one playing the moment it is tapped, buttons for what moves (a shape, a circle, text, an icon or a card), text buttons for the animations only text has (`numericText` rolling digits, `interpolate` morphing a word, `opacity` and `identity`), and the whole snippet printed below for every choice
 - The code block under a lesson wraps instead of scrolling sideways, so the entire snippet for the current choice is always in view
 - A light/dark split preview to see semantic colours adapt side by side
 - Bookmark lessons, keep per-lesson notes, and mark lessons learned
@@ -37,14 +37,14 @@ No images, no web views, no bundled video: every pixel in the app is drawn by Sw
 - Open any generated code block in the playground, or in the code lab when the snippet is beyond what it reads
 
 **Modifiers**
-- 69 modifiers, each with a live preview and a control to move or something to tap
+- 70 modifiers, each with a live preview and a control to move or something to tap
 - Every modifier's page links straight to its cheat sheet entry, the lesson that teaches it, and the playground, so the snippet can be tried at once
-- The rest of SwiftUI's modifiers — 234 in all — are listed in the cheat sheet, and each of those that has a side-by-side page links to it
+- The rest of SwiftUI's modifiers — 276 in all — are listed in the cheat sheet, and each of those that has a side-by-side page links to it
 - Filter by category or search the library
 
 **Cheat sheet**
-- Over 320 entries across fourteen categories, including iOS 26, text input, styles and advanced SwiftUI
-- Each entry has its signature, a one-line note and a link to the lesson that teaches it; most also render a live example, and the type- and API-level ones show their signature card and how they are used
+- 362 entries, grouped by what they modify — text, images, controls, lists, sheets and so on — including iOS 26, text input, styles and advanced SwiftUI
+- Each entry has its signature, a one-line note, a link to the lesson that teaches it and a code card; 295 of them also render a live example with a control to move or something to tap, and the rest say plainly why no tile can show them
 - Charts, popovers, matched geometry, `drawingGroup`, scroll transitions and the other visual iOS APIs are shown running rather than only in code
 - Star entries and filter to your favourites, or to the ones you opened most recently
 - Compare any two entries side by side — pick each from a searchable list and see both live examples, signatures, notes and a line naming what differs
